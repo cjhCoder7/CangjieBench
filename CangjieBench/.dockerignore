@@ -1,0 +1,11 @@
+# The HTTP sandbox only needs the packaged datasets and runtime.
+*
+!app.py
+!sandbox/
+!compile.sh
+!requirements.txt
+!*_Cangjie.jsonl
+!cangjie/
+!linux_x86_64_llvm/
+**/__pycache__/
+**/*.pyc

@@ -11,17 +11,16 @@ RUN apt-get update && apt-get install -y \
     zsh \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install -i https://pypi.tuna.tsinghua.edu.cn/simple jsonlines flask gunicorn
-
 WORKDIR /workspace
 
-COPY ClassEval_Cangjie.jsonl /workspace/ClassEval_Cangjie.jsonl
-COPY HumanEval_Cangjie.jsonl /workspace/HumanEval_Cangjie.jsonl
-COPY linux_x86_64_llvm /workspace/linux_x86_64_llvm
-COPY cangjie /workspace/cangjie
-COPY compile.sh /workspace/compile.sh
-# COPY main.cj /workspace/main.cj
-COPY app.py /workspace/app.py
+COPY requirements.txt ./
+RUN python3 -m pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+
+COPY linux_x86_64_llvm/ ./linux_x86_64_llvm/
+COPY cangjie/ ./cangjie/
+COPY ClassEval_Cangjie.jsonl HumanEval_Cangjie.jsonl ./
+COPY sandbox/ ./sandbox/
+COPY app.py compile.sh ./
 
 ENV GUNICORN_WORKERS=4
 ENV GUNICORN_THREADS=2

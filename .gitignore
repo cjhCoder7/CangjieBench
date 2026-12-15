@@ -1,3 +1,23 @@
-# 排除所有的 .DS_Store 文件
+# Local development
 .DS_Store
 __pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Harbor runs and sandbox build inputs
+/jobs/
+/CangjieBench/cangjie/
+/CangjieBench/linux_x86_64_llvm/
+/CangjieBench/cangjie-sdk-*.tar.gz
+/CangjieBench/cangjie-stdx-*.zip
+/CangjieBench/cangjie-sandbox.tar
+
+# Locally collected corpus and parser output
+/CangjieCodeCorpus/CangjieCode/
+/CangjieCodeCorpus/classes/
+/CangjieCodeCorpus/functions/
+/CangjieCodeCorpus/classes.jsonl
+/CangjieCodeCorpus/functions.jsonl

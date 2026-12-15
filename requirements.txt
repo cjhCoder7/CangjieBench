@@ -1,18 +1,23 @@
+# Full research environment. For the sandbox alone use CangjieBench/requirements.txt.
+-r CangjieBench/requirements.txt
+
+# Retrieval and experiment utilities
 sentence-transformers
 faiss-cpu
 tqdm
 requests
+jsonlines
+levenshtein
 
+# Python baseline tasks
 gensim
-bs4
 beautifulsoup4
 pypdf2
+python-docx
 reportlab
 nltk
 pillow
 numpy
 pandas
-jsonlines
-levenshtein
 scipy
 openpyxl

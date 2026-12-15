@@ -1,0 +1,3 @@
+# HTTP sandbox and its tests
+Flask>=2.3,<4
+gunicorn>=21

@@ -1,0 +1,1 @@
+"""Offline checks for CangjieBench."""

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cat > /workspace/main.cj <<'${marker}'
+${solution}
+${marker}
