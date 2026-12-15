@@ -1,59 +1,37 @@
-# 📦 CangjieBench 评测沙箱
+# 仓颉评测沙箱
 
-<p align="center">
-    <a href="./README.md"><strong>🌐 English</strong></a> &nbsp;|&nbsp; <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a>
-</p>
+[CangjieBench](../README_zh.md) · [English](./README.md) · [启动服务](#启动服务) · [接口说明](#接口说明) · [维护题目](../README_zh.md#维护题目)
 
-> 本 Docker 沙箱作为 **Cangjie（仓颉）** 编程语言的 **HumanEval** 和 **ClassEval** 基准测试的评测环境。此外，它还提供 API 接口，用于在安全隔离的容器中编译和执行任意仓颉代码。
+这个 Docker 服务通过 HTTP 接收仓颉源码，编译后运行指定题目的测试或单独执行程序。如需评测在任务目录中自主编程的智能体，请参阅 [Harbor 快速开始](../README_zh.md#快速开始)。
 
----
+## 准备镜像
 
-## 目录
-
-- [目录结构](#-目录结构)
-- [前置条件](#%EF%B8%8F-前置条件)
-- [安装](#-安装)
-- [使用方法](#-使用方法)
-- [API 文档](#-api-文档)
-
----
-
-## 📂 目录结构
-
-```text
-CangjieBench/
-├── app.py                      # HTTP 路由和 Gunicorn 入口
-├── sandbox/
-│   ├── datasets.py             # 加载 JSONL，按题目 ID 索引测试
-│   └── runner.py               # 编译、执行和判定单组测试结果
-├── ClassEval/                  # ClassEval 逐题文件（仓颉和 Python）
-├── HumanEval/                  # HumanEval 逐题文件（仓颉和 Python）
-├── ClassEval_Cangjie.jsonl     # 生成的 ClassEval 数据集
-├── HumanEval_Cangjie.jsonl     # 生成的 HumanEval 数据集
-├── compile.sh                  # 调用 cjc 并运行程序
-├── requirements.txt            # 沙箱的 Python 依赖
-├── Dockerfile                  # 沙箱镜像构建文件
-├── cangjie/                    # 本地下载的仓颉 SDK
-└── linux_x86_64_llvm/          # 本地下载的 stdx
-```
-
-如需修改题目或重新生成 JSONL，请查看[维护题目](../README_zh.md#维护题目)。下文命令均在沙箱目录内运行。请先从仓库根目录进入该目录。
+从仓库根目录进入沙箱目录。后续的下载和构建命令都在此目录中执行。
 
 ```bash
 cd CangjieBench
 ```
 
----
+<details>
+<summary>已有 cangjie-sandbox.tar 时，直接加载镜像</summary>
 
-## 🛠️ 前置条件
+```bash
+# 加载镜像
+docker load -i cangjie-sandbox.tar
 
-> [!NOTE]
-> 仅在你计划**从头构建 Docker 镜像**时才需要完成本节步骤。
-> 如果使用预构建镜像，SDK 和 Stdx 库已包含在容器中 &mdash; 可直接跳转到 [安装](#-安装)。
+# 验证
+docker images | grep cangjie-sandbox
+```
 
-由于许可和大小限制，本仓库**不包含** Cangjie SDK 和标准扩展（stdx）。
+加载后可直接[启动服务](#启动服务)。
 
-### 1. 下载 Cangjie SDK
+</details>
+
+### 从源码构建
+
+构建镜像需要 Linux x86-64 的仓颉 SDK 和标准扩展库。仓库未包含这两个目录。
+
+**1. 仓颉 SDK 1.0.0**
 
 从 [官方网站](https://cangjie-lang.cn/en/download/1.0.0) 下载，或使用下方命令。解压时请确保文件夹名称为 `cangjie`。
 
@@ -66,7 +44,7 @@ wget "https://cangjie-lang.cn/v1/files/auth/downLoad?nsId=142267&fileName=cangji
 tar xvf cangjie-sdk-linux-x64-1.0.0.tar.gz
 ```
 
-### 2. 下载 Cangjie Stdx
+**2. 标准扩展库 stdx 1.0.0.1**
 
 从 [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) 下载，或使用下方命令。
 
@@ -78,28 +56,9 @@ wget https://gitcode.com/Cangjie/cangjie_stdx/releases/download/v1.0.0.1/cangjie
 unzip cangjie-stdx-linux-x64-1.0.0.1.zip
 ```
 
----
+**3. 构建并检查镜像**
 
-## 🚀 安装
-
-设置沙箱有两种方法。
-
-### 方式 A &mdash; 加载已有的预构建镜像
-
-> [!NOTE]
-> 如果已有 `cangjie-sandbox.tar`（约 1.3 GB），可以直接加载。若没有镜像文件，请按方式 B 从源码构建。
-
-```bash
-# 加载镜像
-docker load -i cangjie-sandbox.tar
-
-# 验证
-docker images | grep cangjie-sandbox
-```
-
-### 方式 B &mdash; 从源码构建
-
-请确保已完成 [前置条件](#%EF%B8%8F-前置条件) 步骤。
+确保 `cangjie/` 和 `linux_x86_64_llvm/` 都与 [Dockerfile](./Dockerfile) 位于同一目录。
 
 ```bash
 # 构建
@@ -111,29 +70,35 @@ docker image ls
 # cangjie-sandbox     1.0
 ```
 
----
-
-## 💻 使用方法
-
-### 启动容器
-
-容器使用 **Gunicorn** 作为生产级 WSGI 服务器，支持并发请求处理。
+## 启动服务
 
 ```bash
-# 基础运行（主机:8080 -> 容器:8080）
-docker run -it -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
-
-# 映射到不同的主机端口
-docker run -it -p 127.0.0.1:9000:8080 cangjie-sandbox:1.0
-
-# 自定义并发配置
 docker run -it -p 127.0.0.1:8080:8080 \
+  cangjie-sandbox:1.0
+```
+
+另开终端发送一次请求。成功时，返回的 `output` 字段包含 `42`。
+
+```bash
+curl http://127.0.0.1:8080/run_code \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "solution": "main() { println(42) }",
+    "timeout": 30
+  }'
+```
+
+<details>
+<summary>修改端口、配置并发和查看日志</summary>
+
+服务使用 Gunicorn。以下示例将主机端口改为 9000，并调整进程数和线程数。
+
+```bash
+docker run -it -p 127.0.0.1:9000:8080 \
   -e GUNICORN_WORKERS=8 \
   -e GUNICORN_THREADS=4 \
   cangjie-sandbox:1.0
 ```
-
-### 并发配置
 
 | 变量 | 默认值 | 说明 |
 |:--|:--|:--|
@@ -141,39 +106,23 @@ docker run -it -p 127.0.0.1:8080:8080 \
 | `GUNICORN_THREADS` | `2` | 每个工作进程的线程数 |
 | `APP_PORT` | `8080` | 服务器监听端口 |
 
-> [!TIP]
-> 建议 workers 数设为 **2 &times; CPU 核心数**。如果负载以 I/O 为主，可适当增大线程数。
+用 `docker ps` 查询容器 ID，再用 `docker logs <container_id>` 查看日志。
 
-### 验证状态
+</details>
 
-```bash
-docker ps                      # 检查运行中的容器
-docker logs <container_id>     # 检查日志
-```
+## 接口说明
 
----
+向 `http://127.0.0.1:8080` 发送 JSON 格式的 POST 请求。所有接口都需要 `solution`（仓颉源码字符串）和 `timeout`（每次编译及运行的超时秒数）。
 
-## 🔌 API 文档
-
-本沙箱提供三个 RESTful 端点，用于代码评测和执行。
-
-> **基础 URL：** `http://localhost:8080`
-
-### 1. HumanEval 评测
-
-基于 HumanEval 测试用例评估函数级代码生成。
-
-```
-POST /evaluate_humaneval
-```
-
-**请求体：**
-
-| 字段 | 类型 | 说明 |
+| 接口 | `id` | 评测内容 |
 |:--|:--|:--|
-| `id` | `int` | 必须匹配 `HumanEval_Cangjie.jsonl` 中的 ID |
-| `timeout` | `int` | 超时时间（秒） |
-| `solution` | `string` | 待评测的仓颉代码 |
+| `/evaluate_humaneval` | 整数，如 `11` | [HumanEval](./HumanEval_Cangjie.jsonl) 函数测试 |
+| `/evaluate_classeval` | 字符串，如 `"0"` | [ClassEval](./ClassEval_Cangjie.jsonl) 多组测试 |
+| `/run_code` | 无需传入 | 执行自带 `main` 的程序 |
+
+### HumanEval
+
+提交函数实现。沙箱在源码末尾附加对应测试，使用 `passed` 返回判断结果。
 
 <details>
 <summary><b>响应示例（通过）</b></summary>
@@ -213,23 +162,9 @@ POST /evaluate_humaneval
 ```
 </details>
 
----
+### ClassEval
 
-### 2. ClassEval 评测
-
-基于多个测试方法评估类级代码生成。
-
-```
-POST /evaluate_classeval
-```
-
-**请求 Body：**
-
-| 字段 | 类型 | 说明 |
-|:--|:--|:--|
-| `id` | `string` | 必须匹配 `ClassEval_Cangjie.jsonl` 中的 ID |
-| `timeout` | `int` | 超时时间（秒，每个测试） |
-| `solution` | `string` | 待评测的仓颉代码 |
+提交类实现。沙箱为每组测试单独编译、运行并计时。`passed` 表示全部测试通过，`main_function_passed` 只反映最后一组的结果。
 
 <details>
 <summary><b>响应示例（通过）</b></summary>
@@ -271,22 +206,9 @@ POST /evaluate_classeval
 ```
 </details>
 
----
+### 独立运行
 
-### 3. 代码执行
-
-编译并运行任意仓颉代码。
-
-```
-POST /run_code
-```
-
-**请求 Body：**
-
-| 字段 | 类型 | 说明 |
-|:--|:--|:--|
-| `timeout` | `int` | 超时时间（秒） |
-| `solution` | `string` | 待运行的仓颉代码 |
+返回的 `output` 是程序的标准输出。执行失败时，查看 `failure_kind` 和 `run_result.stderr`。
 
 <details>
 <summary><b>响应示例（通过）</b></summary>
@@ -325,3 +247,22 @@ POST /run_code
 }
 ```
 </details>
+
+## 目录结构
+
+```text
+CangjieBench/
+├── app.py                      # HTTP 路由和 Gunicorn 入口
+├── sandbox/
+│   ├── datasets.py             # 加载 JSONL，按题目 ID 索引测试
+│   └── runner.py               # 编译、执行和判定单组测试结果
+├── ClassEval/                  # ClassEval 逐题文件（仓颉和 Python）
+├── HumanEval/                  # HumanEval 逐题文件（仓颉和 Python）
+├── ClassEval_Cangjie.jsonl     # 生成的 ClassEval 数据集
+├── HumanEval_Cangjie.jsonl     # 生成的 HumanEval 数据集
+├── compile.sh                  # 调用 cjc 并运行程序
+├── requirements.txt            # 沙箱的 Python 依赖
+├── Dockerfile                  # 沙箱镜像构建文件
+├── cangjie/                    # 本地下载的仓颉 SDK
+└── linux_x86_64_llvm/          # 本地下载的 stdx
+```

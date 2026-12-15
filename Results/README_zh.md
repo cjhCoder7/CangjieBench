@@ -1,14 +1,20 @@
 # 实验结果
 
+[CangjieBench](../README_zh.md) · [English](./README.md) · [首次通过率](#首次通过率) · [编译率](#编译率) · [原始记录](#原始记录)
+
+## 给出 Python 参考解一定有帮助吗？
+
+以 GPT-5 为例，采用语法约束提示时，提供 Python 代码后，首次通过率从 **50.4% 降至 37.9%**。在 Codex CLI 中，提供 Python 代码后，首次通过率从 **66.9% 升至 77.0%**。
+
 <p align="center">
-    <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a> &nbsp;|&nbsp; <a href="./README.md"><strong>🌐 English</strong></a>
+    <img src="../assets/figures/methods_zh.svg" width="720" alt="GPT-5 使用五种方法的首次通过率。加入 Python 参考解后，直接提示和 Codex CLI 的通过率上升，其他三种方法下降。">
 </p>
 
-> 所有模型与方法的基准评测结果。
+**T2C** 指根据题目描述生成仓颉代码。**C2C** 在题目之外提供 Python 实现。**HE** 为 164 道 HumanEval 函数题，**CE** 为 84 道 ClassEval 类实现题。**Avg** 将 248 道题合并计算，每题权重相同。
 
----
+## 首次通过率
 
-## Pass@1 (%)
+Pass@1 表示一次生成的代码能编译并通过全部测试的题目占比。表中单位为百分比。每种方法下，各列最高分以粗体标出，并列时全部标出。
 
 | 方法 | 模型 | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -26,26 +32,24 @@
 | | GPT-5 | **64.0** | 44.5 | **23.8** | **25.0** | **50.4** | 37.9 |
 | **RAG (Code)** | DeepSeek-V3 | 15.2 | 14.0 | 2.4 | 4.8 | 10.9 | 10.9 |
 | | ERNIE-4.5 | 13.4 | 17.7 | 4.8 | 3.6 | 10.5 | 12.9 |
-| | Kimi-K2 | **30.5** | **26.8** | **8.3** | 9.5 | **23.0** | 21.0 |
+| | Kimi-K2 | 30.5 | 26.8 | **8.3** | 9.5 | 23.0 | 21.0 |
 | | Qwen3 | 12.8 | 7.3 | 3.6 | 7.1 | 9.7 | 7.3 |
 | | Qwen3-Coder | 23.2 | 17.1 | 3.6 | 6.0 | 16.5 | 13.3 |
 | | GPT-5 | **47.0** | **45.1** | **8.3** | **10.7** | **33.9** | **33.5** |
 | **RAG (Docs)** | DeepSeek-V3 | 27.4 | 21.3 | 6.0 | 8.3 | 20.2 | 16.9 |
 | | ERNIE-4.5 | 11.6 | 11.6 | 2.4 | 3.6 | 8.5 | 8.9 |
-| | Kimi-K2 | **32.3** | **30.5** | **7.1** | **16.7** | **23.8** | **25.8** |
+| | Kimi-K2 | 32.3 | 30.5 | **7.1** | **16.7** | 23.8 | **25.8** |
 | | Qwen3 | 11.6 | 10.4 | 1.2 | 4.8 | 8.1 | 8.5 |
 | | Qwen3-Coder | 19.5 | 17.7 | 3.6 | 8.3 | 14.1 | 14.5 |
 | | GPT-5 | **36.0** | **31.1** | **7.1** | 10.7 | **26.2** | 24.2 |
 | **Agent** | Kimi-K2 (iFlow CLI) | 39.0 | 48.2 | 17.9 | 22.6 | 31.9 | 39.5 |
 | | Qwen3-Coder (iFlow CLI) | 29.9 | 29.9 | 4.8 | 14.3 | 21.4 | 24.6 |
 | | Qwen3-Coder (Qwen Code CLI) | 25.0 | 23.8 | 7.1 | 7.1 | 19.0 | 18.1 |
-| | GPT-5 (Codex CLI) | <u>**84.8**</u> | <u>**86.6**</u> | <u>**32.1**</u> | <u>**58.3**</u> | <u>**66.9**</u> | <u>**77.0**</u> |
+| | GPT-5 (Codex CLI) | **84.8** | **86.6** | **32.1** | **58.3** | **66.9** | **77.0** |
 
-HE = HumanEval，CE = ClassEval，T2C = Text-to-Code，C2C = Code-to-Code。
+## 编译率
 
----
-
-## Compile Rate (%)
+编译率表示评测记录中编译成功的题目占比。编译成功的代码仍可能在运行或测试时失败。表中单位为百分比。
 
 | 方法 | 模型 | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -63,55 +67,38 @@ HE = HumanEval，CE = ClassEval，T2C = Text-to-Code，C2C = Code-to-Code。
 | | GPT-5 | **67.1** | 45.1 | **40.5** | **31.0** | **58.1** | 40.3 |
 | **RAG (Code)** | DeepSeek-V3 | 16.5 | 15.9 | 3.6 | 4.8 | 12.1 | 12.1 |
 | | ERNIE-4.5 | 15.9 | 18.9 | 6.0 | 3.6 | 12.5 | 13.7 |
-| | Kimi-K2 | **33.5** | **31.7** | **13.1** | 9.5 | **26.6** | 24.2 |
+| | Kimi-K2 | 33.5 | 31.7 | **13.1** | 9.5 | 26.6 | 24.2 |
 | | Qwen3 | 13.4 | 7.9 | 3.6 | 7.1 | 10.1 | 7.7 |
 | | Qwen3-Coder | 25.0 | 18.3 | 7.1 | 7.1 | 19.0 | 14.5 |
 | | GPT-5 | **49.4** | **47.0** | **13.1** | **13.1** | **37.1** | **35.5** |
 | **RAG (Docs)** | DeepSeek-V3 | 33.5 | 22.6 | 9.5 | 9.5 | 25.4 | 18.1 |
 | | ERNIE-4.5 | 13.4 | 12.8 | 3.6 | 3.6 | 10.1 | 9.7 |
-| | Kimi-K2 | **34.8** | **34.1** | 11.9 | **16.7** | **27.0** | **28.2** |
+| | Kimi-K2 | 34.8 | **34.1** | 11.9 | **16.7** | 27.0 | **28.2** |
 | | Qwen3 | 12.8 | 12.2 | 1.2 | 4.8 | 8.9 | 9.7 |
 | | Qwen3-Coder | 22.6 | 18.9 | 6.0 | 9.5 | 16.9 | 15.7 |
 | | GPT-5 | **37.2** | 32.3 | **15.5** | **16.7** | **29.8** | 27.0 |
 | **Agent** | Kimi-K2 (iFlow CLI) | 44.5 | 51.8 | 26.2 | 27.4 | 38.3 | 43.5 |
 | | Qwen3-Coder (iFlow CLI) | 32.3 | 33.5 | 9.5 | 17.9 | 24.6 | 28.2 |
 | | Qwen3-Coder (Qwen Code CLI) | 30.5 | 27.4 | 8.3 | 8.3 | 23.0 | 21.0 |
-| | GPT-5 (Codex CLI) | <u>**87.2**</u> | <u>**87.8**</u> | <u>**67.9**</u> | <u>**65.5**</u> | <u>**80.6**</u> | <u>**80.2**</u> |
+| | GPT-5 (Codex CLI) | **87.2** | **87.8** | **67.9** | **65.5** | **80.6** | **80.2** |
 
----
+## 原始记录
 
-## 目录结构
+[文本生成代码](./Text_to_Code/) · [代码翻译](./Code_to_Code/) · [Python 基线](./Python/) · [失败原因分析](../Error_Analysis/README_zh.md)
 
-```text
-Results/
-├── Text_to_Code/
-│   ├── Direct/
-│   ├── Syntax_Constrained/
-│   ├── RAG(Code)/
-│   ├── RAG(Doc)/
-│   └── Agent/
-├── Code_to_Code/        # 五种方法子目录同上
-├── Pass10/              # 十样本 Syntax-Constrained 运行（Pass@10）
-├── Python/              # Python 基线评测记录
-├── token_usage_text_to_code.json
-└── token_usage_code_to_code.json
-```
+以直接提示下的 GPT-5 HumanEval 实验为例，同一组实验有三种文件。
 
-每个方法目录下，每个 `(模型, 子集)` 组合对应三个文件：
+| 文件 | 示例 | 用途 |
+|:--|:--|:--|
+| `.jsonl` | [生成代码](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl) | 按 `id` 查看模型生成的 `solution` |
+| `.records.jsonl` | [评测记录](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl) | 查看通过状态、失败类型、程序输出和耗时 |
+| `.summary.json` | [汇总指标](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.summary.json) | 查看 `total`、`pass_count` 和 `compile_success_count` |
 
-| 文件 | 内容 |
-|:--|:--|
-| `<model>_<subset>.jsonl` | 模型生成的 Cangjie 代码，每行一个任务（`{"id", "solution"}`） |
-| `<model>_<subset>.jsonl.records.jsonl` | 单任务评测结果：`passed`、`failure_kind`、编译器与运行时的 stdout/stderr、耗时 |
-| `<model>_<subset>.jsonl.summary.json` | 该 cell 的汇总：通过率、编译率、各类失败计数 |
-
-`<subset>` 取值为 `HumanEval` 或 `ClassEval`。RAG 两种变体在文件名后追加 `_code` 或 `_doc`，标记检索语料来源。
-
-两个 `token_usage_*.json` 给出每个 cell 的输入/输出 token 总量，对应上面的 token 成本图。
+检索实验在文件名中加上 `_code` 或 `_doc`。汇总中的文件路径相对于 `Results/`。查看 [T2C](./token_usage_text_to_code.json) 和 [C2C](./token_usage_code_to_code.json) 的 token 用量文件，可以按方法、模型和数据集查到每题平均输入、输出及总 token 数。
 
 ### Pass@10
 
-`Pass10/` 存放论文 discussion 部分的十样本 Syntax-Constrained 运行结果，命名略有不同：
+[十次采样实验](./Pass10/)使用语法约束提示。每题生成 10 份解答，其中至少一份通过全部测试即计为成功。
 
 | 文件 | 内容 |
 |:--|:--|
@@ -119,6 +106,4 @@ Results/
 | `<model>_<subset>_pass10.records.jsonl` | 每个样本的评测结果 |
 | `<model>_<subset>_pass10.summary.json` | Pass@10 / Pass@1 率以及 token 统计 |
 
-`timeout_rerun_results.json` 记录首次评测中触发超时、被重跑的少量样本。
-
-所有 `summary.json` 中的文件路径都是相对于本 `Results/` 目录的相对路径。
+[`timeout_rerun_results.json`](./Pass10/timeout_rerun_results.json) 记录首次评测中触发超时、被重跑的少量样本。

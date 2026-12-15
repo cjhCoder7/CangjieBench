@@ -1,4 +1,9 @@
-<h1 align="center"><img src="assets/logo.png" alt="" width="32"> CangjieBench</h1>
+<h1 align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/cangjiebench-dark.webp">
+        <img src="./assets/cangjiebench.webp" alt="CangjieBench" width="100%">
+    </picture>
+</h1>
 
 <p align="center">
     <strong><a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.44">Can LLM Coding Assistants Support Emerging Programming Languages? An Empirical Study on Cangjie</a></strong><br>
@@ -7,93 +12,72 @@
 
 <p align="center">
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-18794e.svg"></a>
-    <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-2563eb.svg"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-b31b1b.svg"></a>
+    <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-2563eb.svg"></a>
+    <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-42617b.svg"></a>
 </p>
 
 <p align="center">
-    <img src="assets/cangjie_challenge.png" alt="Cangjie Challenge" width="50%">
+    <a href="./README_zh.md">中文</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#datasets-and-prompts">Data</a> · <a href="#citation">Cite</a>
 </p>
+
+**CangjieBench** tests whether language models can write Cangjie from a description or translate a Python solution into Cangjie. Our **248-task benchmark** accompanies a paper accepted to the **ESEM 2026 Technical Track**.
+
+## Quickstart
+
+Try [HumanEval 11](./CangjieBench-harbor/humaneval-11/). The task is to XOR two binary strings, so `010` and `110` should produce `100`. With Docker running and the Harbor CLI available to `uv`, run this command from the repository root.
+
+```bash
+task=CangjieBench-harbor/humaneval-11
+uv run harbor run --path "$task" \
+  --agent oracle --env docker \
+  --n-concurrent 1 --yes
+```
+
+The `oracle` agent writes the [reference solution](./CangjieBench-harbor/humaneval-11/solution/solve.sh) to `main.cj`. Harbor uses the `cjhcoder7/cangjiebench:1.0.0` image to compile the code and run the [tests](./CangjieBench-harbor/humaneval-11/tests/test_cases.cj). Expect a reward of **1** when all tests pass. To try a class, replace `humaneval-11` with [`classeval-0`](./CangjieBench-harbor/classeval-0/).
+
+Already have model outputs? Submit them directly to the [HTTP sandbox](#http-sandbox).
+
+## Results
+
+**How much does a syntax guide help?** All six models improved their first-attempt pass rate (Pass@1) on Text-to-Code when we included a [Cangjie syntax reference](./Prompts/syntax_rule.md) in the prompt. GPT-5 solved **125 tasks on the first attempt**, up from 12 with direct prompting.
 
 <p align="center">
-    <img alt="Cangjie Lang" src="https://img.shields.io/badge/Cangjie_Lang.-1.0.0-blue">
-    <img alt="cjc" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen">
-    <img alt="dataset" src="https://img.shields.io/badge/dataset-open-purple">
-    <img alt="License" src="https://img.shields.io/badge/License-MIT-green.svg">
+    <img src="./assets/figures/syntax.svg" width="720" alt="Text-to-Code Pass@1 for six models. GPT-5 improved from 4.8% to 50.4% and Kimi-K2 from 15.3% to 40.7% with a syntax guide.">
 </p>
 
-<p align="center">If you like our project, please give it a star ⭐ to show your support! Thank you :)</p>
+Pass@1 counts a task only when the solution compiles and passes every test. With compiler feedback in Codex CLI, GPT-5 solved 166 of 248 tasks (**66.9%**).
 
-<h4 align="center">
-    <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a> &nbsp;|&nbsp; <a href="./README.md"><strong>🌐 English</strong></a>
-</h4>
+[Compare all five methods](./Results/README.md) · [Failure analysis](./Error_Analysis/README.md) · [Prompt templates](./Prompts/README.md)
 
-Our paper was accepted to the **ESEM 2026 Technical Track**. This repository contains the benchmark, evaluation tools and [experimental results](./Results/README.md) for the study. [Cite the paper](#citation).
+## Datasets and prompts
 
-We adapted **248 tasks** for Cangjie, including 164 functions from HumanEval and 84 classes from ClassEval. We evaluated six language models on both writing Cangjie code from a description (Text-to-Code) and translating a Python solution into Cangjie (Code-to-Code). We compared direct prompting, syntax guidance, retrieval from documentation or code, and agent workflows.
-
-On Text-to-Code, GPT-5 passed **4.8%** of tasks on its first attempt with direct prompting. Adding a [Cangjie syntax reference](./Prompts/syntax_rule.md) raised Pass@1 to **50.4%**. GPT-5 with Codex CLI reached **66.9%**.
-
----
-
-## Table of Contents
-
-- [Quickstart](#-quickstart)
-- [Evaluate with Harbor](#-evaluate-with-harbor)
-- [Usage & Evaluation](#%EF%B8%8F-usage--evaluation)
-- [Maintaining tasks](#maintaining-tasks)
-- [What is Cangjie?](#-what-is-cangjie)
-- [Citation](#citation)
-
----
-
-## 🚀 Quickstart
-
-| Goal | Start here |
-|:--|:--|
-| Run an agent with Harbor (recommended) | [Harbor tasks](./CangjieBench-harbor/) · [Example task](./CangjieBench-harbor/humaneval-0/) |
-| Evaluate generated code over HTTP | [Sandbox setup and API](./CangjieBench/README.md) |
-| Read the datasets | [HumanEval JSONL](./CangjieBench/HumanEval_Cangjie.jsonl) · [ClassEval JSONL](./CangjieBench/ClassEval_Cangjie.jsonl) |
-| Reproduce prompting and retrieval | [Prompts](./Prompts/README.md) · [Code corpus](./CangjieCodeCorpus/README.md) · [Documentation corpus](./CangjieDocCorpus/) |
-| Inspect the experiments | [Model outputs and metrics](./Results/README.md) · [Failure labels](./Error_Analysis/README.md) |
-| Maintain tasks | [Source files](#maintaining-tasks) · [Generator](./tools/build_tasks.py) · [Tests](./tests/) |
-
-## ⚓ Evaluate with Harbor
-
-With Docker running and the `harbor` CLI available to `uv`, run the reference solution from the repository root.
-
-```bash
-uv run harbor run \
-  --path ./CangjieBench-harbor/humaneval-0 \
-  --agent oracle \
-  --env docker \
-  --n-concurrent 1 \
-  --yes
-```
-
-To try a class task, change `--path` to [`./CangjieBench-harbor/classeval-0`](./CangjieBench-harbor/classeval-0/). Each directory contains a standalone task. Harbor builds its environment from `cjhcoder7/cangjiebench:1.0.0`, gives the agent a starter `main.cj` and runs the verifier to produce a reward. This workflow runs independently of the HTTP sandbox.
-
-## 🛠️ Usage & Evaluation
-
-### Evaluate a model through the sandbox
-
-Follow the [sandbox guide](./CangjieBench/README.md) to build or load the image, then start the server.
-
-```bash
-docker run -it -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
-```
-
-Each dataset row contains `id`, `prompt`, `solution` and `test`. Use `prompt` as the model input and keep the reference solution and tests out of the model context. Save one JSON object per generation with the original `id` and the generated Cangjie code in `solution`. Add `timeout` in seconds when submitting each object via HTTP.
-
-| Dataset | ID example | POST endpoint | Test layout |
+| Dataset | Tasks | ID | Example |
 |:--|:--|:--|:--|
-| HumanEval | `0` (integer) | `/evaluate_humaneval` | One test program per function |
-| ClassEval | `"0"` (string) | `/evaluate_classeval` | A list of test programs with a separate timeout for each |
+| [HumanEval](./CangjieBench/HumanEval_Cangjie.jsonl) | 164 functions | `11` | [String XOR](./CangjieBench-harbor/humaneval-11/) |
+| [ClassEval](./CangjieBench/ClassEval_Cangjie.jsonl) | 84 classes | `"0"` | [Access filter](./CangjieBench-harbor/classeval-0/) |
+
+Each JSONL row contains `id`, `prompt`, `solution` and `test`. HumanEval IDs are integers and ClassEval IDs are strings. For Text-to-Code, give the model only the `prompt`. For Code-to-Code, also include the Python implementation with the same ID. Keep the Cangjie reference solution and tests out of the model context.
+
+- **Reproduce generation** · [Prompts](./Prompts/README.md) · [HumanEval Python solutions](./CangjieBench/HumanEval/Python/Solutions/) · [ClassEval Python solutions](./CangjieBench/ClassEval/Python/Solutions/)
+- **Build a retrieval corpus** · [Code examples](./CangjieCodeCorpus/README.md) · [Language manual](./CangjieDocCorpus/manual/source_zh_cn/) · [Standard library](./CangjieDocCorpus/libs/std/)
+- **Explore the benchmark** · [Dataset and evaluation diagram](./assets/benchmark.png) · [All Harbor tasks](./CangjieBench-harbor/)
+
+## HTTP sandbox
+
+Follow the [sandbox guide](./CangjieBench/README.md) to build or load the image. The sandbox runs independently of Harbor.
+
+```bash
+docker run -it -p 127.0.0.1:8080:8080 \
+  cangjie-sandbox:1.0
+```
+
+POST the original `id`, the generated `solution` and a `timeout` in seconds to `/evaluate_humaneval` or `/evaluate_classeval`. ClassEval gives each test group its own timeout. All groups must pass for the task to count as solved.
 
 <details>
 <summary>Check the API with the first HumanEval reference solution</summary>
 
-Run this in a second terminal from the repository root.
+Run this in a second terminal at the repository root. The response should include `"passed": true`.
 
 ```bash
 python3 - <<'PY'
@@ -115,16 +99,17 @@ PY
 
 ## Maintaining tasks
 
-Edit the per-task files using the same numeric ID for the prompt, solution and tests.
+<details>
+<summary>Edit source files and regenerate JSONL and Harbor tasks</summary>
+
+Keep the same numeric ID across a problem's prompt, reference solution and tests. ClassEval test filenames are sorted numerically and can have gaps. The last group determines `main_function_passed`.
 
 | Source directory | Prompt | Reference solution | Tests |
 |:--|:--|:--|:--|
 | [HumanEval/Cangjie](./CangjieBench/HumanEval/Cangjie/) | `Prompts/<id>.txt` | `Solutions/<id>.cj` | `Tests/<id>.cj` |
 | [ClassEval/Cangjie](./CangjieBench/ClassEval/Cangjie/) | `Prompts/<id>.cj` | `Solutions/<id>.cj` | `Tests/<id>/<group>.cj` |
 
-ClassEval test filenames are sorted numerically and can have gaps. The last group determines `main_function_passed`.
-
-Edit [Harbor templates](./tools/harbor/) for shared changes such as the base image, instructions or verifier. Run these commands at the repository root with Python 3.8+ and the standard library.
+Edit the [shared templates](./tools/harbor/) to change the base image, instructions or verifier. Run the following commands from the repository root with Python 3.8+ and the standard library.
 
 ```bash
 # Check the distributed JSONL and Harbor files without making changes
@@ -134,11 +119,14 @@ python3 tools/build_tasks.py --check
 python3 tools/build_tasks.py --write
 ```
 
-Commit generated changes with their sources. The generator reports obsolete task directories and extra tests for manual review and leaves them in place.
+Review any obsolete tasks or extra tests the generator reports. Commit generated changes with their sources. After updating experiment summaries, run `python3 tools/render_figures.py` to refresh the bilingual charts.
 
-### Run the tests
+</details>
 
-The [tests](./tests/) use a simulated compiler. They run without Docker or the Cangjie SDK.
+<details>
+<summary>Run the offline tests</summary>
+
+The [tests](./tests/) simulate the compiler and run without Docker or the Cangjie SDK. The root [requirements.txt](./requirements.txt) also includes dependencies for retrieval and Python baselines.
 
 ```bash
 python3 -m venv .venv
@@ -147,18 +135,13 @@ python -m pip install -r CangjieBench/requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The root [requirements.txt](./requirements.txt) also includes research dependencies for retrieval and Python baselines.
+</details>
 
-## 🤔 What is Cangjie?
+## Cangjie and licensing
 
-**Cangjie** (designed by [Huawei](https://www.huawei.com/en/)) is a next-generation programming language designed for all-scenario intelligence. It features native AI support, innate all-scenario versatility, high performance, and robust security. Cangjie is suitable for application development across diverse device-cloud environments, providing developers with an exceptional programming experience.
+Huawei designed Cangjie as a general-purpose programming language. This benchmark uses Cangjie and `cjc` 1.0.0. The code is available under the [MIT license](./LICENSE).
 
-| Resource | Description |
-|:--|:--|
-| [Cangjie Official Website](https://cangjie-lang.cn/en) | Documentation, tutorials, and community support |
-| [Cangjie Homepage (HarmonyOS)](https://developer.huawei.com/consumer/cn/cangjie) | Toolchains and learning resources for HarmonyOS development |
-| [Cangjie Compiler](https://gitcode.com/Cangjie/cangjie_compiler) | Source code for the compiler and `cjdb` debugging tool |
-| [Cangjie Runtime](https://gitcode.com/Cangjie/cangjie_runtime) | Runtime environment and standard library |
+[Research motivation](./assets/cangjie_challenge.png) · [Language website](https://cangjie-lang.cn/en) · [HarmonyOS resources](https://developer.huawei.com/consumer/cn/cangjie) · [Compiler](https://gitcode.com/Cangjie/cangjie_compiler) · [Runtime](https://gitcode.com/Cangjie/cangjie_runtime)
 
 ## Citation
 

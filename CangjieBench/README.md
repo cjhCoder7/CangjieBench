@@ -1,59 +1,37 @@
-# 📦 CangjieBench Evaluation Sandbox
+# Cangjie evaluation sandbox
 
-<p align="center">
-    <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a> &nbsp;|&nbsp; <a href="./README.md"><strong>🌐 English</strong></a>
-</p>
+[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Start the server](#start-the-server) · [API](#api) · [Maintain tasks](../README.md#maintaining-tasks)
 
-> This Docker sandbox serves as an evaluation environment for **HumanEval** and **ClassEval** benchmarks in the **Cangjie** programming language. It also provides an API to compile and execute arbitrary Cangjie code in a secure, isolated container.
+The Docker service accepts Cangjie source over HTTP. It can run a task's tests or execute a standalone program. For agents that work in their own task directories, see the [Harbor quickstart](../README.md#quickstart).
 
----
+## Prepare the image
 
-## Table of Contents
-
-- [Directory Structure](#-directory-structure)
-- [Prerequisites](#%EF%B8%8F-prerequisites)
-- [Installation](#-installation)
-- [Usage](#-usage)
-- [API Documentation](#-api-documentation)
-
----
-
-## 📂 Directory Structure
-
-```text
-CangjieBench/
-├── app.py                      # HTTP routes and Gunicorn entry point
-├── sandbox/
-│   ├── datasets.py             # Load JSONL and index tests by task ID
-│   └── runner.py               # Compile, run and classify a test program
-├── ClassEval/                  # Per-task files for ClassEval (Cangjie and Python)
-├── HumanEval/                  # Per-task files for HumanEval (Cangjie and Python)
-├── ClassEval_Cangjie.jsonl     # Generated ClassEval dataset
-├── HumanEval_Cangjie.jsonl     # Generated HumanEval dataset
-├── compile.sh                  # Invoke cjc and run the program
-├── requirements.txt            # Sandbox Python dependencies
-├── Dockerfile                  # Build the sandbox image
-├── cangjie/                    # Locally downloaded Cangjie SDK
-└── linux_x86_64_llvm/          # Locally downloaded stdx
-```
-
-See [Maintaining tasks](../README.md#maintaining-tasks) to edit a task or rebuild the JSONL files. Before installing the sandbox, change from the repository root to the directory containing the Dockerfile.
+Start at the repository root. Run all download and build commands from the sandbox directory.
 
 ```bash
 cd CangjieBench
 ```
 
----
+<details>
+<summary>Load an existing cangjie-sandbox.tar archive</summary>
 
-## 🛠️ Prerequisites
+```bash
+# Load image
+docker load -i cangjie-sandbox.tar
 
-> [!NOTE]
-> You only need to complete this section if you plan to **build the Docker image from scratch**.
-> If you are using the pre-built image, the SDK and Stdx libraries are already included &mdash; skip directly to [Installation](#-installation).
+# Verify
+docker images | grep cangjie-sandbox
+```
 
-Due to licensing and size constraints, the Cangjie SDK and standard extensions (stdx) are **not** included in this repository.
+Once the image is available, [start the server](#start-the-server).
 
-### 1. Download Cangjie SDK
+</details>
+
+### Build from source
+
+Download the Linux x86-64 SDK and standard extensions before building. The repository excludes both directories.
+
+**1. Cangjie SDK 1.0.0**
 
 Download from the [official website](https://cangjie-lang.cn/en/download/1.0.0) or use the commands below. Ensure the extracted folder is named `cangjie`.
 
@@ -66,7 +44,7 @@ wget "https://cangjie-lang.cn/v1/files/auth/downLoad?nsId=142267&fileName=cangji
 tar xvf cangjie-sdk-linux-x64-1.0.0.tar.gz
 ```
 
-### 2. Download Cangjie Stdx
+**2. Standard extensions (stdx) 1.0.0.1**
 
 Download from [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) or use the commands below.
 
@@ -78,28 +56,9 @@ wget https://gitcode.com/Cangjie/cangjie_stdx/releases/download/v1.0.0.1/cangjie
 unzip cangjie-stdx-linux-x64-1.0.0.1.zip
 ```
 
----
+**3. Build and verify the image**
 
-## 🚀 Installation
-
-There are two ways to set up the sandbox.
-
-### Option A &mdash; Load an Existing Image
-
-> [!NOTE]
-> Use this option if you already have `cangjie-sandbox.tar` (~1.3 GB). Otherwise, follow Option B to build the image from source.
-
-```bash
-# Load image
-docker load -i cangjie-sandbox.tar
-
-# Verify
-docker images | grep cangjie-sandbox
-```
-
-### Option B &mdash; Build from Source
-
-Make sure you have completed the [Prerequisites](#%EF%B8%8F-prerequisites) step first.
+Check that `cangjie/` and `linux_x86_64_llvm/` are next to the [Dockerfile](./Dockerfile).
 
 ```bash
 # Build
@@ -111,29 +70,35 @@ docker image ls
 # cangjie-sandbox     1.0
 ```
 
----
-
-## 💻 Usage
-
-### Start the Container
-
-The container uses **Gunicorn** as a production WSGI server with concurrent request support.
+## Start the server
 
 ```bash
-# Basic run (host:8080 -> container:8080)
-docker run -it -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
-
-# Map to a different host port
-docker run -it -p 127.0.0.1:9000:8080 cangjie-sandbox:1.0
-
-# Custom concurrency settings
 docker run -it -p 127.0.0.1:8080:8080 \
+  cangjie-sandbox:1.0
+```
+
+Send a request from a second terminal. The `output` field should contain `42`.
+
+```bash
+curl http://127.0.0.1:8080/run_code \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "solution": "main() { println(42) }",
+    "timeout": 30
+  }'
+```
+
+<details>
+<summary>Configure ports and concurrency or view logs</summary>
+
+The service runs under Gunicorn. This example maps host port 9000 and sets the worker and thread counts.
+
+```bash
+docker run -it -p 127.0.0.1:9000:8080 \
   -e GUNICORN_WORKERS=8 \
   -e GUNICORN_THREADS=4 \
   cangjie-sandbox:1.0
 ```
-
-### Concurrency Configuration
 
 | Variable | Default | Description |
 |:--|:--|:--|
@@ -141,39 +106,23 @@ docker run -it -p 127.0.0.1:8080:8080 \
 | `GUNICORN_THREADS` | `2` | Number of threads per worker |
 | `APP_PORT` | `8080` | Port the server listens on |
 
-> [!TIP]
-> A good starting point is **2 &times; CPU cores** for workers. Increase threads if your workload is I/O-bound.
+Use `docker ps` to find the container ID and `docker logs <container_id>` to view logs.
 
-### Verify Status
+</details>
 
-```bash
-docker ps                      # Check running containers
-docker logs <container_id>     # Check logs
-```
+## API
 
----
+Send JSON via POST to `http://127.0.0.1:8080`. Every route expects `solution` (the Cangjie source string) and `timeout` (seconds allowed for each compile and run).
 
-## 🔌 API Documentation
-
-The sandbox provides three RESTful endpoints for code evaluation and execution.
-
-> **Base URL:** `http://localhost:8080`
-
-### 1. HumanEval Evaluation
-
-Evaluate function-level code generation against HumanEval test cases.
-
-```
-POST /evaluate_humaneval
-```
-
-**Request Body:**
-
-| Field | Type | Description |
+| Endpoint | `id` | What runs |
 |:--|:--|:--|
-| `id` | `int` | Must match an ID in `HumanEval_Cangjie.jsonl` |
-| `timeout` | `int` | Timeout in seconds |
-| `solution` | `string` | The Cangjie code to evaluate |
+| `/evaluate_humaneval` | Integer, e.g. `11` | [HumanEval](./HumanEval_Cangjie.jsonl) function tests |
+| `/evaluate_classeval` | String, e.g. `"0"` | [ClassEval](./ClassEval_Cangjie.jsonl) test groups |
+| `/run_code` | Omit | A program with its own `main` |
+
+### HumanEval
+
+Submit a function implementation. The sandbox appends the test program and reports the result in `passed`.
 
 <details>
 <summary><b>Example Response (passed)</b></summary>
@@ -213,23 +162,9 @@ POST /evaluate_humaneval
 ```
 </details>
 
----
+### ClassEval
 
-### 2. ClassEval Evaluation
-
-Evaluate class-level code generation against multiple test methods.
-
-```
-POST /evaluate_classeval
-```
-
-**Request Body:**
-
-| Field | Type | Description |
-|:--|:--|:--|
-| `id` | `string` | Must match an ID in `ClassEval_Cangjie.jsonl` |
-| `timeout` | `int` | Timeout in seconds (per test) |
-| `solution` | `string` | The Cangjie code to evaluate |
+Submit a class implementation. The sandbox compiles, runs and times each test group independently. The `passed` field covers every group. The `main_function_passed` field reports only the final group.
 
 <details>
 <summary><b>Example Response (passed)</b></summary>
@@ -271,22 +206,9 @@ POST /evaluate_classeval
 ```
 </details>
 
----
+### Standalone programs
 
-### 3. Code Execution
-
-Compile and run arbitrary Cangjie code.
-
-```
-POST /run_code
-```
-
-**Request Body:**
-
-| Field | Type | Description |
-|:--|:--|:--|
-| `timeout` | `int` | Timeout in seconds |
-| `solution` | `string` | The Cangjie code to run |
+The `output` field contains standard output. For failed runs, inspect `failure_kind` and `run_result.stderr`.
 
 <details>
 <summary><b>Example Response (passed)</b></summary>
@@ -325,3 +247,22 @@ POST /run_code
 }
 ```
 </details>
+
+## Directory structure
+
+```text
+CangjieBench/
+├── app.py                      # HTTP routes and Gunicorn entry point
+├── sandbox/
+│   ├── datasets.py             # Load JSONL and index tests by task ID
+│   └── runner.py               # Compile, run and classify a test program
+├── ClassEval/                  # Per-task files for ClassEval (Cangjie and Python)
+├── HumanEval/                  # Per-task files for HumanEval (Cangjie and Python)
+├── ClassEval_Cangjie.jsonl     # Generated ClassEval dataset
+├── HumanEval_Cangjie.jsonl     # Generated HumanEval dataset
+├── compile.sh                  # Invoke cjc and run the program
+├── requirements.txt            # Sandbox Python dependencies
+├── Dockerfile                  # Build the sandbox image
+├── cangjie/                    # Locally downloaded Cangjie SDK
+└── linux_x86_64_llvm/          # Locally downloaded stdx
+```

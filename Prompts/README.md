@@ -1,74 +1,48 @@
-# 📝 Prompts
+# Prompt templates
 
-<p align="center">
-    <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a> &nbsp;|&nbsp; <a href="./README.md"><strong>🌐 English</strong></a>
-</p>
+[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Results](../Results/README.md) · [Method diagram](../assets/methods.png)
 
-> Prompt templates used across our four experimental methods.
+Text-to-Code (T2C) starts from the Cangjie task description. Code-to-Code (C2C) adds the Python reference implementation and uses a template ending in `_trans.md`. Both modes ask for Cangjie source code.
 
-<p align="center">
-    <img src="../assets/methods.png" alt="Cangjie Methods" width="100%">
-</p>
+| Method | T2C | C2C |
+|:--|:--|:--|
+| Direct | [Generate](./prompt_direct.md) | [Translate](./prompt_direct_trans.md) |
+| Syntax guide | [Generate](./prompt_syntax_rule.md) | [Translate](./prompt_syntax_rule_trans.md) |
+| RAG · Docs | [Generate](./prompt_rag_doc.md) | [Translate](./prompt_rag_doc_trans.md) |
+| RAG · Code | [Generate](./prompt_rag_code.md) | [Translate](./prompt_rag_code_trans.md) |
+| Agent | [Generate](./prompt_agent.md) | [Translate](./prompt_agent_trans.md) |
 
----
+## Fill in a task
 
-## 1. Direct Prompting
+For [HumanEval 11](../CangjieBench/HumanEval/Cangjie/Prompts/11.txt), put the prompt in `{cangjie_question}`. For translation, put the [matching Python implementation](../CangjieBench/HumanEval/Python/Solutions/11.py) in `{python_code}`. Keep examples in the prompt and leave out the Cangjie solution and evaluation tests.
 
-The model receives only the problem description (Text-to-Code) or Python source (Code-to-Code), relying entirely on pre-trained weights to infer syntax and semantics.
+<details>
+<summary>Build a translation prompt with syntax guidance in Python</summary>
 
-| File | Description |
-|:--|:--|
-| `prompt_direct.md` | Text-to-Code prompt |
-| `prompt_direct_trans.md` | Code-to-Code (Python &rarr; Cangjie) prompt |
+Run this from the repository root to inspect the full prompt without calling a model.
 
----
+```python
+from pathlib import Path
 
-## 2. Syntax-Constrained Prompting
+prompts = Path("Prompts")
+task = Path("CangjieBench/HumanEval")
+template = (prompts / "prompt_syntax_rule_trans.md").read_text(encoding="utf-8")
+inputs = {
+    "syntax_rule": prompts / "syntax_rule.md",
+    "python_code": task / "Python/Solutions/11.py",
+    "cangjie_question": task / "Cangjie/Prompts/11.txt",
+}
+for key, path in inputs.items():
+    template = template.replace("{" + key + "}", path.read_text(encoding="utf-8"))
+print(template)
+```
 
-A concise **Cangjie grammar cheat sheet** (2,146 tokens, covering 20 categories) is injected into the prompt to mitigate invalid syntax, guiding the model via in-context learning.
+</details>
 
-| File | Description |
-|:--|:--|
-| `prompt_syntax_rule.md` | Text-to-Code prompt with syntax constraints |
-| `prompt_syntax_rule_trans.md` | Code-to-Code prompt with syntax constraints |
-| `syntax_rule.md` | Simplified Cangjie grammar rule set |
+## What each method adds
 
----
-
-## 3. Retrieval-Augmented Generation (RAG)
-
-Two BM25-based retrieval strategies (top-$k=3$) with query transformation:
-
-### RAG (Docs)
-
-Retrieves relevant official usage guides and API documentation. A keyword-extraction step transforms the natural-language query into technical keywords before issuing them to BM25.
-
-| File | Description |
-|:--|:--|
-| `prompt_rag_doc.md` | Text-to-Code prompt with retrieved API docs |
-| `prompt_rag_doc_trans.md` | Code-to-Code prompt with retrieved API docs |
-| `prompt_rag_doc_key_word.md` | Auxiliary prompt for keyword extraction before retrieval |
-
-> Retrieval corpus: [CangjieDocCorpus](../CangjieDocCorpus/)
-
-### RAG (Code)
-
-Retrieves few-shot examples from a curated repository of Cangjie code snippets. The prompt is issued directly to BM25 because it already contains code-shaped material such as signatures and type hints.
-
-| File | Description |
-|:--|:--|
-| `prompt_rag_code.md` | Text-to-Code prompt with retrieved code examples |
-| `prompt_rag_code_trans.md` | Code-to-Code prompt with retrieved code examples |
-
-> Retrieval corpus: [CangjieCodeCorpus](../CangjieCodeCorpus/README.md)
-
----
-
-## 4. Agent
-
-A **CLI-based agent** (Codex CLI, Qwen Code CLI, or iFlow CLI) simulates a developer's workflow: it reads documentation, writes code, runs the compiler, and revises its output across several turns.
-
-| File | Description |
-|:--|:--|
-| `prompt_agent.md` | Text-to-Code agent instructions |
-| `prompt_agent_trans.md` | Code-to-Code agent instructions |
+- **Direct prompting** uses only the task inputs for the chosen mode.
+- **Syntax guidance** fills `{syntax_rule}` with the [Cangjie syntax reference](./syntax_rule.md), which covers 20 categories in about 2,146 tokens.
+- **Document retrieval** uses the [keyword prompt](./prompt_rag_doc_key_word.md) with `{user_code_question}`. Search the [language manual](../CangjieDocCorpus/manual/source_zh_cn/) and [standard library docs](../CangjieDocCorpus/libs/std/) with BM25, then put the top three matches in `{relative_doc}`.
+- **Code retrieval** searches the [code corpus](../CangjieCodeCorpus/README.md) directly with the prompt. Put the top three BM25 matches in `{relative_cangjie_code}`.
+- **Agents** use Codex CLI, Qwen Code CLI or iFlow CLI. The templates refer to `CangjieCorpus/` in the original experiment workspace. Adjust that path to the local documentation directory when reproducing a run.

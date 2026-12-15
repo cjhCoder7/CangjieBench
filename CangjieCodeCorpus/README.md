@@ -1,73 +1,30 @@
-# 📚 Cangjie Code Corpus
+# Cangjie code corpus
 
-<p align="center">
-    <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a> &nbsp;|&nbsp; <a href="./README.md"><strong>🌐 English</strong></a>
-</p>
+[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Code retrieval prompts](../Prompts/README.md) · [Source repositories](./repo_info.json)
 
-> A curated code corpus collected from open-source Cangjie projects, designed for **RAG (Code)** retrieval.
+The code retrieval experiments used **30,341 functions** and **31,483 class definitions** collected through November 10, 2025. We selected open-source repositories with at least 80% Cangjie code and extracted declarations with Cangjie's abstract syntax tree (AST) tools.
 
----
+We included multiple SDK and compiler versions to cover more public projects. Retrieved snippets may use syntax from a different version than the evaluation environment.
 
-## Overview
+## Files in this directory
 
-The Cangjie Code Corpus is a collection of programming language code snippets extracted from real-world Cangjie projects. It serves as a valuable resource for understanding Cangjie code patterns and enabling few-shot retrieval.
-
-**Collection cutoff date:** November 10, 2025
-
-After filtering to repositories whose code is at least 80% Cangjie and parsing with the Cangjie AST tool, the corpus contains **30,341 functions** and **31,483 class definitions**.
-
----
-
-## Version Scope
-
-For the Code RAG experiments, we crawled as much publicly available Cangjie code as we could collect. The crawl did not enforce a single Cangjie SDK or compiler version: at the time, the amount of code pinned to a specific version was limited, so restricting the crawl would have substantially reduced the retrieval corpus.
-
-Cangjie syntax is generally stable across versions, especially in the simple function- and class-level code used for retrieval and generation. We therefore expect the mixed-version corpus to have little effect on the benchmark results, while providing broader coverage of useful Cangjie examples.
-
----
-
-## Directory Structure
-
-```text
-.
-├── functions.jsonl          # Extracted function declarations
-├── classes.jsonl            # Extracted class definitions
-├── gitcode_crawl.py         # Crawler for open-source Cangjie projects
-├── parse_func_class.cj      # Cangjie script for extracting functions & classes
-├── parse_func_class         # Compiled executable for parsing
-└── repo_info.json           # Metadata about source repositories
-```
-
----
-
-## File Descriptions
-
-### `functions.jsonl`
-
-Each line is a JSON object containing an extracted function declaration:
-
-| Field | Description |
+| File | Purpose |
 |:--|:--|
-| `code` | Full function source code |
-| `source_file` | Path to the original `.cj` file |
-| `repo` | Repository name |
+| [repo_info.json](./repo_info.json) | Source repository metadata from the study |
+| [gitcode_crawl.py](./gitcode_crawl.py) | Search public projects and save repositories and metadata under `CangjieCode/` |
+| [parse_func_class.cj](./parse_func_class.cj) | Extract function and class declarations from one `.cj` file |
+| [parse_func_class](./parse_func_class) | Compiled parser for Linux x86-64 |
 
-### `classes.jsonl`
+## From source files to retrieval records
 
-Each line is a JSON object containing an extracted class definition:
+Copyright restrictions prevent us from distributing the processed `functions.jsonl` and `classes.jsonl` files. To reconstruct a local corpus, track the repository and path of each input file.
 
-| Field | Description |
+1. Collect code with [gitcode_crawl.py](./gitcode_crawl.py) or select projects from the [metadata](./repo_info.json). A new search may return different repositories.
+2. Pass each `.cj` file to the parser with `--input`. It writes numbered snippets to `functions/` and `classes/` in the current directory. Use a separate working directory for each input to avoid filename collisions.
+3. Assemble the snippets into the two JSONL files. Each line contains the following fields.
+
+| Field | Contents |
 |:--|:--|
-| `code` | Full class source code |
-| `source_file` | Path to the original `.cj` file |
-| `repo` | Repository name |
-
----
-
-## Data Access
-
-> [!IMPORTANT]
-> Due to copyright restrictions, the processed data files (`functions.jsonl` and `classes.jsonl`) are **not included** in this repository. To generate them locally:
->
-> 1. Run `gitcode_crawl.py` to download the raw repositories.
-> 2. Execute the compiled `parse_func_class` tool to extract functions and classes from the downloaded source code.
+| `code` | Complete function or class declaration |
+| `source_file` | Original `.cj` file path |
+| `repo` | Source repository name |

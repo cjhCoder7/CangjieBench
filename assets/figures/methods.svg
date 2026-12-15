@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 284" role="img">
+  <title>GPT-5 Pass@1 by method</title>
+  <style>
+    text { font: 600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+           font-variant-numeric: tabular-nums; fill: #142f4a }
+    .paper { fill: #f5f8fa }
+    .grid { stroke: #d5e0e6; stroke-width: 1 }
+    .tick { font-size: 14px; font-weight: 400; fill: #516579 }
+    .first { fill: #255ca3 }
+    .second { fill: #007862 }
+    @media (max-width: 460px) {
+      text.first, text.second { font-size: 20px }
+      .tick { font-size: 16px }
+    }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e5eef6 }
+      .paper { fill: #121e2b }
+      .grid { stroke: #304250 }
+      .tick { fill: #aec1d2 }
+      .first { fill: #82bcff }
+      .second { fill: #5bdfb8 }
+    }
+  </style>
+  <rect width="620" height="284" rx="10" class="paper"/>
+  <text x="18" y="31" class="" text-anchor="start">Method</text>
+  <text x="470" y="31" class="first" text-anchor="middle">T2C</text>
+  <text x="565" y="31" class="second" text-anchor="middle">C2C</text>
+  <text x="165" y="31" class="tick" text-anchor="middle">0%</text>
+  <path d="M165 45V270" class="grid"/>
+  <text x="225" y="31" class="tick" text-anchor="middle">20%</text>
+  <path d="M225 45V270" class="grid"/>
+  <text x="285" y="31" class="tick" text-anchor="middle">40%</text>
+  <path d="M285 45V270" class="grid"/>
+  <text x="345" y="31" class="tick" text-anchor="middle">60%</text>
+  <path d="M345 45V270" class="grid"/>
+  <text x="405" y="31" class="tick" text-anchor="middle">80%</text>
+  <path d="M405 45V270" class="grid"/>
+  <text x="18" y="73" class="" text-anchor="start">Direct</text>
+  <rect x="165" y="57" width="14.52" height="8" rx="2" class="first"/>
+  <text x="470" y="73" class="first" text-anchor="middle">4.8%</text>
+  <rect x="165" y="69" width="19.35" height="8" rx="2" class="second"/>
+  <text x="565" y="73" class="second" text-anchor="middle">6.5%</text>
+  <text x="18" y="118" class="" text-anchor="start">RAG · Docs</text>
+  <rect x="165" y="102" width="78.63" height="8" rx="2" class="first"/>
+  <text x="470" y="118" class="first" text-anchor="middle">26.2%</text>
+  <rect x="165" y="114" width="72.58" height="8" rx="2" class="second"/>
+  <text x="565" y="118" class="second" text-anchor="middle">24.2%</text>
+  <text x="18" y="163" class="" text-anchor="start">RAG · Code</text>
+  <rect x="165" y="147" width="101.61" height="8" rx="2" class="first"/>
+  <text x="470" y="163" class="first" text-anchor="middle">33.9%</text>
+  <rect x="165" y="159" width="100.40" height="8" rx="2" class="second"/>
+  <text x="565" y="163" class="second" text-anchor="middle">33.5%</text>
+  <text x="18" y="208" class="" text-anchor="start">Syntax guide</text>
+  <rect x="165" y="192" width="151.21" height="8" rx="2" class="first"/>
+  <text x="470" y="208" class="first" text-anchor="middle">50.4%</text>
+  <rect x="165" y="204" width="113.71" height="8" rx="2" class="second"/>
+  <text x="565" y="208" class="second" text-anchor="middle">37.9%</text>
+  <text x="18" y="253" class="" text-anchor="start">Codex CLI</text>
+  <rect x="165" y="237" width="200.81" height="8" rx="2" class="first"/>
+  <text x="470" y="253" class="first" text-anchor="middle">66.9%</text>
+  <rect x="165" y="249" width="231.05" height="8" rx="2" class="second"/>
+  <text x="565" y="253" class="second" text-anchor="middle">77.0%</text>
+</svg>

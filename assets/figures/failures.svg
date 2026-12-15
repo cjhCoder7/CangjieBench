@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 374" role="img">
+  <title>Share of Text-to-Code failures</title>
+  <style>
+    text { font: 600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+           font-variant-numeric: tabular-nums; fill: #142f4a }
+    .paper { fill: #f5f8fa }
+    .grid { stroke: #d5e0e6; stroke-width: 1 }
+    .tick { font-size: 14px; font-weight: 400; fill: #516579 }
+    .first { fill: #255ca3 }
+    .second { fill: #007862 }
+    @media (max-width: 460px) {
+      text.first, text.second { font-size: 20px }
+      .tick { font-size: 16px }
+    }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e5eef6 }
+      .paper { fill: #121e2b }
+      .grid { stroke: #304250 }
+      .tick { fill: #aec1d2 }
+      .first { fill: #82bcff }
+      .second { fill: #5bdfb8 }
+    }
+  </style>
+  <rect width="620" height="374" rx="10" class="paper"/>
+  <text x="18" y="31" class="" text-anchor="start">Failure</text>
+  <text x="470" y="31" class="first" text-anchor="middle">Direct</text>
+  <text x="565" y="31" class="second" text-anchor="middle">Syntax</text>
+  <text x="165" y="31" class="tick" text-anchor="middle">0%</text>
+  <path d="M165 45V360" class="grid"/>
+  <text x="225" y="31" class="tick" text-anchor="middle">25%</text>
+  <path d="M225 45V360" class="grid"/>
+  <text x="285" y="31" class="tick" text-anchor="middle">50%</text>
+  <path d="M285 45V360" class="grid"/>
+  <text x="345" y="31" class="tick" text-anchor="middle">75%</text>
+  <path d="M345 45V360" class="grid"/>
+  <text x="405" y="31" class="tick" text-anchor="middle">100%</text>
+  <path d="M405 45V360" class="grid"/>
+  <text x="18" y="73" class="" text-anchor="start">Foreign syntax</text>
+  <rect x="165" y="57" width="201.47" height="8" rx="2" class="first"/>
+  <text x="470" y="73" class="first" text-anchor="middle">83.9%</text>
+  <rect x="165" y="69" width="71.95" height="8" rx="2" class="second"/>
+  <text x="565" y="73" class="second" text-anchor="middle">30.0%</text>
+  <text x="18" y="118" class="" text-anchor="start">API misuse</text>
+  <rect x="165" y="102" width="29.87" height="8" rx="2" class="first"/>
+  <text x="470" y="118" class="first" text-anchor="middle">12.4%</text>
+  <rect x="165" y="114" width="83.14" height="8" rx="2" class="second"/>
+  <text x="565" y="118" class="second" text-anchor="middle">34.6%</text>
+  <text x="18" y="163" class="" text-anchor="start">Type / mutability</text>
+  <rect x="165" y="147" width="6.28" height="8" rx="2" class="first"/>
+  <text x="470" y="163" class="first" text-anchor="middle">2.6%</text>
+  <rect x="165" y="159" width="39.15" height="8" rx="2" class="second"/>
+  <text x="565" y="163" class="second" text-anchor="middle">16.3%</text>
+  <text x="18" y="208" class="" text-anchor="start">Logic error</text>
+  <rect x="165" y="192" width="1.36" height="8" rx="2" class="first"/>
+  <text x="470" y="208" class="first" text-anchor="middle">0.6%</text>
+  <rect x="165" y="204" width="22.12" height="8" rx="2" class="second"/>
+  <text x="565" y="208" class="second" text-anchor="middle">9.2%</text>
+  <text x="18" y="253" class="" text-anchor="start">Name conflict</text>
+  <rect x="165" y="237" width="0.00" height="8" rx="2" class="first"/>
+  <text x="470" y="253" class="first" text-anchor="middle">0.0%</text>
+  <rect x="165" y="249" width="21.36" height="8" rx="2" class="second"/>
+  <text x="565" y="253" class="second" text-anchor="middle">8.9%</text>
+  <text x="18" y="298" class="" text-anchor="start">Exception</text>
+  <rect x="165" y="282" width="1.02" height="8" rx="2" class="first"/>
+  <text x="470" y="298" class="first" text-anchor="middle">0.4%</text>
+  <rect x="165" y="294" width="1.78" height="8" rx="2" class="second"/>
+  <text x="565" y="298" class="second" text-anchor="middle">0.7%</text>
+  <text x="18" y="343" class="" text-anchor="start">Timeout</text>
+  <rect x="165" y="327" width="0.00" height="8" rx="2" class="first"/>
+  <text x="470" y="343" class="first" text-anchor="middle">0.0%</text>
+  <rect x="165" y="339" width="0.51" height="8" rx="2" class="second"/>
+  <text x="565" y="343" class="second" text-anchor="middle">0.2%</text>
+</svg>
