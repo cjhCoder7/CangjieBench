@@ -10,7 +10,10 @@ With the syntax guide, adding a Python reference solution to the prompt lowered 
     <img src="../assets/figures/methods.svg" width="720" alt="GPT-5 Pass@1 across five methods. A Python reference helped direct prompting and Codex CLI and lowered scores for the other three methods.">
 </p>
 
-In **Text-to-Code (T2C)**, the model receives the problem statement. **Code-to-Code (C2C)** also supplies a Python reference solution. **HE** and **CE** denote HumanEval (164 functions) and ClassEval (84 classes). **Avg** gives each of the 248 tasks equal weight.
+<p align="center">
+    Text-to-Code (<strong>T2C</strong>) uses task descriptions. Code-to-Code (<strong>C2C</strong>) adds Python solutions.<br>
+    <strong>Avg</strong> gives all 164 HumanEval (<strong>HE</strong>) functions and 84 ClassEval (<strong>CE</strong>) classes equal weight.
+</p>
 
 ## Pass@1
 
@@ -20,7 +23,10 @@ All six models solved more Text-to-Code tasks when the prompt included the [Cang
     <img src="../assets/figures/syntax.svg" width="720" alt="Text-to-Code Pass@1 for six models. GPT-5 improved from 4.8% to 50.4% and Kimi-K2 from 15.3% to 40.7% with a syntax guide.">
 </p>
 
-Pass@1 is the percentage of tasks for which a single generated solution compiles and passes all tests. For each method, bold type marks the highest percentage in each column, including ties.
+<p align="center">
+    Pass@1 is the share of tasks where a single solution compiles and passes every test.<br>
+    For each method, bold type marks the highest percentage in each column, including ties.
+</p>
 
 | Method | Model | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|

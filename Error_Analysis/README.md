@@ -10,7 +10,10 @@ Across six models, **1,414** Text-to-Code solutions failed under direct promptin
     <img src="../assets/figures/failures.svg" width="720" alt="Among failed solutions, foreign syntax fell from 83.9% to 30.0% and API misuse rose from 12.4% to 34.6%.">
 </p>
 
-The chart shows the distribution of [glm-5.1](./glm-5.1/) labels among **failed solutions for each method**. Across all methods, the dataset contains 5,472 failed Text-to-Code solutions and 5,469 failed Code-to-Code solutions.
+<p align="center">
+    Percentages use <a href="./glm-5.1/">glm-5.1</a> labels and count only <strong>failed solutions for each method</strong>.<br>
+    Across all methods, 5,472 Text-to-Code solutions and 5,469 Code-to-Code solutions failed.
+</p>
 
 ## HumanEval 11
 

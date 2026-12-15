@@ -30,9 +30,14 @@ Given only the problem statement, GPT-5 solved **12 of 248 tasks**. Adding a [Ca
     <img src="./assets/figures/tasks.svg" width="820" alt="GPT-5 Text-to-Code Pass@1 on 248 tasks. Direct prompting 4.8%, document retrieval 26.2%, code retrieval 33.9%, syntax guide 50.4%, Codex CLI 66.9%.">
 </p>
 
-Each mark represents one task, ordered by ID within each dataset. With Codex CLI, GPT-5 solved **166 tasks**. Of the 57 class implementations that compiled, 27 passed every test. The 30 orange rings at the bottom right mark the rest.
+<p align="center">
+    Each mark represents one task, ordered by ID. GPT-5 solved <strong>166 tasks</strong> with Codex CLI.<br>
+    In ClassEval, 57 solutions compiled. Of these, 27 passed all tests and 30 failed (orange rings).
+</p>
 
-[All six models](./Results/README.md) · [Failure analysis](./Error_Analysis/README.md) · [Prompts](./Prompts/README.md)
+<p align="center">
+    <a href="./Results/README.md">All six models</a> · <a href="./Error_Analysis/README.md">Failure analysis</a> · <a href="./Prompts/README.md">Prompts</a>
+</p>
 
 ## Quickstart
 

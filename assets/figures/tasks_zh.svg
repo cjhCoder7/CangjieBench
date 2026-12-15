@@ -20,19 +20,24 @@
       .first { fill: #82bcff }
       .second { fill: #5bdfb8 }
     }
-    .pass { stroke: #007c72; stroke-width: 5.3 }
-    .fail { stroke: #bd501e; stroke-width: 1.55; fill: none }
-    .error { stroke: #92a6b6; stroke-width: 3.4; stroke-linecap: round }
+    .pass { color: #007c72 }
+    .fail { color: #bd501e }
+    .error { color: #92a6b6 }
+    path.pass { stroke: currentColor; stroke-width: 5.3 }
+    circle.fail { stroke: currentColor; stroke-width: 1.55; fill: none }
+    path.error { stroke: currentColor; stroke-width: 3.4; stroke-linecap: round }
     .score { font-size: 20px; font-weight: 700; fill: #006c62 }
     .legend { font-size: 16px; font-weight: 500 }
+    .legend tspan { fill: currentColor; stroke: currentColor; stroke-width: 1.6;
+                    font-family: Arial, sans-serif; font-weight: 700 }
     @media (max-width: 480px) {
       .legend { font-size: 19px }
       .score { font-size: 21px }
     }
     @media (prefers-color-scheme: dark) {
-      .pass { stroke: #50d9bc }
-      .fail { stroke: #ff995d }
-      .error { stroke: #597288 }
+      .pass { color: #50d9bc }
+      .fail { color: #ff995d }
+      .error { color: #597288 }
       .score { fill: #65dec2 }
     }
   </style>
@@ -148,16 +153,5 @@
   <path class="error" d="M477 269h0M491 269h0M498 269h0M526 269h0M540 269h0M568 269h0M582 269h0M463 276h0M491 276h0M498 276h0M512 276h0M519 276h0M554 276h0M561 276h0M519 283h0M561 283h0M575 283h0M463 290h0M470 290h0M491 290h0M505 290h0M512 290h0M533 290h0M547 290h0M582 290h0M596 290h0M603 290h0"/>
   <text x="700" y="286" text-anchor="end" class="score">66.9%</text>
   <path d="M20 305H700" class="grid"/>
-  <g transform="translate(26 329) scale(2)">
-  <path class="pass" d="M-2.5 0h5"/>
-  </g>
-  <text x="42" y="335" class="legend">全部通过</text>
-  <g transform="translate(185 329) scale(2)">
-  <circle cx="0" cy="0" r="2" class="fail"/>
-  </g>
-  <text x="201" y="335" class="legend">编译成功，测试未通过</text>
-  <g transform="translate(466 329) scale(2)">
-  <path class="error" d="M0 0h0"/>
-  </g>
-  <text x="482" y="335" class="legend">编译错误</text>
+  <text x="50%" y="335" text-anchor="middle" class="legend"><tspan dx="0" class="pass">■</tspan>  全部通过<tspan dx="64" class="fail">○</tspan>  编译成功，测试未通过<tspan dx="64" class="error">•</tspan>  编译错误</text>
 </svg>

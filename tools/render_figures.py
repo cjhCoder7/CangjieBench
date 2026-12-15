@@ -118,19 +118,24 @@ STYLE = """
     }"""
 
 MAP_STYLE = """
-    .pass { stroke: #007c72; stroke-width: 5.3 }
-    .fail { stroke: #bd501e; stroke-width: 1.55; fill: none }
-    .error { stroke: #92a6b6; stroke-width: 3.4; stroke-linecap: round }
+    .pass { color: #007c72 }
+    .fail { color: #bd501e }
+    .error { color: #92a6b6 }
+    path.pass { stroke: currentColor; stroke-width: 5.3 }
+    circle.fail { stroke: currentColor; stroke-width: 1.55; fill: none }
+    path.error { stroke: currentColor; stroke-width: 3.4; stroke-linecap: round }
     .score { font-size: 20px; font-weight: 700; fill: #006c62 }
     .legend { font-size: 16px; font-weight: 500 }
+    .legend tspan { fill: currentColor; stroke: currentColor; stroke-width: 1.6;
+                    font-family: Arial, sans-serif; font-weight: 700 }
     @media (max-width: 480px) {
       .legend { font-size: 19px }
       .score { font-size: 21px }
     }
     @media (prefers-color-scheme: dark) {
-      .pass { stroke: #50d9bc }
-      .fail { stroke: #ff995d }
-      .error { stroke: #597288 }
+      .pass { color: #50d9bc }
+      .fail { color: #ff995d }
+      .error { color: #597288 }
       .score { fill: #65dec2 }
     }"""
 
@@ -181,15 +186,17 @@ def task_map(lang, suffix, functions, classes):
         )
 
     svg.append(f'  <path d="M20 305H{score_x}" class="grid"/>')
-    for x, state, labels in [
-        (26, "pass", ("Passed", "全部通过")),
-        (185, "fail", ("Compiled, tests failed", "编译成功，测试未通过")),
-        (class_x + 6, "error", ("Compile error", "编译错误")),
-    ]:
-        svg.append(f'  <g transform="translate({x} 329) scale(2)">')
-        marks(0, 0, [state], 1)
-        svg.append('  </g>')
-        svg.append(f'  <text x="{x + 16}" y="335" class="legend">{labels[lang]}</text>')
+    # One text anchor centers the whole legend at either font size and in both languages.
+    legend = [
+        ("pass", "■", ("Passed", "全部通过")),
+        ("fail", "○", ("Compiled, tests failed", "编译成功，测试未通过")),
+        ("error", "•", ("Compile error", "编译错误")),
+    ]
+    items = "".join(
+        f'<tspan dx="{64 if i else 0}" class="{state}">{symbol}</tspan>\u2009 {labels[lang]}'
+        for i, (state, symbol, labels) in enumerate(legend)
+    )
+    svg.append(f'  <text x="50%" y="335" text-anchor="middle" class="legend">{items}</text>')
     svg.append("</svg>\n")
     (FIGURES / f"tasks{suffix}.svg").write_text("\n".join(svg), encoding="utf-8")
 

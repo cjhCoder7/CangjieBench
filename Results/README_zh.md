@@ -10,7 +10,10 @@
     <img src="../assets/figures/methods_zh.svg" width="720" alt="GPT-5 使用五种方法的首次通过率。加入 Python 参考解后，直接提示和 Codex CLI 的通过率上升，其他三种方法下降。">
 </p>
 
-**T2C** 表示根据题目描述生成仓颉代码，**C2C** 表示在题目描述的基础上翻译给定的 Python 参考解。**HE** 和 **CE** 分别指 HumanEval（164 道函数题）和 ClassEval（84 道类实现题）。**Avg** 按全部 248 道题计算，每题权重相同。
+<p align="center">
+    代码生成（<strong>T2C</strong>）以题目描述为输入，代码翻译（<strong>C2C</strong>）还提供 Python 参考解。<br>
+    <strong>Avg</strong> 对 HumanEval（<strong>HE</strong>）的 164 道函数题和 ClassEval（<strong>CE</strong>）的 84 道类实现题等权计算。
+</p>
 
 ## 首次通过率
 
@@ -20,7 +23,10 @@
     <img src="../assets/figures/syntax_zh.svg" width="720" alt="六个模型的 Text-to-Code 首次通过率。GPT-5 从 4.8% 提高到 50.4%，Kimi-K2 从 15.3% 提高到 40.7%。">
 </p>
 
-Pass@1 表示模型为每道题生成一份解答时，编译成功且通过全部测试的题目占比。表中数值均为百分比。粗体表示同一方法下各列的最高值，包括并列最高值。
+<p align="center">
+    Pass@1 表示每题生成一份解答时，编译成功且通过全部测试的题目占比。<br>
+    表中数值均为百分比。粗体表示同一方法下各列的最高值，包括并列最高值。
+</p>
 
 | 方法 | 模型 | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|

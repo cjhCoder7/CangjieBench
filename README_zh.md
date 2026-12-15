@@ -30,9 +30,14 @@ CangjieBench 包含 164 道函数题和 84 道类实现题。两项评测使用�
     <img src="./assets/figures/tasks_zh.svg" width="820" alt="GPT-5 在 248 道文本生成代码任务上的首次通过率。直接提示 4.8%，文档检索 26.2%，代码检索 33.9%，语法约束 50.4%，Codex CLI 66.9%。">
 </p>
 
-图中每个标记代表一道题，各组均按题号排列。使用 Codex CLI 时，GPT-5 共解出 **166 道题**。在 ClassEval 中，57 份提交编译成功，其中 27 份通过了全部测试，另外 30 份以右下方的橙色圆环标出。
+<p align="center">
+    每个标记代表一道题，各组按题号排列。使用 Codex CLI 时，GPT-5 解出 <strong>166 道题</strong>。<br>
+    ClassEval 中有 57 份提交编译成功，其中 27 份通过全部测试，另 30 份以橙色圆环标出。
+</p>
 
-[六个模型的结果](./Results/README_zh.md) · [失败原因分析](./Error_Analysis/README_zh.md) · [提示词模板](./Prompts/README_zh.md)
+<p align="center">
+    <a href="./Results/README_zh.md">六个模型的结果</a> · <a href="./Error_Analysis/README_zh.md">失败原因分析</a> · <a href="./Prompts/README_zh.md">提示词模板</a>
+</p>
 
 ## 快速开始
 
