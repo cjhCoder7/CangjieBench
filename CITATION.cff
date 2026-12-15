@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use CangjieBench in your research, please cite our ESEM 2026 paper."
+title: CangjieBench
+type: software
+authors:
+  - name: CangjieBench contributors
+repository-code: "https://github.com/cjhCoder7/CangjieBench"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Can LLM Coding Assistants Support Emerging Programming Languages? An Empirical Study on Cangjie"
+  authors:
+    - family-names: Cheng
+      given-names: Junhang
+    - family-names: Liu
+      given-names: Fang
+    - family-names: Li
+      given-names: Jia
+    - family-names: Wu
+      given-names: Chengru
+    - family-names: Jiang
+      given-names: Nanxiang
+    - family-names: Zhang
+      given-names: Li
+  conference:
+    name: "20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026)"
+  collection-title: "20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026)"
+  publisher:
+    name: "Schloss Dagstuhl – Leibniz-Zentrum für Informatik"
+  volume: 394
+  start: "44:1"
+  end: "44:21"
+  year: 2026
+  doi: "10.4230/LIPIcs.ESEM.2026.44"
+  url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.44"

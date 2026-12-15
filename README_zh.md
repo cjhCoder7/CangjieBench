@@ -1,4 +1,15 @@
-# <img src="assets/logo.png" alt="Logo" width="3%"> CangjieBench: LLM 编程助手能否支持新兴编程语言？
+<h1 align="center"><img src="assets/logo.png" alt="" width="32"> CangjieBench</h1>
+
+<p align="center">
+    <strong><a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.44">Can LLM Coding Assistants Support Emerging Programming Languages? An Empirical Study on Cangjie</a></strong><br>
+    Junhang Cheng, Fang Liu, Jia Li, Chengru Wu, Nanxiang Jiang, Li Zhang
+</p>
+
+<p align="center">
+    <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-18794e.svg"></a>
+    <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-2563eb.svg"></a>
+    <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-b31b1b.svg"></a>
+</p>
 
 <p align="center">
     <img src="assets/cangjie_challenge.png" alt="Cangjie Challenge" width="50%">
@@ -17,17 +28,126 @@
     <a href="./README_zh.md"><strong>🇨🇳 中文</strong></a> &nbsp;|&nbsp; <a href="./README.md"><strong>🌐 English</strong></a>
 </h4>
 
+我们的论文已被 **ESEM 2026 Technical Track** 接收。仓库提供论文使用的评测数据、工具和[实验结果](./Results/README_zh.md)。[查看论文引用](#引用)。
+
+我们将 HumanEval 的 164 道函数题和 ClassEval 的 84 道类实现题人工改写为 **248 道仓颉编程题**，评测六个大语言模型根据自然语言描述编写仓颉代码（Text-to-Code）和将 Python 参考解翻译为仓颉代码（Code-to-Code）的能力。实验比较了直接提示、语法约束提示、文档检索、代码检索和智能体五种方法。
+
+在 Text-to-Code 任务中，GPT-5 直接生成代码的首次通过率（Pass@1）为 **4.8%**。在提示词中加入[仓颉语法速查表](./Prompts/syntax_rule.md)后，通过率升至 **50.4%**。GPT-5 在 Codex CLI 中的通过率达到 **66.9%**。
+
 ---
 
 ## 目录
 
-- [什么是仓颉？](#-什么是仓颉)
 - [快速开始](#-快速开始)
 - [使用 Harbor 进行评测](#-使用-harbor-进行评测)
 - [使用与评测](#%EF%B8%8F-使用与评测)
-- [清单](#-清单)
+- [维护题目](#维护题目)
+- [什么是仓颉？](#-什么是仓颉)
+- [引用](#引用)
 
 ---
+
+## 🚀 快速开始
+
+| 目标 | 入口 |
+|:--|:--|
+| 用 Harbor 评测智能体（推荐） | [Harbor 任务集](./CangjieBench-harbor/) · [示例任务](./CangjieBench-harbor/humaneval-0/) |
+| 通过 HTTP 评测生成的代码 | [沙箱搭建与 API 文档](./CangjieBench/README_zh.md) |
+| 读取数据集 | [HumanEval JSONL](./CangjieBench/HumanEval_Cangjie.jsonl) · [ClassEval JSONL](./CangjieBench/ClassEval_Cangjie.jsonl) |
+| 复现提示词和检索实验 | [提示词](./Prompts/README_zh.md) · [代码语料库](./CangjieCodeCorpus/README_zh.md) · [文档语料库](./CangjieDocCorpus/) |
+| 查阅实验结果 | [模型输出与指标](./Results/README_zh.md) · [错误标注](./Error_Analysis/README_zh.md) |
+| 维护题目 | [源文件说明](#维护题目) · [生成脚本](./tools/build_tasks.py) · [测试](./tests/) |
+
+## ⚓ 使用 Harbor 进行评测
+
+启动 Docker，确保 `uv` 能调用已安装的 `harbor` 命令。在仓库根目录运行以下命令，用参考解验证第一道题。
+
+```bash
+uv run harbor run \
+  --path ./CangjieBench-harbor/humaneval-0 \
+  --agent oracle \
+  --env docker \
+  --n-concurrent 1 \
+  --yes
+```
+
+要运行类实现题，将 `--path` 改为 [`./CangjieBench-harbor/classeval-0`](./CangjieBench-harbor/classeval-0/)。每个目录都是一份独立任务。Harbor 使用 `cjhcoder7/cangjiebench:1.0.0` 构建环境，提供初始 `main.cj`，并运行验证脚本计算得分。此流程无需启动 HTTP 沙箱。
+
+## 🛠️ 使用与评测
+
+### 通过沙箱评测自己的模型
+
+按照[沙箱指南](./CangjieBench/README_zh.md)构建或加载镜像，然后启动服务。
+
+```bash
+docker run -it -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
+```
+
+数据集每行包含 `id`、`prompt`、`solution` 和 `test`。将 `prompt` 作为模型输入，避免将参考解和测试用例带入模型上下文。用 JSONL 保存生成结果，每行保留原始 `id`，并将模型生成的仓颉源码写入 `solution`。逐条提交到 HTTP 接口时，补充以秒为单位的 `timeout`。
+
+| 数据集 | ID 示例 | POST 接口 | 测试方式 |
+|:--|:--|:--|:--|
+| HumanEval | `0`（整数） | `/evaluate_humaneval` | 每个函数运行一组测试 |
+| ClassEval | `"0"`（字符串） | `/evaluate_classeval` | 每个类依次运行多组测试，每组单独计时 |
+
+<details>
+<summary>用 HumanEval 第一题的参考解检查接口</summary>
+
+另开一个终端，在仓库根目录运行以下命令。
+
+```bash
+python3 - <<'PY'
+import json
+from urllib.request import Request, urlopen
+
+with open("CangjieBench/HumanEval_Cangjie.jsonl", encoding="utf-8") as dataset:
+    task = json.loads(next(dataset))
+payload = {"id": task["id"], "solution": task["solution"], "timeout": 30}
+request = Request("http://localhost:8080/evaluate_humaneval",
+                  data=json.dumps(payload).encode(),
+                  headers={"Content-Type": "application/json"})
+with urlopen(request) as response:
+    print(json.load(response))
+PY
+```
+
+</details>
+
+## 维护题目
+
+修改逐题源文件时，请保持题目、参考解和测试使用相同的数字编号。
+
+| 源目录 | 题目 | 参考解 | 测试 |
+|:--|:--|:--|:--|
+| [HumanEval/Cangjie](./CangjieBench/HumanEval/Cangjie/) | `Prompts/<id>.txt` | `Solutions/<id>.cj` | `Tests/<id>.cj` |
+| [ClassEval/Cangjie](./CangjieBench/ClassEval/Cangjie/) | `Prompts/<id>.cj` | `Solutions/<id>.cj` | `Tests/<id>/<group>.cj` |
+
+ClassEval 的测试文件按数字顺序读取，编号可以不连续，最后一组的结果决定 `main_function_passed`。
+
+要统一修改基础镜像、任务说明或验证脚本，请编辑 [Harbor 模板](./tools/harbor/)。在仓库根目录运行以下命令即可检查或生成数据，只需 Python 3.8 及以上版本的标准库。
+
+```bash
+# 只读检查 JSONL 和 Harbor 任务是否与源文件一致
+python3 tools/build_tasks.py --check
+
+# 修改源文件或模板后，同步更新两种格式
+python3 tools/build_tasks.py --write
+```
+
+请将生成结果和源文件一起提交。对于多余的任务目录或测试文件，脚本会列出路径并保留文件，供维护者确认。
+
+### 运行测试
+
+[自动化测试](./tests/)使用模拟编译结果，无需 Docker 或仓颉 SDK。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r CangjieBench/requirements.txt
+python -m unittest discover -s tests -v
+```
+
+仓库根目录的 [requirements.txt](./requirements.txt) 还包含检索实验和 Python 基线所需的依赖。
 
 ## 🤔 什么是仓颉？
 
@@ -40,113 +160,23 @@
 | [仓颉编译器](https://gitcode.com/Cangjie/cangjie_compiler) | 编译器及 `cjdb` 调试工具的源码 |
 | [仓颉运行时](https://gitcode.com/Cangjie/cangjie_runtime) | 运行时环境与标准库 |
 
----
+## 引用
 
-## 🚀 快速开始
+如果你的研究使用了 CangjieBench 的数据、评测工具或实验结果，请引用 [ESEM 2026 正式发表的论文](https://doi.org/10.4230/LIPIcs.ESEM.2026.44)。
 
-### 环境要求
-
-| 依赖 | 说明 |
-|:--|:--|
-| **操作系统** | 任何支持 Docker 的平台 |
-| **Docker** | 评测依赖 Docker Sandbox 环境，完整的仓颉运行时与测试框架封装在一个轻量级容器中 |
-| **Python 3.8+** | 推荐使用虚拟环境（`python -m venv .venv`） |
-
-### 仓库结构
-
-```text
-CangjieBench/
-├── CangjieBench/           # 核心基准测试模块（Sandbox、数据集、API）
-│   └── README_zh.md        #   -> Sandbox 搭建指南
-├── CangjieBench-harbor/    # 优先推荐的 Harbor 评测任务集（164 个 HumanEval + 84 个 ClassEval）
-├── CangjieCodeCorpus/      # 代码语料库，用于 RAG（Code）方法
-├── CangjieDocCorpus/       # 文档语料库，用于 RAG（Docs）方法
-├── Prompts/                # 四种实验方法的提示词模板
-├── Results/                # 各方法下 LLM 的生成结果
-├── Error_Analysis/         # 两个 LLM 标注器对失败样本的错误类别标注
-├── requirements.txt
-└── README_zh.md            # 本文件
+```bibtex
+@inproceedings{cheng_et_al:LIPIcs.ESEM.2026.44,
+  author    = {Cheng, Junhang and Liu, Fang and Li, Jia and Wu, Chengru and
+               Jiang, Nanxiang and Zhang, Li},
+  title     = {{Can LLM Coding Assistants Support Emerging Programming Languages?
+                An Empirical Study on Cangjie}},
+  booktitle = {20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026)},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume    = {394},
+  pages     = {44:1--44:21},
+  year      = {2026},
+  publisher = {Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+  doi       = {10.4230/LIPIcs.ESEM.2026.44},
+  url       = {https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.44}
+}
 ```
-
----
-
-## ⚓ 使用 Harbor 进行评测
-
-> [!TIP]
-> 推荐使用 Harbor 进行 CangjieBench 评测。Harbor 采用统一的任务目录格式，接入时只需准备任务元数据、环境 Dockerfile、初始代码和测试，即可直接运行，通常无需额外编写评测 API 对接逻辑。
-
-Harbor 任务集位于 [`CangjieBench-harbor`](./CangjieBench-harbor/)，包含 164 个 HumanEval 和 84 个 ClassEval 任务。每个任务包含任务元数据、环境 Dockerfile、初始 `main.cj`、测试以及参考解。Harbor 使用 `cjhcoder7/cangjiebench:1.0.0` 构建任务环境，让 agent 在任务工作区中完成代码，再运行 verifier 并生成 reward。
-
-从仓库根目录运行一个任务：
-
-```bash
-uv run harbor run \
-  --path ./CangjieBench-harbor/humaneval-0 \
-  --agent oracle \
-  --env docker \
-  --n-concurrent 1 \
-  --yes
-```
-
----
-
-## 🛠️ 使用与评测
-
-### 第 1 步 &mdash; 环境配置
-
-**初始化 Sandbox：**
-
-评测依赖 Docker 容器来安全地编译与运行仓颉代码。请参考 [CangjieBench/README_zh.md](./CangjieBench/README_zh.md) 中的详细构建说明。
-
-```bash
-# 启动 Sandbox（将主机端口 8080 映射到容器端口 8080）
-docker run -it -p 8080:8080 cangjie-sandbox:1.0
-```
-
-> [!IMPORTANT]
-> 在继续之前，请确保 Docker 容器正在运行（`docker ps`）。评测脚本通过本地 HTTP API 与容器通信。
-
-### 第 2 步 &mdash; 运行评测
-
-使用 CangjieBench Sandbox 提供的评测 API 对生成的代码进行编译与测试。API 规格详见 [CangjieBench/README_zh.md](./CangjieBench/README_zh.md)。
-
-### 第 3 步 &mdash; 评测你自己的模型
-
-**3a. 加载 Prompt** &mdash; 从 ground-truth 数据集读取问题描述：
-
-- **HumanEval**：`CangjieBench/HumanEval_Cangjie.jsonl`
-- **ClassEval**：`CangjieBench/ClassEval_Cangjie.jsonl`
-
-**3b. 生成解答** &mdash; 确保模型生成合法的仓颉代码（HumanEval 为函数级，ClassEval 为类级）。
-
-**3c. 格式化输出** &mdash; 将生成结果保存为 JSONL 文件，格式如下：
-
-| 字段 | 说明 |
-|:--|:--|
-| `id` | 需与原始数据集中的 `id` 一致 |
-| `solution` | 模型生成的原始代码 |
-
-<details>
-<summary><b>JSONL 格式示例</b></summary>
-
-**HumanEval：**
-```json
-{"id": 0, "solution": "func has_close_elements(...) { ... }"}
-{"id": 1, "solution": "func separate_paren_groups(...) { ... }"}
-```
-
-**ClassEval：**
-```json
-{"id": "0", "solution": "class MyClass { ... }"}
-{"id": "1", "solution": "class AnotherClass { ... }"}
-```
-</details>
-
-**3d. 将生成代码提交至 Sandbox API 进行编译与测试。**
-
----
-
-## ❓ 清单
-
-- [ ] 在评测前确保 Docker 正在运行。
-- [ ] 若评测自定义模型或方法，请参考我们的 [Prompts](./Prompts/README_zh.md)。

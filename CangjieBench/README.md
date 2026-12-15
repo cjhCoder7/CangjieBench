@@ -21,17 +21,26 @@
 ## 📂 Directory Structure
 
 ```text
-.
-├── app.py                      # Flask + Gunicorn server providing API endpoints
-├── cangjie/                    # [Manual Download] Cangjie 1.0 SDK
-├── linux_x86_64_llvm/          # [Manual Download] Cangjie 1.0 Stdx library
-├── ClassEval/                  # ClassEval detailed files (Cangjie & Python)
-├── ClassEval_Cangjie.jsonl     # ClassEval Cangjie dataset
-├── HumanEval/                  # HumanEval detailed files (Cangjie & Python)
-├── HumanEval_Cangjie.jsonl     # HumanEval Cangjie dataset
-├── compile.sh                  # Bash script to compile and run Cangjie code
-├── Dockerfile                  # Docker image configuration
-└── README.md                   # This file
+CangjieBench/
+├── app.py                      # HTTP routes and Gunicorn entry point
+├── sandbox/
+│   ├── datasets.py             # Load JSONL and index tests by task ID
+│   └── runner.py               # Compile, run and classify a test program
+├── ClassEval/                  # Per-task files for ClassEval (Cangjie and Python)
+├── HumanEval/                  # Per-task files for HumanEval (Cangjie and Python)
+├── ClassEval_Cangjie.jsonl     # Generated ClassEval dataset
+├── HumanEval_Cangjie.jsonl     # Generated HumanEval dataset
+├── compile.sh                  # Invoke cjc and run the program
+├── requirements.txt            # Sandbox Python dependencies
+├── Dockerfile                  # Build the sandbox image
+├── cangjie/                    # Locally downloaded Cangjie SDK
+└── linux_x86_64_llvm/          # Locally downloaded stdx
+```
+
+See [Maintaining tasks](../README.md#maintaining-tasks) to edit a task or rebuild the JSONL files. Before installing the sandbox, change from the repository root to the directory containing the Dockerfile.
+
+```bash
+cd CangjieBench
 ```
 
 ---
@@ -75,10 +84,10 @@ unzip cangjie-stdx-linux-x64-1.0.0.1.zip
 
 There are two ways to set up the sandbox.
 
-### Option A &mdash; Pre-built Image (Recommended)
+### Option A &mdash; Load an Existing Image
 
 > [!NOTE]
-> The pre-built `cangjie-sandbox.tar` (~1.3 GB) will be made publicly available upon the **acceptance of our paper**.
+> Use this option if you already have `cangjie-sandbox.tar` (~1.3 GB). Otherwise, follow Option B to build the image from source.
 
 ```bash
 # Load image
@@ -112,13 +121,13 @@ The container uses **Gunicorn** as a production WSGI server with concurrent requ
 
 ```bash
 # Basic run (host:8080 -> container:8080)
-docker run -it -p 8080:8080 cangjie-sandbox:1.0
+docker run -it -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
 
 # Map to a different host port
-docker run -it -p 9000:8080 cangjie-sandbox:1.0
+docker run -it -p 127.0.0.1:9000:8080 cangjie-sandbox:1.0
 
 # Custom concurrency settings
-docker run -it -p 8080:8080 \
+docker run -it -p 127.0.0.1:8080:8080 \
   -e GUNICORN_WORKERS=8 \
   -e GUNICORN_THREADS=4 \
   cangjie-sandbox:1.0

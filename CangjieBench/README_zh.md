@@ -21,17 +21,26 @@
 ## 📂 目录结构
 
 ```text
-.
-├── app.py                      # Flask + Gunicorn 服务器，提供 API 接口
-├── cangjie/                    # [需手动下载] Cangjie 1.0 SDK
-├── linux_x86_64_llvm/          # [需手动下载] Cangjie 1.0 Stdx 库
-├── ClassEval/                  # ClassEval 详细文件（Cangjie & Python）
-├── ClassEval_Cangjie.jsonl     # ClassEval 仓颉数据集
-├── HumanEval/                  # HumanEval 详细文件（Cangjie & Python）
-├── HumanEval_Cangjie.jsonl     # HumanEval 仓颉数据集
-├── compile.sh                  # 编译和运行仓颉代码的 Bash 脚本
-├── Dockerfile                  # Docker 镜像配置
-└── README_zh.md                # 本文件
+CangjieBench/
+├── app.py                      # HTTP 路由和 Gunicorn 入口
+├── sandbox/
+│   ├── datasets.py             # 加载 JSONL，按题目 ID 索引测试
+│   └── runner.py               # 编译、执行和判定单组测试结果
+├── ClassEval/                  # ClassEval 逐题文件（仓颉和 Python）
+├── HumanEval/                  # HumanEval 逐题文件（仓颉和 Python）
+├── ClassEval_Cangjie.jsonl     # 生成的 ClassEval 数据集
+├── HumanEval_Cangjie.jsonl     # 生成的 HumanEval 数据集
+├── compile.sh                  # 调用 cjc 并运行程序
+├── requirements.txt            # 沙箱的 Python 依赖
+├── Dockerfile                  # 沙箱镜像构建文件
+├── cangjie/                    # 本地下载的仓颉 SDK
+└── linux_x86_64_llvm/          # 本地下载的 stdx
+```
+
+如需修改题目或重新生成 JSONL，请查看[维护题目](../README_zh.md#维护题目)。下文命令均在沙箱目录内运行。请先从仓库根目录进入该目录。
+
+```bash
+cd CangjieBench
 ```
 
 ---
@@ -75,10 +84,10 @@ unzip cangjie-stdx-linux-x64-1.0.0.1.zip
 
 设置沙箱有两种方法。
 
-### 方式 A &mdash; 预构建镜像（推荐）
+### 方式 A &mdash; 加载已有的预构建镜像
 
 > [!NOTE]
-> 预构建的 `cangjie-sandbox.tar`（约 1.3 GB）将在**论文被录用**后公开发布。
+> 如果已有 `cangjie-sandbox.tar`（约 1.3 GB），可以直接加载。若没有镜像文件，请按方式 B 从源码构建。
 
 ```bash
 # 加载镜像
@@ -112,13 +121,13 @@ docker image ls
 
 ```bash
 # 基础运行（主机:8080 -> 容器:8080）
-docker run -it -p 8080:8080 cangjie-sandbox:1.0
+docker run -it -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
 
 # 映射到不同的主机端口
-docker run -it -p 9000:8080 cangjie-sandbox:1.0
+docker run -it -p 127.0.0.1:9000:8080 cangjie-sandbox:1.0
 
 # 自定义并发配置
-docker run -it -p 8080:8080 \
+docker run -it -p 127.0.0.1:8080:8080 \
   -e GUNICORN_WORKERS=8 \
   -e GUNICORN_THREADS=4 \
   cangjie-sandbox:1.0
