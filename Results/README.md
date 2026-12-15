@@ -1,20 +1,26 @@
 # Results
 
-[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Pass@1](#pass1) · [Compile rate](#compile-rate) · [Raw records](#raw-records)
+[← Home](../README.md) · [中文](./README_zh.md) · [Pass@1](#pass1) · [Compile](#compile-rate) · [Records](#raw-records)
 
-## Does a Python reference always help?
+## Python reference solutions
 
-For GPT-5 with syntax guidance, providing the Python solution lowered Pass@1 from **50.4% to 37.9%**. With Codex CLI, the same change raised Pass@1 from **66.9% to 77.0%**.
+With the syntax guide, adding a Python reference solution to the prompt lowered GPT-5's Pass@1 from **50.4% to 37.9%**. With Codex CLI, the same change raised Pass@1 from **66.9% to 77.0%**.
 
 <p align="center">
     <img src="../assets/figures/methods.svg" width="720" alt="GPT-5 Pass@1 across five methods. A Python reference helped direct prompting and Codex CLI and lowered scores for the other three methods.">
 </p>
 
-**T2C** starts from a text description. **C2C** also provides a Python implementation. **HE** covers 164 HumanEval functions and **CE** covers 84 ClassEval classes. **Avg** pools all 248 tasks and gives each task equal weight.
+In **Text-to-Code (T2C)**, the model receives the problem statement. **Code-to-Code (C2C)** also supplies a Python reference solution. **HE** and **CE** denote HumanEval (164 functions) and ClassEval (84 classes). **Avg** gives each of the 248 tasks equal weight.
 
 ## Pass@1
 
-Pass@1 is the percentage of tasks solved with a single generated solution. Bold values mark the best score in each column within a method, including ties.
+All six models solved more Text-to-Code tasks when the prompt included the [Cangjie syntax guide](../Prompts/syntax_rule.md). Kimi-K2 had the highest score with direct prompting (38 tasks), and GPT-5 had the highest score with the guide (125 tasks).
+
+<p align="center">
+    <img src="../assets/figures/syntax.svg" width="720" alt="Text-to-Code Pass@1 for six models. GPT-5 improved from 4.8% to 50.4% and Kimi-K2 from 15.3% to 40.7% with a syntax guide.">
+</p>
+
+Pass@1 is the percentage of tasks for which a single generated solution compiles and passes all tests. For each method, bold type marks the highest percentage in each column, including ties.
 
 | Method | Model | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -49,7 +55,7 @@ Pass@1 is the percentage of tasks solved with a single generated solution. Bold 
 
 ## Compile rate
 
-Compile rate is the percentage of tasks the evaluator recorded as compiling successfully. A solution that compiles can still fail at runtime or produce an incorrect answer.
+The compile rate is the percentage of tasks for which the generated code compiled successfully. It includes solutions that later failed a test or raised a runtime exception.
 
 | Method | Model | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -86,24 +92,22 @@ Compile rate is the percentage of tasks the evaluator recorded as compiling succ
 
 [Text-to-Code](./Text_to_Code/) · [Code-to-Code](./Code_to_Code/) · [Python baseline](./Python/) · [Failure analysis](../Error_Analysis/README.md)
 
-Each model and dataset pair has three files. These examples follow GPT-5 on HumanEval with direct prompting.
+The following files contain the results for GPT-5 on HumanEval with direct prompting.
 
-| Suffix | Example | What to look for |
-|:--|:--|:--|
-| `.jsonl` | [Generations](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl) | The generated `solution` for each `id` |
-| `.records.jsonl` | [Evaluation records](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl) | Pass status, failure type, stdout, stderr and elapsed time |
-| `.summary.json` | [Summary](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.summary.json) | `total`, `pass_count` and `compile_success_count` |
+- [Model outputs](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl) (`.jsonl`) pair each task `id` with the generated `solution`.
+- [Evaluation records](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl) (`.records.jsonl`) give the outcome, failure type, standard output, standard error and elapsed time for each task.
+- The [summary](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.summary.json) (`.summary.json`) reports `total`, `pass_count` and `compile_success_count`.
 
-Retrieval runs add `_code` or `_doc` to the base filename. Paths in summaries are relative to `Results/`. The [T2C](./token_usage_text_to_code.json) and [C2C](./token_usage_code_to_code.json) token files report average input, output and total tokens per task for each method, model and dataset.
+Retrieval runs add `_code` or `_doc` to the filename. Paths in summary files are relative to `Results/`. The [T2C](./token_usage_text_to_code.json) and [C2C](./token_usage_code_to_code.json) files report average input, output and total tokens per task, grouped by method, model and dataset.
 
 ### Pass@10
 
-The [ten-sample runs](./Pass10/) use syntax guidance. A task counts as solved if at least one of ten generated solutions passes every test.
+In the [Pass@10 experiment](./Pass10/), each model generated ten solutions per task with the syntax guide. A task counts as solved if at least one solution passes all tests.
 
-| File | Contents |
-|:--|:--|
-| `<model>_<subset>_10samples_concurrent.jsonl` | Ten generated solutions per task |
-| `<model>_<subset>_pass10.records.jsonl` | Per-sample evaluation result |
-| `<model>_<subset>_pass10.summary.json` | Pass@10 / Pass@1 rates and token totals |
+All three filenames start with `<model>_<subset>_`.
 
-[`timeout_rerun_results.json`](./Pass10/timeout_rerun_results.json) records the small set of samples that hit the harness timeout on the first pass and were rerun.
+- `10samples_concurrent.jsonl` contains the ten solutions for each task.
+- `pass10.records.jsonl` records the outcome of each solution.
+- `pass10.summary.json` reports Pass@10, Pass@1 and token totals.
+
+[`timeout_rerun_results.json`](./Pass10/timeout_rerun_results.json) contains the results of rerunning samples that timed out during the initial evaluation.

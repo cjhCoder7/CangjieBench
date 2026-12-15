@@ -1,19 +1,19 @@
 # 仓颉评测沙箱
 
-[CangjieBench](../README_zh.md) · [English](./README.md) · [启动服务](#启动服务) · [接口说明](#接口说明) · [维护题目](../README_zh.md#维护题目)
+[← 首页](../README_zh.md) · [English](./README.md) · [启动](#启动服务) · [接口](#接口说明) · [维护题目](../README_zh.md#维护题目)
 
-这个 Docker 服务通过 HTTP 接收仓颉源码，编译后运行指定题目的测试或单独执行程序。如需评测在任务目录中自主编程的智能体，请参阅 [Harbor 快速开始](../README_zh.md#快速开始)。
+沙箱在 Docker 容器中运行，通过 HTTP 接收仓颉源代码。可使用沙箱运行指定题目的测试，或执行独立程序。如需评测智能体在任务目录中编写的代码，请参阅 [Harbor 快速开始](../README_zh.md#快速开始)。
 
 ## 准备镜像
 
-从仓库根目录进入沙箱目录。后续的下载和构建命令都在此目录中执行。
+从仓库根目录进入沙箱目录。后续下载和构建命令均在此目录下执行。
 
 ```bash
 cd CangjieBench
 ```
 
 <details>
-<summary>已有 cangjie-sandbox.tar 时，直接加载镜像</summary>
+<summary>从已有的 cangjie-sandbox.tar 加载镜像</summary>
 
 ```bash
 # 加载镜像
@@ -29,11 +29,11 @@ docker images | grep cangjie-sandbox
 
 ### 从源码构建
 
-构建镜像需要 Linux x86-64 的仓颉 SDK 和标准扩展库。仓库未包含这两个目录。
+构建镜像需要适用于 Linux x86-64 的仓颉 SDK 和标准扩展库。两者均需单独下载。
 
 **1. 仓颉 SDK 1.0.0**
 
-从 [官方网站](https://cangjie-lang.cn/en/download/1.0.0) 下载，或使用下方命令。解压时请确保文件夹名称为 `cangjie`。
+从[仓颉官网](https://cangjie-lang.cn/en/download/1.0.0)下载 SDK，或运行以下命令。解压后的目录名应为 `cangjie`。
 
 ```bash
 # 下载
@@ -46,7 +46,7 @@ tar xvf cangjie-sdk-linux-x64-1.0.0.tar.gz
 
 **2. 标准扩展库 stdx 1.0.0.1**
 
-从 [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) 下载，或使用下方命令。
+从 [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) 下载标准扩展库，或运行以下命令。
 
 ```bash
 # 下载
@@ -77,7 +77,7 @@ docker run -it -p 127.0.0.1:8080:8080 \
   cangjie-sandbox:1.0
 ```
 
-另开终端发送一次请求。成功时，返回的 `output` 字段包含 `42`。
+在另一个终端发送以下请求。请求成功时，响应的 `output` 字段应包含 `42`。
 
 ```bash
 curl http://127.0.0.1:8080/run_code \
@@ -89,9 +89,9 @@ curl http://127.0.0.1:8080/run_code \
 ```
 
 <details>
-<summary>修改端口、配置并发和查看日志</summary>
+<summary>配置端口和并发参数，查看服务日志</summary>
 
-服务使用 Gunicorn。以下示例将主机端口改为 9000，并调整进程数和线程数。
+服务使用 Gunicorn。以下示例将主机端口 9000 映射到容器端口 8080，并设置工作进程数和每个进程的线程数。
 
 ```bash
 docker run -it -p 127.0.0.1:9000:8080 \
@@ -112,7 +112,7 @@ docker run -it -p 127.0.0.1:9000:8080 \
 
 ## 接口说明
 
-向 `http://127.0.0.1:8080` 发送 JSON 格式的 POST 请求。所有接口都需要 `solution`（仓颉源码字符串）和 `timeout`（每次编译及运行的超时秒数）。
+向 `http://127.0.0.1:8080` 下的相应接口发送 JSON 格式的 POST 请求。所有请求均需包含 `solution`（仓颉源代码）和 `timeout`（编译与运行共用的时间上限，单位为秒）。
 
 | 接口 | `id` | 评测内容 |
 |:--|:--|:--|
@@ -122,7 +122,7 @@ docker run -it -p 127.0.0.1:9000:8080 \
 
 ### HumanEval
 
-提交函数实现。沙箱在源码末尾附加对应测试，使用 `passed` 返回判断结果。
+提交函数实现后，沙箱会在源码末尾附加对应 `id` 的测试代码并运行程序。全部测试通过时，`passed` 为 `true`。
 
 <details>
 <summary><b>响应示例（通过）</b></summary>
@@ -164,7 +164,7 @@ docker run -it -p 127.0.0.1:9000:8080 \
 
 ### ClassEval
 
-提交类实现。沙箱为每组测试单独编译、运行并计时。`passed` 表示全部测试通过，`main_function_passed` 只反映最后一组的结果。
+提交类实现后，沙箱会对每组测试单独编译、运行和计时。只有全部测试组通过时，`passed` 才为 `true`。`main_function_passed` 仅表示最后一组测试的结果。
 
 <details>
 <summary><b>响应示例（通过）</b></summary>
@@ -208,7 +208,7 @@ docker run -it -p 127.0.0.1:9000:8080 \
 
 ### 独立运行
 
-返回的 `output` 是程序的标准输出。执行失败时，查看 `failure_kind` 和 `run_result.stderr`。
+提交包含 `main` 函数的完整程序。运行成功时，`output` 返回程序的标准输出。运行失败时，可查看 `failure_kind` 和 `run_result.stderr`。
 
 <details>
 <summary><b>响应示例（通过）</b></summary>

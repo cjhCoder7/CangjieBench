@@ -1,4 +1,4 @@
-"""Regenerate the bilingual README charts from the published experiment summaries."""
+"""Regenerate the bilingual README charts from the published evaluation records."""
 
 import json
 from collections import Counter
@@ -35,18 +35,50 @@ CATEGORIES = {
 }
 
 
-def pass_rate(mode, method, model="gpt-5"):
+def result_path(mode, method, model, suite, extension):
     folder = ROOT / "Results" / mode / method
     suffix = {"RAG(Doc)": "_doc", "RAG(Code)": "_code"}.get(method, "")
     if method == "Agent":
         model = "Codex_gpt5"
+    return folder / f"{model}_{suite}{suffix}.jsonl.{extension}"
+
+
+def pass_rate(mode, method, model="gpt-5"):
     passed = total = 0
     for suite in ("HumanEval", "ClassEval"):
-        path = folder / f"{model}_{suite}{suffix}.jsonl.summary.json"
+        path = result_path(mode, method, model, suite, "summary.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         passed += data["pass_count"]
         total += data["total"]
     return 100 * passed / total
+
+
+def task_outcomes(suite):
+    """Keep the same task at the same position, even if the records are shuffled."""
+    dataset = ROOT / "CangjieBench" / f"{suite}_Cangjie.jsonl"
+    ids = [json.loads(line)["id"] for line in dataset.read_text(encoding="utf-8").splitlines()]
+    ids.sort(key=int)
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"Repeated task ID in {dataset}")
+    symbols = {
+        "passed": "pass",
+        "compile_error": "error",
+        "test_failure": "fail",
+        "runtime_exception": "fail",
+    }
+    results = {}
+    for method in METHODS:
+        path = result_path("Text_to_Code", method, "gpt-5", suite, "records.jsonl")
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        rows.sort(key=lambda r: int(r["id"]))
+        if [r["id"] for r in rows] != ids:
+            raise ValueError(f"Task IDs in {path} do not match {dataset}")
+        summary = result_path("Text_to_Code", method, "gpt-5", suite, "summary.json")
+        counts = json.loads(summary.read_text(encoding="utf-8"))["failure_kind_counts"]
+        if Counter(row["failure_kind"] for row in rows) != counts:
+            raise ValueError(f"Outcomes in {path} do not match {summary}")
+        results[method] = [symbols[row["failure_kind"]] for row in rows]
+    return results
 
 
 def failure_shares(method):
@@ -85,9 +117,85 @@ STYLE = """
       .second { fill: #5bdfb8 }
     }"""
 
+MAP_STYLE = """
+    .pass { stroke: #007c72; stroke-width: 5.3 }
+    .fail { stroke: #bd501e; stroke-width: 1.55; fill: none }
+    .error { stroke: #92a6b6; stroke-width: 3.4; stroke-linecap: round }
+    .score { font-size: 20px; font-weight: 700; fill: #006c62 }
+    .legend { font-size: 16px; font-weight: 500 }
+    @media (max-width: 480px) {
+      .legend { font-size: 19px }
+      .score { font-size: 21px }
+    }
+    @media (prefers-color-scheme: dark) {
+      .pass { stroke: #50d9bc }
+      .fail { stroke: #ff995d }
+      .error { stroke: #597288 }
+      .score { fill: #65dec2 }
+    }"""
 
-def chart(stem, title, headers, rows, limit):
-    """Two bars share a zero baseline. The ordered columns also work without color."""
+
+def task_map(lang, suffix, functions, classes):
+    """Four lines of 41 functions and 21 classes give each task one mark per method."""
+    title = ("GPT-5 on 248 Text-to-Code tasks", "GPT-5 在 248 道文本生成代码任务上的表现")[lang]
+    function_x, class_x, score_x = 144, 460, 700
+    width = score_x + 20
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 354" role="img">',
+        f"  <title>{title}</title>",
+        f"  <style>{STYLE}{MAP_STYLE}\n  </style>",
+        f'  <rect width="{width}" height="354" rx="10" class="paper"/>',
+        '  <text x="20" y="32">GPT-5</text>',
+        f'  <text x="{function_x}" y="32">HumanEval · 164</text>',
+        f'  <text x="{class_x}" y="32">ClassEval · 84</text>',
+        f'  <text x="{score_x}" y="32" text-anchor="end">Pass@1</text>',
+    ]
+
+    def marks(x, y, states, columns):
+        # Group the repeated squares and dots into paths to keep the SVG small.
+        paths = {"pass": [], "error": []}
+        for index, state in enumerate(states):
+            cx, cy = x + index % columns * 7, y + index // columns * 7
+            if state == "fail":
+                svg.append(f'  <circle cx="{cx}" cy="{cy}" r="2" class="fail"/>')
+            elif state == "pass":
+                paths[state].append(f"M{cx - 2.5} {cy}h5")
+            else:
+                paths[state].append(f"M{cx} {cy}h0")
+        for state, commands in paths.items():
+            if commands:
+                svg.append(f'  <path class="{state}" d="{"".join(commands)}"/>')
+
+    for i, (method, name) in enumerate(METHODS.items()):
+        y = 45 + 52 * i
+        he, ce = functions[method], classes[method]
+        if (len(he), len(ce)) != (164, 84):
+            raise ValueError("Adjust the chart layout for the new suite sizes")
+        rate = 100 * (he + ce).count("pass") / (len(he) + len(ce))
+        svg.append(f'  <path d="M20 {y}H{score_x}" class="grid"/>')
+        svg.append(f'  <text x="20" y="{y + 32}">{escape(name[lang])}</text>')
+        marks(function_x + 3, y + 16, he, 41)
+        marks(class_x + 3, y + 16, ce, 21)
+        svg.append(
+            f'  <text x="{score_x}" y="{y + 33}" text-anchor="end" class="score">{rate:.1f}%</text>'
+        )
+
+    svg.append(f'  <path d="M20 305H{score_x}" class="grid"/>')
+    for x, state, labels in [
+        (26, "pass", ("Passed", "全部通过")),
+        (185, "fail", ("Compiled, tests failed", "编译成功，测试未通过")),
+        (class_x + 6, "error", ("Compile error", "编译错误")),
+    ]:
+        svg.append(f'  <g transform="translate({x} 329) scale(2)">')
+        marks(0, 0, [state], 1)
+        svg.append('  </g>')
+        svg.append(f'  <text x="{x + 16}" y="335" class="legend">{labels[lang]}</text>')
+    svg.append("</svg>\n")
+    (FIGURES / f"tasks{suffix}.svg").write_text("\n".join(svg), encoding="utf-8")
+
+
+def chart(stem, title, headers, rows, limit, *, connected=False):
+    """Use paired bars for magnitudes or connected marks to highlight a change."""
     height = 59 + 45 * len(rows)
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 {height}" role="img">',
@@ -109,18 +217,31 @@ def chart(stem, title, headers, rows, limit):
         label(x, 31, f"{limit * i // 4}%", "tick", "middle")
         svg.append(f'  <path d="M{x} 45V{height - 14}" class="grid"/>')
     for i, (name, first, second) in enumerate(rows):
+        for value in (first, second):
+            if not 0 <= value <= limit:
+                raise ValueError(f"{name}: {value} outside scale")
         y = 67 + 45 * i
         label(18, y + 6, name)
+        if connected:
+            start = 165 + 240 * first / limit
+            end = 165 + 240 * second / limit
+            svg.append(
+                f'  <rect x="{min(start, end):.2f}" y="{y - 2}" width="{abs(end - start):.2f}" '
+                'height="4" class="second" opacity="0.45"/>'
+            )
+            svg.append(f'  <circle cx="{start:.2f}" cy="{y}" r="6" class="first"/>')
+            svg.append(
+                f'  <rect x="{end - 6:.2f}" y="{y - 6}" width="12" height="12" rx="2" class="second"/>'
+            )
         for value, offset, column, color in [
             (first, -10, 470, "first"),
             (second, 2, 565, "second"),
         ]:
-            if not 0 <= value <= limit:
-                raise ValueError(f"{name}: {value} outside scale")
-            svg.append(
-                f'  <rect x="165" y="{y + offset}" width="{240 * value / limit:.2f}" '
-                f'height="8" rx="2" class="{color}"/>'
-            )
+            if not connected:
+                svg.append(
+                    f'  <rect x="165" y="{y + offset}" width="{240 * value / limit:.2f}" '
+                    f'height="8" rx="2" class="{color}"/>'
+                )
             label(column, y + 6, f"{value:.1f}%", color, "middle")
     svg.append("</svg>\n")
     (FIGURES / f"{stem}.svg").write_text("\n".join(svg), encoding="utf-8")
@@ -128,12 +249,14 @@ def chart(stem, title, headers, rows, limit):
 
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
+    functions, classes = task_outcomes("HumanEval"), task_outcomes("ClassEval")
     scores = [
         (name, pass_rate("Text_to_Code", DIRECT, model), pass_rate("Text_to_Code", SYNTAX, model))
         for name, model in MODELS.items()
     ]
     direct, syntax = failure_shares(DIRECT), failure_shares(SYNTAX)
     for lang, suffix in enumerate(("", "_zh")):
+        task_map(lang, suffix, functions, classes)
         pair = (METHODS[DIRECT][lang], ("Syntax", "语法约束")[lang])
         chart(
             "syntax" + suffix,
@@ -141,6 +264,7 @@ def main():
             (("Model", "模型")[lang], *pair),
             scores,
             60,
+            connected=True,
         )
         chart(
             "methods" + suffix,

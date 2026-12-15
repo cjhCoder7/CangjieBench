@@ -1,10 +1,10 @@
 # Cangjie code corpus
 
-[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Code retrieval prompts](../Prompts/README.md) · [Source repositories](./repo_info.json)
+[← Home](../README.md) · [中文](./README_zh.md) · [Prompts](../Prompts/README.md) · [Repositories](./repo_info.json)
 
-The code retrieval experiments used **30,341 functions** and **31,483 class definitions** collected through November 10, 2025. We selected open-source repositories with at least 80% Cangjie code and extracted declarations with Cangjie's abstract syntax tree (AST) tools.
+The code retrieval experiments used **30,341 functions** and **31,483 class definitions** collected through November 10, 2025. We selected open-source repositories in which Cangjie accounted for at least 80% of the code. We extracted function and class declarations using Cangjie's abstract syntax tree (AST) tools.
 
-We included multiple SDK and compiler versions to cover more public projects. Retrieved snippets may use syntax from a different version than the evaluation environment.
+We included projects regardless of SDK or compiler version. Some retrieved examples may therefore use syntax that differs from the version used for evaluation.
 
 ## Files in this directory
 
@@ -15,13 +15,13 @@ We included multiple SDK and compiler versions to cover more public projects. Re
 | [parse_func_class.cj](./parse_func_class.cj) | Extract function and class declarations from one `.cj` file |
 | [parse_func_class](./parse_func_class) | Compiled parser for Linux x86-64 |
 
-## From source files to retrieval records
+## Reconstructing the corpus
 
-Copyright restrictions prevent us from distributing the processed `functions.jsonl` and `classes.jsonl` files. To reconstruct a local corpus, track the repository and path of each input file.
+For copyright reasons, this repository omits the processed `functions.jsonl` and `classes.jsonl` files. When rebuilding them locally, preserve each source file's repository name and relative path.
 
-1. Collect code with [gitcode_crawl.py](./gitcode_crawl.py) or select projects from the [metadata](./repo_info.json). A new search may return different repositories.
-2. Pass each `.cj` file to the parser with `--input`. It writes numbered snippets to `functions/` and `classes/` in the current directory. Use a separate working directory for each input to avoid filename collisions.
-3. Assemble the snippets into the two JSONL files. Each line contains the following fields.
+1. Select repositories from the [study metadata](./repo_info.json) or run [gitcode_crawl.py](./gitcode_crawl.py) to collect source code. A new search may return a different set of repositories.
+2. Run the parser with `--input` for each `.cj` file. It writes numbered snippets to `functions/` and `classes/` in the current directory. Use a separate working directory for each input file to avoid overwriting earlier results.
+3. Collect the function and class declarations in `functions.jsonl` and `classes.jsonl`, respectively. Each line contains one JSON object with the following fields.
 
 | Field | Contents |
 |:--|:--|

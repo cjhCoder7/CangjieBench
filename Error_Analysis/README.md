@@ -1,33 +1,57 @@
 # Failure analysis
 
-[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Results](../Results/README.md) · [Label fields](#file-formats)
+[← Home](../README.md) · [中文](./README_zh.md) · [Example](#humaneval-11) · [Labels](#taxonomy) · [Fields](#file-formats)
 
-## Which errors remain after adding syntax guidance?
+## Most common errors
 
-Across six models, direct prompting produced **1,414** failed Text-to-Code solutions. Of these, 1,187 used syntax from another language. With the [Cangjie syntax reference](../Prompts/syntax_rule.md), the number of failures fell to **944**. API misuse became the most common category, with 327 cases.
+Across six models, **1,414** Text-to-Code solutions failed under direct prompting. Of these, 1,187 used syntax from another language. With the [Cangjie syntax guide](../Prompts/syntax_rule.md), **944** solutions failed. API misuse was the most frequent error in this group (327 cases).
 
 <p align="center">
     <img src="../assets/figures/failures.svg" width="720" alt="Among failed solutions, foreign syntax fell from 83.9% to 30.0% and API misuse rose from 12.4% to 34.6%.">
 </p>
 
-Each column uses the **failed solutions for that method** as its denominator. The chart uses [glm-5.1](./glm-5.1/) labels. Across all methods, the release includes 5,472 Text-to-Code failures and 5,469 Code-to-Code failures.
+The chart shows the distribution of [glm-5.1](./glm-5.1/) labels among **failed solutions for each method**. Across all methods, the dataset contains 5,472 failed Text-to-Code solutions and 5,469 failed Code-to-Code solutions.
+
+## HumanEval 11
+
+[HumanEval 11](../CangjieBench/HumanEval/Cangjie/Prompts/11.txt) requires a function that computes the bitwise XOR of two binary strings. In its [solution with the syntax guide](../Results/Text_to_Code/Syntax_Constrained/gpt-5_HumanEval.jsonl#L12), GPT-5 also defined `main` to print the result of the example.
+
+```cangjie
+main() {
+    println(string_xor("010", "110"))
+}
+```
+
+The [test file](../CangjieBench/HumanEval/Cangjie/Tests/11.cj) already defines `main`. The duplicate definition prevented compilation, so the tests never ran. The solution generated with document retrieval contained the same error.
+
+The table lists the first compiler error for each GPT-5 Text-to-Code solution. Each method links to the corresponding evaluation record.
+
+| Method | First compiler error |
+|:--|:--|
+| [Direct](../Results/Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl#L12) | Missing parentheses in `while i < n` |
+| [RAG · Docs](../Results/Text_to_Code/RAG(Doc)/gpt-5_HumanEval_doc.jsonl.records.jsonl#L12) | Duplicate `main` |
+| [RAG · Code](../Results/Text_to_Code/RAG(Code)/gpt-5_HumanEval_code.jsonl.records.jsonl#L12) | Called `a.length` as a function |
+| [Syntax guide](../Results/Text_to_Code/Syntax_Constrained/gpt-5_HumanEval.jsonl.records.jsonl#L12) | Duplicate `main` |
+| [Codex CLI](../Results/Text_to_Code/Agent/Codex_gpt5_HumanEval.jsonl.records.jsonl#L12) | Missing braces after the `if` condition |
+
+[Run the reference solution](../README.md#quickstart) · [Compare the prompts](../Prompts/README.md) · [Full results](../Results/README.md)
 
 ## Trace a failure
 
-For GPT-5 on HumanEval with direct prompting, find a failed task’s `id` in the [evaluation records](../Results/Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl), then look it up in the [primary labels](./glm-5.1/Text_to_Code__Direct__gpt-5_HumanEval.jsonl.llm_labels.jsonl) and [cross-check labels](./kimi-k2.6/Text_to_Code__Direct__gpt-5_HumanEval.jsonl.llm_labels.jsonl). Join the two sets of labels on `sample_key` because row order can differ.
+Select the files for the same model, dataset and method, then look up the task by `id`. For direct prompting, HumanEval 11 appears on [line 12 of the evaluation records](../Results/Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl#L12), [line 9 of the primary annotations](./glm-5.1/Text_to_Code__Direct__gpt-5_HumanEval.jsonl.llm_labels.jsonl#L9) and [line 12 of the second set of annotations](./kimi-k2.6/Text_to_Code__Direct__gpt-5_HumanEval.jsonl.llm_labels.jsonl#L12). Use `sample_key` to join the two annotation files.
 
 ## Taxonomy
 
-Each failed sample has one label. The full field names below match the JSONL records.
+Each failed solution has one label. The names below match the `label` values in the JSONL files.
 
 | Label | Description |
 |:--|:--|
 | `SYNTAX_FOREIGN_CONSTRUCT` | Invalid syntax that mirrors another language (e.g. Python `for x in y`, Rust `\|acc, x\|` closures) |
-| `API_LIBRARY_MISUSE` | Non-existent identifier or wrong call shape (e.g. calling `substring()` which Cangjie does not expose) |
+| `API_LIBRARY_MISUSE` | Unknown identifier or incorrect API usage, such as calling a property as a function |
 | `TYPE_MUTABILITY_MISUSE` | Type or mutability mismatch (e.g. assigning to an immutable variable, mixing `Int64` and `Float64`) |
 | `DUPLICATE_DEFINITION_OR_HARNESS_CONFLICT` | Redeclarations or harness conflicts (e.g. the model declares its own `main`) |
 | `RUNTIME_EXCEPTION` | Uncaught exception during execution |
-| `LOGIC_ERROR` | Code compiles and runs but produces wrong output |
+| `LOGIC_ERROR` | The program runs and produces an incorrect result |
 | `TIMEOUT` | Evaluation did not finish within the time budget |
 
 ## Directory layout
@@ -44,7 +68,7 @@ Error_Analysis/
 └── README_zh.md
 ```
 
-`<cell>` follows the same flat naming as the evaluation records in `Results/`, e.g. `Text_to_Code__Direct__DeepSeek-V3_HumanEval.jsonl`.
+`<cell>` identifies the evaluation mode, method and input file. For example, `Text_to_Code__Direct__DeepSeek-V3_HumanEval.jsonl` corresponds to `Results/Text_to_Code/Direct/DeepSeek-V3_HumanEval.jsonl`.
 
 ## File formats
 
@@ -79,4 +103,4 @@ Each summary aggregates one run.
 
 ## Annotator agreement
 
-The two annotators (glm-5.1 and kimi-k2.6) agree on 99.3% of T2C labels ($\kappa = 0.989$) and 98.9% of C2C labels ($\kappa = 0.981$). The paper reports glm-5.1 as the primary annotator. The kimi-k2.6 model serves as a cross-check.
+The study used glm-5.1 as the primary annotator and kimi-k2.6 for independent verification. The two models agreed on 99.3% of Text-to-Code labels ($\kappa = 0.989$) and 98.9% of Code-to-Code labels ($\kappa = 0.981$).

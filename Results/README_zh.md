@@ -1,20 +1,26 @@
 # 实验结果
 
-[CangjieBench](../README_zh.md) · [English](./README.md) · [首次通过率](#首次通过率) · [编译率](#编译率) · [原始记录](#原始记录)
+[← 首页](../README_zh.md) · [English](./README.md) · [通过率](#首次通过率) · [编译率](#编译率) · [原始记录](#原始记录)
 
-## 给出 Python 参考解一定有帮助吗？
+## Python 参考解对通过率的影响
 
-以 GPT-5 为例，采用语法约束提示时，提供 Python 代码后，首次通过率从 **50.4% 降至 37.9%**。在 Codex CLI 中，提供 Python 代码后，首次通过率从 **66.9% 升至 77.0%**。
+在语法约束提示中加入 Python 参考解后，GPT-5 的首次通过率（Pass@1）从 **50.4% 降至 37.9%**。在 Codex CLI 中提供同样的参考解后，首次通过率从 **66.9% 升至 77.0%**。
 
 <p align="center">
     <img src="../assets/figures/methods_zh.svg" width="720" alt="GPT-5 使用五种方法的首次通过率。加入 Python 参考解后，直接提示和 Codex CLI 的通过率上升，其他三种方法下降。">
 </p>
 
-**T2C** 指根据题目描述生成仓颉代码。**C2C** 在题目之外提供 Python 实现。**HE** 为 164 道 HumanEval 函数题，**CE** 为 84 道 ClassEval 类实现题。**Avg** 将 248 道题合并计算，每题权重相同。
+**T2C** 表示根据题目描述生成仓颉代码，**C2C** 表示在题目描述的基础上翻译给定的 Python 参考解。**HE** 和 **CE** 分别指 HumanEval（164 道函数题）和 ClassEval（84 道类实现题）。**Avg** 按全部 248 道题计算，每题权重相同。
 
 ## 首次通过率
 
-Pass@1 表示一次生成的代码能编译并通过全部测试的题目占比。表中单位为百分比。每种方法下，各列最高分以粗体标出，并列时全部标出。
+在文本生成代码实验中，仅提供题目描述时，Kimi-K2 解题数最多（38 道）。加入[仓颉语法速查表](../Prompts/syntax_rule.md)后，六个模型的首次通过率均有提高，其中 GPT-5 解题数最多（125 道）。
+
+<p align="center">
+    <img src="../assets/figures/syntax_zh.svg" width="720" alt="六个模型的 Text-to-Code 首次通过率。GPT-5 从 4.8% 提高到 50.4%，Kimi-K2 从 15.3% 提高到 40.7%。">
+</p>
+
+Pass@1 表示模型为每道题生成一份解答时，编译成功且通过全部测试的题目占比。表中数值均为百分比。粗体表示同一方法下各列的最高值，包括并列最高值。
 
 | 方法 | 模型 | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -49,7 +55,7 @@ Pass@1 表示一次生成的代码能编译并通过全部测试的题目占比�
 
 ## 编译率
 
-编译率表示评测记录中编译成功的题目占比。编译成功的代码仍可能在运行或测试时失败。表中单位为百分比。
+编译率表示生成代码成功编译的题目占比。编译成功后出现运行时异常或测试失败的题目也计入分子。表中数值均为百分比。
 
 | 方法 | 模型 | HE T2C | HE C2C | CE T2C | CE C2C | Avg T2C | Avg C2C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
@@ -86,24 +92,22 @@ Pass@1 表示一次生成的代码能编译并通过全部测试的题目占比�
 
 [文本生成代码](./Text_to_Code/) · [代码翻译](./Code_to_Code/) · [Python 基线](./Python/) · [失败原因分析](../Error_Analysis/README_zh.md)
 
-以直接提示下的 GPT-5 HumanEval 实验为例，同一组实验有三种文件。
+以下三个文件来自 GPT-5 在 HumanEval 上的直接提示实验。
 
-| 文件 | 示例 | 用途 |
-|:--|:--|:--|
-| `.jsonl` | [生成代码](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl) | 按 `id` 查看模型生成的 `solution` |
-| `.records.jsonl` | [评测记录](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl) | 查看通过状态、失败类型、程序输出和耗时 |
-| `.summary.json` | [汇总指标](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.summary.json) | 查看 `total`、`pass_count` 和 `compile_success_count` |
+- [模型输出](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl)（`.jsonl`）保存每道题的 `id` 和模型生成的 `solution`。
+- [评测记录](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.records.jsonl)（`.records.jsonl`）列出每道题的评测结果、失败类型、标准输出、标准错误和耗时。
+- [汇总指标](./Text_to_Code/Direct/gpt-5_HumanEval.jsonl.summary.json)（`.summary.json`）给出 `total`、`pass_count` 和 `compile_success_count`。
 
-检索实验在文件名中加上 `_code` 或 `_doc`。汇总中的文件路径相对于 `Results/`。查看 [T2C](./token_usage_text_to_code.json) 和 [C2C](./token_usage_code_to_code.json) 的 token 用量文件，可以按方法、模型和数据集查到每题平均输入、输出及总 token 数。
+检索实验的文件名包含 `_code` 或 `_doc`，汇总文件中的路径均相对于 `Results/`。[T2C](./token_usage_text_to_code.json) 和 [C2C](./token_usage_code_to_code.json) 的 token 用量按方法、模型和数据集分组，分别统计每题平均输入、输出和总 token 数。
 
 ### Pass@10
 
-[十次采样实验](./Pass10/)使用语法约束提示。每题生成 10 份解答，其中至少一份通过全部测试即计为成功。
+在 [Pass@10 实验](./Pass10/)中，模型根据语法约束提示为每道题生成 10 份解答。只要其中一份通过全部测试，该题即计为通过。
 
-| 文件 | 内容 |
-|:--|:--|
-| `<model>_<subset>_10samples_concurrent.jsonl` | 每个任务 10 个生成样本 |
-| `<model>_<subset>_pass10.records.jsonl` | 每个样本的评测结果 |
-| `<model>_<subset>_pass10.summary.json` | Pass@10 / Pass@1 率以及 token 统计 |
+以下三类文件的名称均以 `<model>_<subset>_` 开头。
 
-[`timeout_rerun_results.json`](./Pass10/timeout_rerun_results.json) 记录首次评测中触发超时、被重跑的少量样本。
+- `10samples_concurrent.jsonl` 保存每题的 10 份解答。
+- `pass10.records.jsonl` 记录每份解答的评测结果。
+- `pass10.summary.json` 汇总 Pass@10、Pass@1 和 token 用量。
+
+[`timeout_rerun_results.json`](./Pass10/timeout_rerun_results.json) 保存首次评测超时样本的复测结果。

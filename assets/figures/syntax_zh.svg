@@ -36,33 +36,39 @@
   <text x="405" y="31" class="tick" text-anchor="middle">60%</text>
   <path d="M405 45V315" class="grid"/>
   <text x="18" y="73" class="" text-anchor="start">GPT-5</text>
-  <rect x="165" y="57" width="19.35" height="8" rx="2" class="first"/>
+  <rect x="184.35" y="65" width="182.26" height="4" class="second" opacity="0.45"/>
+  <circle cx="184.35" cy="67" r="6" class="first"/>
+  <rect x="360.61" y="61" width="12" height="12" rx="2" class="second"/>
   <text x="470" y="73" class="first" text-anchor="middle">4.8%</text>
-  <rect x="165" y="69" width="201.61" height="8" rx="2" class="second"/>
   <text x="565" y="73" class="second" text-anchor="middle">50.4%</text>
   <text x="18" y="118" class="" text-anchor="start">Kimi-K2</text>
-  <rect x="165" y="102" width="61.29" height="8" rx="2" class="first"/>
+  <rect x="226.29" y="110" width="101.61" height="4" class="second" opacity="0.45"/>
+  <circle cx="226.29" cy="112" r="6" class="first"/>
+  <rect x="321.90" y="106" width="12" height="12" rx="2" class="second"/>
   <text x="470" y="118" class="first" text-anchor="middle">15.3%</text>
-  <rect x="165" y="114" width="162.90" height="8" rx="2" class="second"/>
   <text x="565" y="118" class="second" text-anchor="middle">40.7%</text>
   <text x="18" y="163" class="" text-anchor="start">Qwen3</text>
-  <rect x="165" y="147" width="11.29" height="8" rx="2" class="first"/>
+  <rect x="176.29" y="155" width="146.77" height="4" class="second" opacity="0.45"/>
+  <circle cx="176.29" cy="157" r="6" class="first"/>
+  <rect x="317.06" y="151" width="12" height="12" rx="2" class="second"/>
   <text x="470" y="163" class="first" text-anchor="middle">2.8%</text>
-  <rect x="165" y="159" width="158.06" height="8" rx="2" class="second"/>
   <text x="565" y="163" class="second" text-anchor="middle">39.5%</text>
   <text x="18" y="208" class="" text-anchor="start">Qwen3-Coder</text>
-  <rect x="165" y="192" width="11.29" height="8" rx="2" class="first"/>
+  <rect x="176.29" y="200" width="124.19" height="4" class="second" opacity="0.45"/>
+  <circle cx="176.29" cy="202" r="6" class="first"/>
+  <rect x="294.48" y="196" width="12" height="12" rx="2" class="second"/>
   <text x="470" y="208" class="first" text-anchor="middle">2.8%</text>
-  <rect x="165" y="204" width="135.48" height="8" rx="2" class="second"/>
   <text x="565" y="208" class="second" text-anchor="middle">33.9%</text>
   <text x="18" y="253" class="" text-anchor="start">DeepSeek-V3</text>
-  <rect x="165" y="237" width="8.06" height="8" rx="2" class="first"/>
+  <rect x="173.06" y="245" width="112.90" height="4" class="second" opacity="0.45"/>
+  <circle cx="173.06" cy="247" r="6" class="first"/>
+  <rect x="279.97" y="241" width="12" height="12" rx="2" class="second"/>
   <text x="470" y="253" class="first" text-anchor="middle">2.0%</text>
-  <rect x="165" y="249" width="120.97" height="8" rx="2" class="second"/>
   <text x="565" y="253" class="second" text-anchor="middle">30.2%</text>
   <text x="18" y="298" class="" text-anchor="start">ERNIE-4.5</text>
-  <rect x="165" y="282" width="8.06" height="8" rx="2" class="first"/>
+  <rect x="173.06" y="290" width="90.32" height="4" class="second" opacity="0.45"/>
+  <circle cx="173.06" cy="292" r="6" class="first"/>
+  <rect x="257.39" y="286" width="12" height="12" rx="2" class="second"/>
   <text x="470" y="298" class="first" text-anchor="middle">2.0%</text>
-  <rect x="165" y="294" width="98.39" height="8" rx="2" class="second"/>
   <text x="565" y="298" class="second" text-anchor="middle">24.6%</text>
 </svg>

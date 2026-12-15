@@ -1,12 +1,12 @@
 # Cangjie evaluation sandbox
 
-[CangjieBench](../README.md) · [简体中文](./README_zh.md) · [Start the server](#start-the-server) · [API](#api) · [Maintain tasks](../README.md#maintaining-tasks)
+[← Home](../README.md) · [中文](./README_zh.md) · [Start](#start-the-server) · [API](#api) · [Maintenance](../README.md#maintaining-tasks)
 
-The Docker service accepts Cangjie source over HTTP. It can run a task's tests or execute a standalone program. For agents that work in their own task directories, see the [Harbor quickstart](../README.md#quickstart).
+The sandbox runs in Docker and accepts Cangjie source code over HTTP. It can run the tests for a benchmark task or execute a standalone program. To evaluate an agent in a task directory, follow the [Harbor quickstart](../README.md#quickstart).
 
 ## Prepare the image
 
-Start at the repository root. Run all download and build commands from the sandbox directory.
+From the repository root, enter the sandbox directory. Run the download and build commands from this directory.
 
 ```bash
 cd CangjieBench
@@ -29,11 +29,11 @@ Once the image is available, [start the server](#start-the-server).
 
 ### Build from source
 
-Download the Linux x86-64 SDK and standard extensions before building. The repository excludes both directories.
+Building the image requires the Cangjie SDK and standard extensions for Linux x86-64. Download both packages separately.
 
 **1. Cangjie SDK 1.0.0**
 
-Download from the [official website](https://cangjie-lang.cn/en/download/1.0.0) or use the commands below. Ensure the extracted folder is named `cangjie`.
+Download the SDK from the [official website](https://cangjie-lang.cn/en/download/1.0.0) or run the commands below. The extracted directory must be named `cangjie`.
 
 ```bash
 # Download
@@ -46,7 +46,7 @@ tar xvf cangjie-sdk-linux-x64-1.0.0.tar.gz
 
 **2. Standard extensions (stdx) 1.0.0.1**
 
-Download from [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) or use the commands below.
+Download the standard extensions from [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) or run the commands below.
 
 ```bash
 # Download
@@ -58,7 +58,7 @@ unzip cangjie-stdx-linux-x64-1.0.0.1.zip
 
 **3. Build and verify the image**
 
-Check that `cangjie/` and `linux_x86_64_llvm/` are next to the [Dockerfile](./Dockerfile).
+Verify that `cangjie/` and `linux_x86_64_llvm/` are in the same directory as the [Dockerfile](./Dockerfile).
 
 ```bash
 # Build
@@ -91,7 +91,7 @@ curl http://127.0.0.1:8080/run_code \
 <details>
 <summary>Configure ports and concurrency or view logs</summary>
 
-The service runs under Gunicorn. This example maps host port 9000 and sets the worker and thread counts.
+The service uses Gunicorn. This example maps host port 9000 to container port 8080 and sets the number of worker processes and threads per worker.
 
 ```bash
 docker run -it -p 127.0.0.1:9000:8080 \
@@ -112,7 +112,7 @@ Use `docker ps` to find the container ID and `docker logs <container_id>` to vie
 
 ## API
 
-Send JSON via POST to `http://127.0.0.1:8080`. Every route expects `solution` (the Cangjie source string) and `timeout` (seconds allowed for each compile and run).
+Send a JSON POST request to the appropriate endpoint at `http://127.0.0.1:8080`. Each request must include `solution` (Cangjie source code) and `timeout` (the combined time limit for compilation and execution, in seconds).
 
 | Endpoint | `id` | What runs |
 |:--|:--|:--|
@@ -122,10 +122,10 @@ Send JSON via POST to `http://127.0.0.1:8080`. Every route expects `solution` (t
 
 ### HumanEval
 
-Submit a function implementation. The sandbox appends the test program and reports the result in `passed`.
+Submit a function implementation. The sandbox appends the tests for the given `id` and runs the resulting program. The `passed` field is `true` if all tests pass.
 
 <details>
-<summary><b>Example Response (passed)</b></summary>
+<summary>Example response for a passing solution</summary>
 
 ```json
 {
@@ -144,7 +144,7 @@ Submit a function implementation. The sandbox appends the test program and repor
 </details>
 
 <details>
-<summary><b>Example Response (failed)</b></summary>
+<summary>Example response for a failed solution</summary>
 
 ```json
 {
@@ -164,10 +164,10 @@ Submit a function implementation. The sandbox appends the test program and repor
 
 ### ClassEval
 
-Submit a class implementation. The sandbox compiles, runs and times each test group independently. The `passed` field covers every group. The `main_function_passed` field reports only the final group.
+Submit a class implementation. The sandbox compiles and runs each test group separately, with a fresh timeout for each group. The `passed` field is `true` only if all groups pass. The `main_function_passed` field reports the outcome of the last group only.
 
 <details>
-<summary><b>Example Response (passed)</b></summary>
+<summary>Example response when all test groups pass</summary>
 
 ```json
 {
@@ -187,7 +187,7 @@ Submit a class implementation. The sandbox compiles, runs and times each test gr
 </details>
 
 <details>
-<summary><b>Example Response (partial failure)</b></summary>
+<summary>Example response when some test groups fail</summary>
 
 ```json
 {
@@ -208,10 +208,10 @@ Submit a class implementation. The sandbox compiles, runs and times each test gr
 
 ### Standalone programs
 
-The `output` field contains standard output. For failed runs, inspect `failure_kind` and `run_result.stderr`.
+Submit a program that defines `main`. On success, `output` contains the program's standard output. On failure, inspect `failure_kind` and `run_result.stderr`.
 
 <details>
-<summary><b>Example Response (passed)</b></summary>
+<summary>Example response for a successful run</summary>
 
 ```json
 {
@@ -230,7 +230,7 @@ The `output` field contains standard output. For failed runs, inspect `failure_k
 </details>
 
 <details>
-<summary><b>Example Response (compile error)</b></summary>
+<summary>Example response for a compilation error</summary>
 
 ```json
 {
