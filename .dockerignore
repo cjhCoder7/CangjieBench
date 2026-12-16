@@ -1,0 +1,16 @@
+# Both Dockerfiles use the repository root as the build context.
+*
+!datasets/
+datasets/*
+!datasets/*_Cangjie.jsonl
+!sandbox/
+!docker/
+docker/*
+!docker/sdk/
+!docker/stdx/
+!docker/legacy/
+docker/legacy/*
+!docker/legacy/cangjie/
+!docker/legacy/linux_x86_64_llvm/
+**/__pycache__/
+**/*.pyc

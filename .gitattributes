@@ -1,5 +1,5 @@
 # Review the per-task sources and templates instead of their generated copies.
-/CangjieBench/*_Cangjie.jsonl text eol=lf linguist-generated=true
-/CangjieBench-harbor/** text eol=lf linguist-generated=true
-/CangjieBench/compile.sh text eol=lf
+/datasets/*_Cangjie.jsonl text eol=lf linguist-generated=true
+/tasks/** text eol=lf linguist-generated=true
+/sandbox/compile.sh text eol=lf
 /tools/harbor/** text eol=lf

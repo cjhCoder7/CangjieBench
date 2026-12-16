@@ -13,19 +13,19 @@
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
-    <a href="./CangjieBench/README_zh.md"><img alt="Docker 2.0.0" src="https://img.shields.io/badge/Docker-2.0.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
+    <a href="./docs/docker_zh.md"><img alt="Docker 2.0.0" src="https://img.shields.io/badge/Docker-2.0.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
 </p>
 
 <p align="center">
-    <a href="./README.md">English</a> · <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44">论文</a> · <a href="#实验结果">结果</a> · <a href="#快速开始">快速开始</a> · <a href="#数据与提示词">数据</a> · <a href="./CangjieBench/README_zh.md">Docker</a> · <a href="#引用">引用</a>
+    <a href="./README.md">English</a> · <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44">论文</a> · <a href="#实验结果">结果</a> · <a href="#快速开始">快速开始</a> · <a href="#数据与提示词">数据</a> · <a href="./docs/docker_zh.md">Docker</a> · <a href="./docs/evaluation_zh.md">评测</a> · <a href="#仓库结构">目录</a> · <a href="#引用">引用</a>
 </p>
 
 ## 实验结果
 
 CangjieBench 包含 164 道函数题和 84 道类实现题。每道题有两种输入方式。模型可以根据题目描述直接编写仓颉代码，也可以将 Python 参考解翻译为仓颉代码。
 
-在使用仓颉 1.0.0 的论文实验中，GPT-5 仅凭题目描述解出 **12 道**。在提示词中加入[仓颉语法速查表](./Prompts/syntax_rule.md)后，解题数增至 **125 道**。
+在使用仓颉 1.0.0 的论文实验中，GPT-5 仅凭题目描述解出 **12 道**。在提示词中加入[仓颉语法速查表](./prompts/shared/syntax_rule.md)后，解题数增至 **125 道**。
 
 <p align="center">
     <img src="./assets/figures/tasks_zh.svg" width="820" alt="GPT-5 在 248 道文本生成代码任务上的首次通过率。直接提示 4.8%，文档检索 26.2%，代码检索 33.9%，语法约束 50.4%，Codex CLI 66.9%。">
@@ -37,7 +37,7 @@ CangjieBench 包含 164 道函数题和 84 道类实现题。每道题有两种�
 </p>
 
 <p align="center">
-    <a href="./Results/README_zh.md">六个模型的结果</a> · <a href="./Error_Analysis/README_zh.md">失败原因分析</a> · <a href="./Prompts/README_zh.md">提示词模板</a>
+    <a href="./results/README_zh.md">六个模型的结果</a> · <a href="./results/error_analysis/README_zh.md">失败原因分析</a> · <a href="./prompts/README_zh.md">提示词模板</a>
 </p>
 
 ## 快速开始
@@ -70,11 +70,11 @@ curl -i http://127.0.0.1:8080/run_code \
 
 响应中的 `failure_kind` 应为 `passed`，`output` 应为 `"42\n"`。运行 `docker stop cangjie-sandbox` 停止服务。
 
-[用参考答案验证两个数据集](./CangjieBench/README_zh.md#用参考答案验证两个数据集) · [接口说明](./CangjieBench/README_zh.md#接口说明) · [切换 SDK](./CangjieBench/README_zh.md#切换仓颉版本)
+[用参考答案验证两个数据集](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [接口说明](./docs/evaluation_zh.md#接口说明) · [切换 SDK](./docs/docker_zh.md#切换仓颉版本)
 
 ### Harbor
 
-在仓库根目录运行 [HumanEval 11](./CangjieBench-harbor/humaneval-11/)。这道题要求对两个二进制字符串逐位异或，例如 `string_xor("010", "110")` 应返回 `"100"`。
+在仓库根目录运行 [HumanEval 11](./tasks/humaneval-11/)。这道题要求对两个二进制字符串逐位异或，例如 `string_xor("010", "110")` 应返回 `"100"`。
 
 ```bash
 docker pull cjhcoder7/cangjiebench:2.0.0
@@ -83,22 +83,22 @@ docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
 sdk=1.2.1
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
 uv run --python 3.12 --with harbor==0.28.0 harbor run \
-  --path "build/harbor/$sdk/CangjieBench-harbor/humaneval-11" \
+  --path "build/harbor/$sdk/tasks/humaneval-11" \
   --agent oracle --env docker --n-concurrent 1 --yes
 ```
 
-`oracle` 使用仓库中的参考解，无需模型密钥。测试通过后，Harbor 显示 **Reward 1.0**。将任务名改成 `classeval-48` 可验证类实现题。
+命令会在 `build/harbor/1.2.1/tasks/` 下生成任务。`oracle` 使用仓库中的参考解，无需模型密钥。测试通过后，Harbor 显示 **Reward 1.0**。将任务名改成 `classeval-48` 可验证类实现题。
 
-> **复现实验**　`latest` 当前指向镜像 `2.0.0`，默认 SDK 为 `1.0.0`。请记录镜像摘要、SDK 版本和仓库提交号。参见[版本与警告报告](./Results/sdk_compatibility/alignment.md)。
+> **复现实验**　`latest` 当前指向镜像 `2.0.0`，默认 SDK 为 `1.0.0`。请记录镜像摘要、SDK 版本和仓库提交号。参见[版本与警告报告](./results/sdk_compatibility/alignment.md)。
 
 <details>
 <summary>使用原始 Harbor 镜像 1.0.0</summary>
 
-仓库中已提交的任务目录仍使用 `cjhcoder7/cangjiebench:1.0.0`。要复现论文分数，还需使用当时的题库和评分脚本。
+仓库根目录 [`tasks/`](./tasks/) 里的 248 道题使用 `cjhcoder7/cangjiebench:1.0.0`。要复现论文分数，还需使用当时的题库和评分脚本。
 
 ```bash
 uv run --python 3.12 --with harbor==0.28.0 harbor run \
-  --path CangjieBench-harbor/humaneval-11 \
+  --path tasks/humaneval-11 \
   --agent oracle --env docker --n-concurrent 1 --yes
 ```
 
@@ -108,41 +108,40 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 
 | 数据集 | 题量 | 示例 |
 |:--|:--|:--|
-| [HumanEval](./CangjieBench/HumanEval_Cangjie.jsonl) | 164 | [`11` · 字符串异或](./CangjieBench-harbor/humaneval-11/) |
-| [ClassEval](./CangjieBench/ClassEval_Cangjie.jsonl) | 84 | [`"0"` · 访问过滤器](./CangjieBench-harbor/classeval-0/) |
+| [HumanEval](./datasets/HumanEval_Cangjie.jsonl) | 164 | [`11` · 字符串异或](./tasks/humaneval-11/) |
+| [ClassEval](./datasets/ClassEval_Cangjie.jsonl) | 84 | [`"0"` · 访问过滤器](./tasks/classeval-0/) |
 
 每条 JSONL 记录包含 `id`、`prompt`、`solution` 和 `test` 四个字段。HumanEval 的 `id` 为整数，ClassEval 的 `id` 为字符串。仓颉参考解和测试用例仅用于评测，不应写入提示词。
 
 - **文本生成代码（Text-to-Code）** 使用 `prompt` 中的题目描述。
-- **代码翻译（Code-to-Code）** 在题目描述之外，还需提供 [HumanEval](./CangjieBench/HumanEval/Python/Solutions/) 或 [ClassEval](./CangjieBench/ClassEval/Python/Solutions/) 中同一编号的 Python 参考解。
+- **代码翻译（Code-to-Code）** 在题目描述之外，还需提供 [HumanEval](./datasets/humaneval/python/solutions/) 或 [ClassEval](./datasets/classeval/python/solutions/) 中同一编号的 Python 参考解。
 
-[全部 Harbor 任务](./CangjieBench-harbor/) · [评测流程图](./assets/benchmark.png) · [代码语料库](./CangjieCodeCorpus/README_zh.md) · [语言手册](./CangjieDocCorpus/manual/source_zh_cn/) · [标准库文档](./CangjieDocCorpus/libs/std/)
+[数据格式](./datasets/README_zh.md) · [全部 Harbor 任务](./tasks/) · [评测流程图](./assets/benchmark.png) · [代码语料库](./corpora/code/README_zh.md) · [语言手册](./corpora/documentation/manual/source_zh_cn/) · [标准库文档](./corpora/documentation/libs/std/)
+
+## 仓库结构
+
+| 目录 | 内容 |
+|:--|:--|
+| [`datasets/`](./datasets/README_zh.md) | 两套数据集的题目、参考解、测试和 JSONL 文件 |
+| [`tasks/`](./tasks/) | 248 个可直接运行的 Harbor 任务 |
+| [`sandbox/`](./sandbox/) · [`docker/`](./docker/) | HTTP 服务、判分程序、镜像构建文件和 SDK 配置 |
+| [`prompts/`](./prompts/README_zh.md) · [`corpora/`](./corpora/) | 生成和翻译模板、语法速查表、检索语料 |
+| [`results/`](./results/README_zh.md) | 模型输出、评测记录、错误标注和 SDK 兼容性报告 |
+| [`tools/`](./tools/) · [`tests/`](./tests/) | 任务生成、镜像构建、批量评测、绘图和回归测试 |
+| [`docs/`](./docs/) | [Docker 使用指南](./docs/docker_zh.md) · [评测指南](./docs/evaluation_zh.md) |
+
+[旧版目录](https://github.com/cjhCoder7/CangjieBench/tree/412d4a5c00d6a1ab9af348b914bfa0ccc111ab9c)保留了迁移前的文件路径。多版本任务和本地构建产物存放在 `build/`，不随仓库提交。
 
 ## 维护题目
 
-<details>
-<summary>修改源文件，重新生成 JSONL 和 Harbor 任务</summary>
-
-同一道题的题目描述、参考解和测试文件使用相同的编号。ClassEval 按文件名中的数字顺序执行各组测试，编号可以不连续。`main_function_passed` 仅表示最后一组测试的结果。
-
-两个数据集的参考解均保存在 `Solutions/<id>.cj`。
-
-- [HumanEval](./CangjieBench/HumanEval/Cangjie/) 的题目和测试分别放在 `Prompts/<id>.txt` 和 `Tests/<id>.cj`。
-- [ClassEval](./CangjieBench/ClassEval/Cangjie/) 的题目和测试分别放在 `Prompts/<id>.cj` 和 `Tests/<id>/<group>.cj`。
-
-如需更换基础镜像、修改任务说明或验证脚本，请编辑[共享模板](./tools/harbor/)。在仓库根目录运行以下命令。生成脚本仅依赖 Python 3.8 或更高版本的标准库。
+在 [`datasets/`](./datasets/README_zh.md#修改题目) 修改题目、参考解或测试。公共任务说明和验证脚本放在 [`tools/harbor/`](./tools/harbor/)。从仓库根目录执行以下命令，生成器只依赖 Python 3.8 及以上版本的标准库。
 
 ```bash
-# 只读检查 JSONL 和 Harbor 任务是否与源文件一致
-python3 tools/build_tasks.py --check
-
-# 修改源文件或模板后，同步更新两种格式
 python3 tools/build_tasks.py --write
+python3 tools/build_tasks.py --check
 ```
 
-请检查脚本列出的多余任务目录和测试文件，并将生成结果与源文件一并提交。更新逐题评测记录或汇总指标后，运行 `python3 tools/render_figures.py` 重新生成中英文图表。
-
-</details>
+`--write` 会更新两份 JSONL 和顶层 `tasks/`。只想核对文件时，单独运行 `--check` 即可。更新实验记录后，运行 `python3 tools/render_figures.py` 重新生成中英文图表。
 
 <details>
 <summary>运行离线测试</summary>
@@ -152,7 +151,7 @@ python3 tools/build_tasks.py --write
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r CangjieBench/requirements.txt
+python -m pip install -r sandbox/requirements.txt
 python -m unittest discover -s tests -v
 ```
 

@@ -17,10 +17,14 @@ jobs:
         run: python tools/build_tasks.py --check
       - name: Check shell scripts
         run: |
-          for script in CangjieBench/compile.sh tools/build_images.sh tools/harbor/test.multi.sh tools/harbor/*/test.sh tools/harbor/solve.sh.in; do
+          for script in sandbox/compile.sh tools/build_images.sh tools/harbor/test.multi.sh tools/harbor/*/test.sh tools/harbor/solve.sh.in; do
             bash -n "$script"
           done
-      - name: Test the generator and sandbox API
+      - name: Check figures against the published results
         run: |
-          python -m pip install -r CangjieBench/requirements.txt
+          python tools/render_figures.py
+          git diff --exit-code -- assets/figures
+      - name: Test the generator, sandbox and repository links
+        run: |
+          python -m pip install -r sandbox/requirements.txt
           python -m unittest discover -s tests -v

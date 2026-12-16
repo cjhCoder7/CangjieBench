@@ -11,7 +11,7 @@ from pathlib import Path
 
 from tools.compare_evaluations import check_pair, read_results
 
-VERIFY = Path(__file__).resolve().parents[1] / "CangjieBench/sandbox/verify.py"
+VERIFY = Path(__file__).resolve().parents[1] / "sandbox/verify.py"
 
 
 class AlignmentTests(unittest.TestCase):
@@ -50,7 +50,7 @@ class AlignmentTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("cjc"), "requires an active Cangjie SDK")
     def test_wrong_results_and_missing_exceptions_are_rejected(self):
-        base = VERIFY.parents[1] / "ClassEval/Cangjie"
+        base = VERIFY.parents[1] / "datasets/classeval/cangjie"
         bad_answers = [
             (24, 0, "c1.real + c2.real", "c1.real - c2.real"),
             (39, 4, 'throw Exception("Unexpected operator: ${current_op}")', "return first_value"),
@@ -64,9 +64,9 @@ class AlignmentTests(unittest.TestCase):
             ))
         for task, group, old, new in bad_answers:
             with self.subTest(task=task, group=group), tempfile.TemporaryDirectory() as tmp:
-                solution = (base / f"Solutions/{task}.cj").read_text()
+                solution = (base / f"solutions/{task}.cj").read_text()
                 self.assertIn(old, solution)
-                tests = (base / f"Tests/{task}/{group}.cj").read_text()
+                tests = (base / f"tests/{task}/{group}.cj").read_text()
                 Path(tmp, "main.cj").write_text(solution.replace(old, new) + "\n" + tests)
                 compile_result = subprocess.run(
                     ["cjc", "-j", "1", "main.cj", "-o", "main"],

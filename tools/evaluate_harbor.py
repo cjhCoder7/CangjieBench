@@ -58,7 +58,7 @@ def main():
     parser.add_argument("root", type=Path, help="read-only mount of build/harbor")
     parser.add_argument("--jobs", type=int, default=8)
     args = parser.parse_args()
-    tasks = sorted(args.root.resolve().glob("*/CangjieBench-harbor/*/task.toml"))
+    tasks = sorted(args.root.resolve().glob("*/tasks/*/task.toml"))
     if not tasks or not VERIFIER.is_file():
         parser.error("run inside the toolchain with generated versioned tasks mounted")
     failed = 0

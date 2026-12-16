@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import call, patch
 
-from CangjieBench.app import DEFAULT_SDK, TESTS, app
-from CangjieBench.sandbox import datasets, runner
+from sandbox.app import DEFAULT_SDK, TESTS, app
+from sandbox import datasets, runner
 
 
 def completed(code=0, stdout="ok", stderr=""):
@@ -70,9 +70,9 @@ class SandboxTests(unittest.TestCase):
         self.assertNotIn("passed", result)
         self.assertEqual(result["output"], "ok")
 
-    @patch("CangjieBench.app.STDX_VERSIONS", {})
-    @patch("CangjieBench.app.DEFAULT_SDK", "1.0.0")
-    @patch("CangjieBench.app.SDK_VERSIONS", ("1.0.0", "1.2.1"))
+    @patch("sandbox.app.STDX_VERSIONS", {})
+    @patch("sandbox.app.DEFAULT_SDK", "1.0.0")
+    @patch("sandbox.app.SDK_VERSIONS", ("1.0.0", "1.2.1"))
     def test_sdk_selection_is_request_local_and_applies_to_every_group(self):
         self.assertEqual(self.client.get("/versions").get_json(), {
             "default": "1.0.0", "versions": ["1.0.0", "1.2.1"],
@@ -89,8 +89,8 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(result.headers["X-Cangjie-Version"], "1.0.0")
         self.compile.assert_called_with("code", 5, "1.0.0")
 
-    @patch("CangjieBench.app.SDK_VERSIONS", ("1.0.1", "1.2.1"))
-    @patch("CangjieBench.app.STDX_VERSIONS", {"1.0.1": "1.0.1.2", "1.2.1": "1.2.1.1"})
+    @patch("sandbox.app.SDK_VERSIONS", ("1.0.1", "1.2.1"))
+    @patch("sandbox.app.STDX_VERSIONS", {"1.0.1": "1.0.1.2", "1.2.1": "1.2.1.1"})
     def test_paired_stdx_version(self):
         versions = self.client.get("/versions").get_json()
         self.assertEqual(versions["stdx"]["1.0.1"], "1.0.1.2")
@@ -99,14 +99,14 @@ class SandboxTests(unittest.TestCase):
         )
         self.assertEqual(result.headers["X-Cangjie-Stdx-Version"], "1.2.1.1")
 
-    @patch("CangjieBench.app.SDK_VERSIONS", ("1.0.0",))
+    @patch("sandbox.app.SDK_VERSIONS", ("1.0.0",))
     def test_unknown_sdk_never_falls_back(self):
         for version in ["1.2.1", "../1.0.0", "", None, ["1.0.0"], 1]:
             result = self.post("run_code", timeout=5, solution="", sdk_version=version)
             self.assertEqual(result["failure_kind"], "bad_request")
         self.compile.assert_not_called()
 
-    @patch("CangjieBench.app.DEFAULT_SDK", "1.0.0")
+    @patch("sandbox.app.DEFAULT_SDK", "1.0.0")
     def test_warning_output_is_opt_in_and_does_not_change_scoring(self):
         self.compile.return_value = completed(stdout="no failures")
         self.compile.return_value.warnings = ("warning: unused variable:'error'",)

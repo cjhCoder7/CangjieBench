@@ -17,32 +17,32 @@ class BuildTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         for suite, files in [
-            ("HumanEval", ["Prompts/2.txt", "Solutions/2.cj", "Tests/2.cj"]),
-            ("ClassEval", ["Prompts/55.cj", "Solutions/55.cj", "Tests/55/10.cj", "Tests/55/3.cj"]),
+            ("humaneval", ["prompts/2.txt", "solutions/2.cj", "tests/2.cj"]),
+            ("classeval", ["prompts/55.cj", "solutions/55.cj", "tests/55/10.cj", "tests/55/3.cj"]),
         ]:
             for name in files:
-                path = self.root / "CangjieBench" / suite / "Cangjie" / name
+                path = self.root / "datasets" / suite / "cangjie" / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                content = "import std.math.abs\n\nfunc f() {}" if "Solutions" in name else name
+                content = "import std.math.abs\n\nfunc f() {}" if "solutions" in name else name
                 path.write_text(content, encoding="utf-8")
 
     def test_generation_and_read_only_drift_check(self):
         with redirect_stdout(StringIO()):
             outputs = build_tasks.build(self.root)
             self.assertTrue(build_tasks.sync(self.root, outputs))
-            self.assertFalse((self.root / "CangjieBench-harbor").exists())
+            self.assertFalse((self.root / "tasks").exists())
             self.assertEqual(build_tasks.sync(self.root, outputs, write=True), [])
             self.assertEqual(build_tasks.sync(self.root, outputs), [])
 
-        human = json.loads(outputs[Path("CangjieBench/HumanEval_Cangjie.jsonl")])
-        self.assertEqual((human["id"], human["test"]), (2, "Tests/2.cj"))
-        cls = json.loads(outputs[Path("CangjieBench/ClassEval_Cangjie.jsonl")])
+        human = json.loads(outputs[Path("datasets/HumanEval_Cangjie.jsonl")])
+        self.assertEqual((human["id"], human["test"]), (2, "tests/2.cj"))
+        cls = json.loads(outputs[Path("datasets/ClassEval_Cangjie.jsonl")])
         self.assertEqual(cls["id"], "55")
-        self.assertEqual(cls["test"], ["Tests/55/3.cj", "Tests/55/10.cj"])
-        task = self.root / "CangjieBench-harbor/classeval-55"
+        self.assertEqual(cls["test"], ["tests/55/3.cj", "tests/55/10.cj"])
+        task = self.root / "tasks/classeval-55"
         self.assertIn("test_group_count = 2", (task / "task.toml").read_text())
         test = task / "tests/test_00.cj"
-        self.assertEqual(test.read_text(), "import std.math.abs\n\nTests/55/3.cj\n")
+        self.assertEqual(test.read_text(), "import std.math.abs\n\ntests/55/3.cj\n")
         if os.name == "posix":
             self.assertTrue(os.access(task / "solution/solve.sh", os.X_OK))
             self.assertTrue(os.access(task / "tests/test.sh", os.X_OK))
@@ -64,9 +64,9 @@ class BuildTests(unittest.TestCase):
             target = self.root / "build/harbor/1.2.1"
             self.assertEqual(build_tasks.sync(target, variants, write=True), [])
             self.assertEqual(build_tasks.sync(target, variants), [])
-        self.assertFalse((self.root / build_tasks.HARBOR).exists())
+        self.assertFalse((self.root / build_tasks.TASKS).exists())
         for path, content in variants.items():
-            self.assertTrue(path.is_relative_to(build_tasks.HARBOR))
+            self.assertTrue(path.is_relative_to(build_tasks.TASKS))
             if path.name == "Dockerfile":
                 self.assertIn("FROM cangjie-toolchain:local", content)
                 self.assertIn("/opt/cangjie/1.2.1/cangjie", content)
@@ -77,7 +77,7 @@ class BuildTests(unittest.TestCase):
             elif path.name.startswith("test_"):
                 # Import scope and whitespace match the JSONL test, even for ClassEval.
                 suite = "ClassEval" if "classeval-" in str(path) else "HumanEval"
-                row = json.loads(original[Path(f"CangjieBench/{suite}_Cangjie.jsonl")])
+                row = json.loads(original[Path(f"datasets/{suite}_Cangjie.jsonl")])
                 test = row["test"]
                 if isinstance(test, list):
                     test = test[int(path.stem.split("_")[1])]
@@ -86,7 +86,7 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(content, original[path])
 
     def test_incomplete_source_is_reported(self):
-        folder = self.root / "CangjieBench/HumanEval/Cangjie"
-        (folder / "Prompts/3.txt").write_text("unpaired")
-        with self.assertRaisesRegex(ValueError, "Solutions.*3"):
+        folder = self.root / "datasets/humaneval/cangjie"
+        (folder / "prompts/3.txt").write_text("unpaired")
+        with self.assertRaisesRegex(ValueError, "solutions.*3"):
             list(build_tasks.source_records(folder, "HumanEval"))

@@ -7,7 +7,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-DATA = Path(__file__).resolve().parents[1] / "CangjieBench"
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "datasets"
 
 
 def tasks():

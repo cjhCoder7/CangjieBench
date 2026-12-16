@@ -1,0 +1,154 @@
+<h1 align="center">CangjieBench · Docker guide</h1>
+
+<p align="center"><a href="../README.md">Project home</a> · <a href="./docker_zh.md">中文</a> · <a href="#start-the-server">HTTP</a> · <a href="#switch-cangjie-versions">SDK</a> · <a href="#build-from-source">Build</a> · <a href="./evaluation.md">Evaluation</a></p>
+
+| Goal | Docker Hub image | Tools |
+|:--|:--|:--|
+| [Run Cangjie code](#start-the-server) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
+| [Evaluate a coding agent](./evaluation.md#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
+
+Both images share 11 SDKs, their stdx libraries and the grader. You can run the HTTP example with Docker and curl. Harbor needs a local checkout.
+
+> **Image and SDK versions** · The `latest` tag currently points to image `2.0.0`. The HTTP default is SDK `1.0.0`. The examples below select SDK `1.2.1` explicitly.
+
+<details>
+<summary>Pin the 2.0.0 image digests for reproducible runs</summary>
+
+Each Linux x86-64 image is about 3.95 GB compressed and 12.1 GB locally. Docker reuses shared layers. To pin this release, pull by digest and use the same `repository@sha256:digest` reference in `docker run` or `docker tag`.
+
+```bash
+docker pull cjhcoder7/cangjiebench@sha256:fa8635521918b735f0e6dfd769383f456a6302209ca6e71c8f6bb17967fa7287
+docker pull cjhcoder7/cangjie-sandbox@sha256:f7e8af1b55c7cacf36e12c7f2e8fb5d8c43b0f036de966916a0947aa7a6b7179
+```
+
+</details>
+
+## Start the server
+
+Pull the HTTP sandbox and start it in the background. The port binds to localhost. Use a controlled environment because the service executes submitted code.
+
+```bash
+docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker run --rm -d --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
+```
+
+Once the service starts, list the SDKs and check the compiler.
+
+```bash
+curl -fsS http://127.0.0.1:8080/versions
+curl -i http://127.0.0.1:8080/run_code \
+  -H 'Content-Type: application/json' \
+  -d '{"sdk_version":"1.2.1","solution":"main() { println(42) }","timeout":30}'
+```
+
+Expect the headers `X-Cangjie-Version: 1.2.1` and `X-Cangjie-Stdx-Version: 1.2.1.1` and the output `42` followed by a newline. If the first connection fails, check `docker logs cangjie-sandbox`. Stop the server with `docker stop cangjie-sandbox`.
+
+<details>
+<summary>Change the default SDK, host port and concurrency</summary>
+
+This example starts a second instance on port 9000. The defaults are 4 Gunicorn workers, 2 threads per worker and port 8080 inside the container.
+
+```bash
+docker run --rm -d --name cangjie-sandbox-alt \
+  -p 127.0.0.1:9000:8080 -e CANGJIE_VERSION=1.2.1 \
+  -e GUNICORN_WORKERS=6 -e GUNICORN_THREADS=4 \
+  cjhcoder7/cangjie-sandbox:2.0.0
+```
+
+The request field `sdk_version` takes precedence over `CANGJIE_VERSION`. Stop this instance with `docker stop cangjie-sandbox-alt`.
+
+</details>
+
+## Switch Cangjie versions
+
+| SDK series | Available versions | Matching stdx |
+|:--|:--|:--|
+| 1.0 LTS | `1.0.0`, `1.0.1`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6` | `1.0.1` uses `1.0.1.2`. Append `.1` to all others. |
+| 1.1 STS | `1.1.0`, `1.1.3`, `1.1.5` | Append `.1` to the SDK version. |
+| 1.2 STS | `1.2.0`, `1.2.1` | Append `.1` to the SDK version. |
+
+`GET /versions` returns the default SDK, available versions and stdx mapping. All three POST endpoints accept an optional `sdk_version` string. Unavailable versions return `bad_request`. Set `"include_warnings": true` to receive compiler warnings per group in `run_result.warnings`.
+
+[Try the reference answers](./evaluation.md#check-both-datasets-with-reference-answers) · [Harbor tasks](./evaluation.md#harbor) · [API](./evaluation.md#api) · [Compare all SDKs](./evaluation.md#compare-all-versions)
+
+## Build from source
+
+Run [`bash tools/build_images.sh`](../tools/build_images.sh) from the repository root. It builds `cangjie-toolchain:aligned` and `cangjie-sandbox:aligned` and updates the local Harbor alias. Repeat the Docker Hub `docker tag` command to switch back to the release.
+
+The [Dockerfile](../docker/Dockerfile) uses the [SDK manifest](../docker/sdk/versions.json) and [stdx hashes](../docker/stdx/versions.json). The script passes `SDK_VERSIONS=all` and `WITH_STDX=1`. Direct builds default to SDKs 1.0.0 and 1.2.1. Use `--build-arg SDK_VERSIONS="1.0.0 1.2.1"` for a subset or `--build-arg WITH_STDX=0` for the standard library alone. Buildx is recommended.
+
+To test a local build, start the server with `cangjie-sandbox:aligned`. SDK selection works the same way as in the published image. For Harbor, start at `sdk=1.2.1` in the [evaluation guide](./evaluation.md#harbor).
+
+<details>
+<summary>Legacy sandbox 1.0 · Build manually or load an archive</summary>
+
+This optional workflow reproduces the original environment with SDK 1.0.0 and static stdx 1.0.0.1. Start at the repository root.
+
+```bash
+cd docker/legacy
+```
+
+**Option A · Load an archive**
+
+```bash
+# Load image
+docker load -i cangjie-sandbox.tar
+
+# Verify
+docker images | grep cangjie-sandbox
+```
+
+Check that the loaded image has the tag `cangjie-sandbox:1.0`.
+
+**Option B · Build from source**
+
+Building the image requires the Cangjie SDK and standard extensions for Linux x86-64. Download both packages separately.
+
+**1. Cangjie SDK 1.0.0**
+
+Download the SDK from the [official website](https://cangjie-lang.cn/en/download/1.0.0) or run the commands below. The extracted directory must be named `cangjie`.
+
+```bash
+# Download
+wget "https://cangjie-lang.cn/v1/files/auth/downLoad?nsId=142267&fileName=cangjie-sdk-linux-x64-1.0.0.tar.gz&objectKey=68637fc53bcda926055851db" \
+  -O cangjie-sdk-linux-x64-1.0.0.tar.gz
+
+# Extract
+tar xvf cangjie-sdk-linux-x64-1.0.0.tar.gz
+```
+
+**2. Standard extensions (stdx) 1.0.0.1**
+
+Download the standard extensions from [GitCode](https://gitcode.com/Cangjie/cangjie_stdx/releases/v1.0.0.1) or run the commands below.
+
+```bash
+# Download
+wget https://gitcode.com/Cangjie/cangjie_stdx/releases/download/v1.0.0.1/cangjie-stdx-linux-x64-1.0.0.1.zip
+
+# Extract
+unzip cangjie-stdx-linux-x64-1.0.0.1.zip
+```
+
+**3. Build and verify the image**
+
+Verify that `cangjie/` and `linux_x86_64_llvm/` are in the same directory as the [Dockerfile](../docker/legacy/Dockerfile).
+
+```bash
+# Build
+cd ../..
+docker build -f docker/legacy/Dockerfile -t cangjie-sandbox:1.0 .
+
+# Verify
+docker image ls
+# REPOSITORY          TAG
+# cangjie-sandbox     1.0
+```
+
+After either option, start the legacy service.
+
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 cangjie-sandbox:1.0
+```
+
+</details>

@@ -9,8 +9,8 @@ from string import Template
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = Path(__file__).resolve().parent / "harbor"
-BENCH = Path("CangjieBench")
-HARBOR = Path("CangjieBench-harbor")
+DATASETS = Path("datasets")
+TASKS = Path("tasks")
 
 
 def read(path):
@@ -44,13 +44,13 @@ def numbered(folder, suffix):
 
 def source_records(folder, suite):
     is_class = suite == "ClassEval"
-    prompts = numbered(folder / "Prompts", ".cj" if is_class else ".txt")
-    solutions = numbered(folder / "Solutions", ".cj")
-    tests = numbered(folder / "Tests", "" if is_class else ".cj")
-    for files, name in [(solutions, "Solutions"), (tests, "Tests")]:
+    prompts = numbered(folder / "prompts", ".cj" if is_class else ".txt")
+    solutions = numbered(folder / "solutions", ".cj")
+    tests = numbered(folder / "tests", "" if is_class else ".cj")
+    for files, name in [(solutions, "solutions"), (tests, "tests")]:
         diff = prompts.keys() ^ files.keys()
         if diff:
-            raise ValueError(f"{folder}: Prompts and {name} disagree on IDs {sorted(diff)}")
+            raise ValueError(f"{folder}: prompts and {name} disagree on IDs {sorted(diff)}")
 
     for key, prompt in prompts.items():
         if is_class:
@@ -82,7 +82,7 @@ def harbor_files(suite, records, sdk_version=None):
     marker = "__CANGJIEBENCH_CLASSEVAL_SOLUTION__" if is_class else "__CANGJIEBENCH_SOLUTION__"
 
     for row in records:
-        task = HARBOR / f"{suite.lower()}-{row['id']}"
+        task = TASKS / f"{suite.lower()}-{row['id']}"
         tests = row["test"] if is_class else [row["test"]]
         solution = row["solution"].rstrip("\n")
         if marker in solution.splitlines():
@@ -106,9 +106,9 @@ def harbor_files(suite, records, sdk_version=None):
 def build(root, sdk_version=None):
     outputs = {}
     for suite in ("HumanEval", "ClassEval"):
-        records = list(source_records(root / BENCH / suite / "Cangjie", suite))
+        records = list(source_records(root / DATASETS / suite.lower() / "cangjie", suite))
         if not sdk_version:
-            outputs[BENCH / f"{suite}_Cangjie.jsonl"] = "".join(
+            outputs[DATASETS / f"{suite}_Cangjie.jsonl"] = "".join(
                 json.dumps(record, ensure_ascii=False) + "\n" for record in records
             )
         outputs.update(harbor_files(suite, records, sdk_version))
@@ -138,7 +138,7 @@ def sync(root, outputs, write=False):
             path.chmod(0o755)
         print(f"Updated {relative}")
 
-    for task in (root / HARBOR).glob("*"):
+    for task in (root / TASKS).glob("*"):
         if not task.is_dir() or task.name.startswith("."):
             continue
         if task.relative_to(root) / "task.toml" not in outputs:
@@ -156,8 +156,8 @@ def main():
     mode.add_argument("--check", action="store_true", help="check outputs without writing")
     mode.add_argument("--write", action="store_true", help="update generated files in place")
     parser.add_argument(
-        "--sdk-version", choices=json.loads(read(ROOT / BENCH / "docker/sdks.json")),
-        help="generate only Harbor tasks under build/harbor/<version>/ using the local toolchain",
+        "--sdk-version", choices=json.loads(read(ROOT / "docker/sdk/versions.json")),
+        help="generate only Harbor tasks under build/harbor/<version>/tasks/ using the local toolchain",
     )
     args = parser.parse_args()
     target = ROOT / "build/harbor" / args.sdk_version if args.sdk_version else ROOT
@@ -171,7 +171,7 @@ def main():
             print(problem, file=sys.stderr)
         return 1
     if args.sdk_version:
-        print(f"Harbor tasks: {target / HARBOR}")
+        print(f"Harbor tasks: {target / TASKS}")
     print(f"All {len(outputs)} generated files are up to date.")
     return 0
 

@@ -15,14 +15,14 @@ MODELS = {
     "DeepSeek-V3": "DeepSeek-V3",
     "ERNIE-4.5": "ERNIE-4.5-300B-A47B",
 }
-DIRECT = "Direct"
-SYNTAX = "Syntax_Constrained"
+DIRECT = "direct"
+SYNTAX = "syntax_constrained"
 METHODS = {
     DIRECT: ("Direct", "直接提示"),
-    "RAG(Doc)": ("RAG · Docs", "文档检索"),
-    "RAG(Code)": ("RAG · Code", "代码检索"),
+    "rag_doc": ("RAG · Docs", "文档检索"),
+    "rag_code": ("RAG · Code", "代码检索"),
     SYNTAX: ("Syntax guide", "语法约束"),
-    "Agent": ("Codex CLI", "Codex CLI"),
+    "agent": ("Codex CLI", "Codex CLI"),
 }
 CATEGORIES = {
     "SYNTAX_FOREIGN_CONSTRUCT": ("Foreign syntax", "其他语言语法"),
@@ -36,9 +36,9 @@ CATEGORIES = {
 
 
 def result_path(mode, method, model, suite, extension):
-    folder = ROOT / "Results" / mode / method
-    suffix = {"RAG(Doc)": "_doc", "RAG(Code)": "_code"}.get(method, "")
-    if method == "Agent":
+    folder = ROOT / "results" / mode / method
+    suffix = {"rag_doc": "_doc", "rag_code": "_code"}.get(method, "")
+    if method == "agent":
         model = "Codex_gpt5"
     return folder / f"{model}_{suite}{suffix}.jsonl.{extension}"
 
@@ -55,7 +55,7 @@ def pass_rate(mode, method, model="gpt-5"):
 
 def task_outcomes(suite):
     """Keep the same task at the same position, even if the records are shuffled."""
-    dataset = ROOT / "CangjieBench" / f"{suite}_Cangjie.jsonl"
+    dataset = ROOT / "datasets" / f"{suite}_Cangjie.jsonl"
     ids = [json.loads(line)["id"] for line in dataset.read_text(encoding="utf-8").splitlines()]
     ids.sort(key=int)
     if len(ids) != len(set(ids)):
@@ -68,12 +68,12 @@ def task_outcomes(suite):
     }
     results = {}
     for method in METHODS:
-        path = result_path("Text_to_Code", method, "gpt-5", suite, "records.jsonl")
+        path = result_path("text_to_code", method, "gpt-5", suite, "records.jsonl")
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
         rows.sort(key=lambda r: int(r["id"]))
         if [r["id"] for r in rows] != ids:
             raise ValueError(f"Task IDs in {path} do not match {dataset}")
-        summary = result_path("Text_to_Code", method, "gpt-5", suite, "summary.json")
+        summary = result_path("text_to_code", method, "gpt-5", suite, "summary.json")
         counts = json.loads(summary.read_text(encoding="utf-8"))["failure_kind_counts"]
         if Counter(row["failure_kind"] for row in rows) != counts:
             raise ValueError(f"Outcomes in {path} do not match {summary}")
@@ -82,7 +82,9 @@ def task_outcomes(suite):
 
 
 def failure_shares(method):
-    folder = ROOT / "Error_Analysis" / "glm-5.1"
+    # The original experiment labels are part of the published filenames.
+    method = {DIRECT: "Direct", SYNTAX: "Syntax_Constrained"}[method]
+    folder = ROOT / "results" / "error_analysis" / "glm-5.1"
     counts = Counter()
     for model in MODELS.values():
         for suite in ("HumanEval", "ClassEval"):
@@ -258,7 +260,7 @@ def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     functions, classes = task_outcomes("HumanEval"), task_outcomes("ClassEval")
     scores = [
-        (name, pass_rate("Text_to_Code", DIRECT, model), pass_rate("Text_to_Code", SYNTAX, model))
+        (name, pass_rate("text_to_code", DIRECT, model), pass_rate("text_to_code", SYNTAX, model))
         for name, model in MODELS.items()
     ]
     direct, syntax = failure_shares(DIRECT), failure_shares(SYNTAX)
@@ -278,7 +280,7 @@ def main():
             ("GPT-5 Pass@1 by method", "GPT-5 在各方法下的首次通过率")[lang],
             (("Method", "方法")[lang], "T2C", "C2C"),
             [
-                (name[lang], pass_rate("Text_to_Code", key), pass_rate("Code_to_Code", key))
+                (name[lang], pass_rate("text_to_code", key), pass_rate("code_to_code", key))
                 for key, name in METHODS.items()
             ],
             80,

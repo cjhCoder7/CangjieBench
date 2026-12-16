@@ -1,5 +1,5 @@
-# Full research environment. For the sandbox alone use CangjieBench/requirements.txt.
--r CangjieBench/requirements.txt
+# Full research environment. For the sandbox alone use sandbox/requirements.txt.
+-r sandbox/requirements.txt
 
 # Retrieval and experiment utilities
 sentence-transformers

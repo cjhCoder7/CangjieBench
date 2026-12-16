@@ -7,19 +7,20 @@ __pycache__/
 .ruff_cache/
 .coverage
 
-# Harbor runs and sandbox build inputs
+# Generated tasks, validation runs and the compiled corpus parser
+/build/
 /jobs/
-/build/harbor/
-/build/check/
-/CangjieBench/cangjie/
-/CangjieBench/linux_x86_64_llvm/
-/CangjieBench/cangjie-sdk-*.tar.gz
-/CangjieBench/cangjie-stdx-*.zip
-/CangjieBench/cangjie-sandbox.tar
+
+# Inputs for the legacy Docker build
+/docker/legacy/cangjie/
+/docker/legacy/linux_x86_64_llvm/
+/docker/legacy/cangjie-sdk-*.tar.gz
+/docker/legacy/cangjie-stdx-*.zip
+/docker/legacy/cangjie-sandbox.tar
 
 # Locally collected corpus and parser output
-/CangjieCodeCorpus/CangjieCode/
-/CangjieCodeCorpus/classes/
-/CangjieCodeCorpus/functions/
-/CangjieCodeCorpus/classes.jsonl
-/CangjieCodeCorpus/functions.jsonl
+/corpora/code/CangjieCode/
+/corpora/code/classes/
+/corpora/code/functions/
+/corpora/code/classes.jsonl
+/corpora/code/functions.jsonl

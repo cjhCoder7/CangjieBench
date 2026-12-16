@@ -8,9 +8,9 @@ from collections import Counter
 from pathlib import Path
 
 if __package__:
-    from .evaluate_versions import DATA, tasks
+    from .evaluate_versions import ROOT, tasks
 else:
-    from evaluate_versions import DATA, tasks
+    from evaluate_versions import ROOT, tasks
 
 
 def read_results(path):
@@ -40,8 +40,8 @@ def check_pair(left, right, count, stdx):
 
 
 def summarize(http, harbor):
-    versions = json.loads((DATA / "docker/sdks.json").read_text())
-    pins = json.loads((DATA / "stdx/sha256.json").read_text())
+    versions = json.loads((ROOT / "docker/sdk/versions.json").read_text())
+    pins = json.loads((ROOT / "docker/stdx/versions.json").read_text())
     pairs = {pin.rsplit(".", 1)[0]: pin for pin in pins}
     cases = {(suite, row["id"]): count for suite, row, count in tasks()}
     expected = {(v, s, i) for v in versions for s, i in cases}
