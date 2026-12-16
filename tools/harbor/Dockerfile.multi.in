@@ -1,0 +1,9 @@
+FROM cangjie-toolchain:local
+
+ENV CANGJIE_VERSION=${sdk_version} CANGJIE_HOME=/opt/cangjie/${sdk_version}/cangjie
+ENV PATH="$${CANGJIE_HOME}/bin:$${CANGJIE_HOME}/tools/bin:$${PATH}" \
+    LD_LIBRARY_PATH="/opt/cangjie/${sdk_version}/stdx:$${CANGJIE_HOME}/runtime/lib/linux_x86_64_cjnative:$${CANGJIE_HOME}/runtime/lib/linux_x86_64_llvm:$${CANGJIE_HOME}/tools/lib"
+RUN cjc -v
+
+WORKDIR /workspace
+COPY main.cj /workspace/main.cj

@@ -1,4 +1,3 @@
-import std.unicode.UnicodeStringExtension
 
 func get_closest_vowel(word: String): String {
     /*

@@ -13,18 +13,19 @@
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
+    <a href="./CangjieBench/README_zh.md"><img alt="Docker 2.0.0" src="https://img.shields.io/badge/Docker-2.0.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
 </p>
 
 <p align="center">
-    <a href="./README.md">English</a> · <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44">论文</a> · <a href="#实验结果">结果</a> · <a href="#快速开始">快速开始</a> · <a href="#数据与提示词">数据</a> · <a href="#引用">引用</a>
+    <a href="./README.md">English</a> · <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44">论文</a> · <a href="#实验结果">结果</a> · <a href="#快速开始">快速开始</a> · <a href="#数据与提示词">数据</a> · <a href="./CangjieBench/README_zh.md">Docker</a> · <a href="#引用">引用</a>
 </p>
 
 ## 实验结果
 
-CangjieBench 包含 164 道函数题和 84 道类实现题。两项评测使用同一组题目。代码生成要求模型根据题目描述编写仓颉代码，代码翻译则要求模型将 Python 参考解翻译为仓颉代码。
+CangjieBench 包含 164 道函数题和 84 道类实现题。每道题有两种输入方式。模型可以根据题目描述直接编写仓颉代码，也可以将 Python 参考解翻译为仓颉代码。
 
-仅提供题目描述时，GPT-5 在 248 道题中解出 **12 道**。在提示词中加入[仓颉语法速查表](./Prompts/syntax_rule.md)后，解题数增至 **125 道**。
+在使用仓颉 1.0.0 的论文实验中，GPT-5 仅凭题目描述解出 **12 道**。在提示词中加入[仓颉语法速查表](./Prompts/syntax_rule.md)后，解题数增至 **125 道**。
 
 <p align="center">
     <img src="./assets/figures/tasks_zh.svg" width="820" alt="GPT-5 在 248 道文本生成代码任务上的首次通过率。直接提示 4.8%，文档检索 26.2%，代码检索 33.9%，语法约束 50.4%，Codex CLI 66.9%。">
@@ -41,20 +42,67 @@ CangjieBench 包含 164 道函数题和 84 道类实现题。两项评测使用�
 
 ## 快速开始
 
-[HumanEval 第 11 题](./CangjieBench-harbor/humaneval-11/)要求实现一个函数，对两个二进制字符串逐位异或。例如，`string_xor("010", "110")` 应返回 `"100"`。在这道题上，GPT-5 用五种方法生成的代码[均未通过编译](./Error_Analysis/README_zh.md#humaneval-11)。
+两个镜像均适用于 **Linux x86-64**，内置 11 个仓颉 SDK 和配套的 stdx。按需拉取其中一个即可。
 
-使用参考解即可验证评测环境，无需调用模型。启动 Docker 并确认 `uv` 能调用 Harbor 命令行工具后，在仓库根目录运行以下命令。
+| 目标 | Docker Hub 镜像 | 所需工具 |
+|:--|:--|:--|
+| [提交仓颉代码](#http-沙箱) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker、curl |
+| [评测编程智能体](#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose、Python 3.8+、uv |
+
+### HTTP 沙箱
+
+启动本地服务，无需克隆仓库。
 
 ```bash
-task=CangjieBench-harbor/humaneval-11
-uv run harbor run --path "$task" \
-  --agent oracle --env docker \
-  --n-concurrent 1 --yes
+docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker run --rm -d --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
 ```
 
-`oracle` 将[参考解](./CangjieBench-harbor/humaneval-11/solution/solve.sh)写入 `main.cj`。Harbor 在 `cjhcoder7/cangjiebench:1.0.0` 镜像中编译代码并运行[测试](./CangjieBench-harbor/humaneval-11/tests/test_cases.cj)。全部测试通过时，得分为 **1**。
+服务就绪后，查看可用版本，再用 SDK 1.2.1 运行第一个程序。
 
-要评测类实现题，将 `humaneval-11` 替换为 [`classeval-0`](./CangjieBench-harbor/classeval-0/)。如果已有模型生成的代码，可直接提交至 [HTTP 沙箱](#http-沙箱)评测。
+```bash
+curl -fsS http://127.0.0.1:8080/versions
+curl -i http://127.0.0.1:8080/run_code \
+  -H 'Content-Type: application/json' \
+  -d '{"sdk_version":"1.2.1","solution":"main() { println(42) }","timeout":30}'
+```
+
+响应中的 `failure_kind` 应为 `passed`，`output` 应为 `"42\n"`。运行 `docker stop cangjie-sandbox` 停止服务。
+
+[用参考答案验证两个数据集](./CangjieBench/README_zh.md#用参考答案验证两个数据集) · [接口说明](./CangjieBench/README_zh.md#接口说明) · [切换 SDK](./CangjieBench/README_zh.md#切换仓颉版本)
+
+### Harbor
+
+在仓库根目录运行 [HumanEval 11](./CangjieBench-harbor/humaneval-11/)。这道题要求对两个二进制字符串逐位异或，例如 `string_xor("010", "110")` 应返回 `"100"`。
+
+```bash
+docker pull cjhcoder7/cangjiebench:2.0.0
+docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
+
+sdk=1.2.1
+python3 tools/build_tasks.py --write --sdk-version "$sdk"
+uv run --python 3.12 --with harbor==0.28.0 harbor run \
+  --path "build/harbor/$sdk/CangjieBench-harbor/humaneval-11" \
+  --agent oracle --env docker --n-concurrent 1 --yes
+```
+
+`oracle` 使用仓库中的参考解，无需模型密钥。测试通过后，Harbor 显示 **Reward 1.0**。将任务名改成 `classeval-48` 可验证类实现题。
+
+> **复现实验**　`latest` 当前指向镜像 `2.0.0`，默认 SDK 为 `1.0.0`。请记录镜像摘要、SDK 版本和仓库提交号。参见[版本与警告报告](./Results/sdk_compatibility/alignment.md)。
+
+<details>
+<summary>使用原始 Harbor 镜像 1.0.0</summary>
+
+仓库中已提交的任务目录仍使用 `cjhcoder7/cangjiebench:1.0.0`。要复现论文分数，还需使用当时的题库和评分脚本。
+
+```bash
+uv run --python 3.12 --with harbor==0.28.0 harbor run \
+  --path CangjieBench-harbor/humaneval-11 \
+  --agent oracle --env docker --n-concurrent 1 --yes
+```
+
+</details>
 
 ## 数据与提示词
 
@@ -69,40 +117,6 @@ uv run harbor run --path "$task" \
 - **代码翻译（Code-to-Code）** 在题目描述之外，还需提供 [HumanEval](./CangjieBench/HumanEval/Python/Solutions/) 或 [ClassEval](./CangjieBench/ClassEval/Python/Solutions/) 中同一编号的 Python 参考解。
 
 [全部 Harbor 任务](./CangjieBench-harbor/) · [评测流程图](./assets/benchmark.png) · [代码语料库](./CangjieCodeCorpus/README_zh.md) · [语言手册](./CangjieDocCorpus/manual/source_zh_cn/) · [标准库文档](./CangjieDocCorpus/libs/std/)
-
-## HTTP 沙箱
-
-HTTP 沙箱可独立于 Harbor 运行。按[沙箱指南](./CangjieBench/README_zh.md)构建或加载镜像后，运行以下命令启动服务。
-
-```bash
-docker run -it -p 127.0.0.1:8080:8080 \
-  cangjie-sandbox:1.0
-```
-
-向 `/evaluate_humaneval` 或 `/evaluate_classeval` 发送 JSON 格式的 POST 请求。每次提交一道题，包含原始 `id`、模型生成的 `solution` 和超时时间 `timeout`（秒）。ClassEval 的每组测试单独计时，所有测试组均通过才算整题通过。
-
-<details>
-<summary>使用 HumanEval 第一条记录的参考解验证 API</summary>
-
-在另一个终端中进入仓库根目录，运行以下命令。预期响应中 `passed` 的值为 `true`。
-
-```bash
-python3 - <<'PY'
-import json
-from urllib.request import Request, urlopen
-
-with open("CangjieBench/HumanEval_Cangjie.jsonl", encoding="utf-8") as dataset:
-    task = json.loads(next(dataset))
-payload = {"id": task["id"], "solution": task["solution"], "timeout": 30}
-request = Request("http://localhost:8080/evaluate_humaneval",
-                  data=json.dumps(payload).encode(),
-                  headers={"Content-Type": "application/json"})
-with urlopen(request) as response:
-    print(json.load(response))
-PY
-```
-
-</details>
 
 ## 维护题目
 
@@ -133,7 +147,7 @@ python3 tools/build_tasks.py --write
 <details>
 <summary>运行离线测试</summary>
 
-[离线测试](./tests/)使用模拟的编译器输出，无需安装 Docker 或仓颉 SDK。根目录的 [requirements.txt](./requirements.txt) 还列出了检索实验和 Python 基线实验所需的依赖。
+[测试套件](./tests/)可在没有 Docker 的环境中运行。若未找到 `cjc`，需要仓颉编译器的测试会自动跳过。根目录的 [requirements.txt](./requirements.txt) 还列出了检索实验和 Python 基线实验所需的依赖。
 
 ```bash
 python3 -m venv .venv
@@ -146,7 +160,7 @@ python -m unittest discover -s tests -v
 
 ## 仓颉语言与项目许可
 
-仓颉是华为开发的通用编程语言。本项目使用仓颉编译器（`cjc`）1.0.0，评测代码采用 [MIT 许可证](./LICENSE)。
+仓颉是华为开发的通用编程语言。评测代码采用 [MIT 许可证](./LICENSE)。
 
 [研究动机图](./assets/cangjie_challenge.png) · [仓颉官网](https://cangjie-lang.cn) · [HarmonyOS 开发](https://developer.huawei.com/consumer/cn/cangjie) · [编译器](https://gitcode.com/Cangjie/cangjie_compiler) · [运行时](https://gitcode.com/Cangjie/cangjie_runtime)
 

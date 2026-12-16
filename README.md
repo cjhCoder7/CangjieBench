@@ -13,18 +13,19 @@
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
+    <a href="./CangjieBench/README.md"><img alt="Docker 2.0.0" src="https://img.shields.io/badge/Docker-2.0.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
 </p>
 
 <p align="center">
-    <a href="./README_zh.md">中文</a> · <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44">Paper</a> · <a href="#results">Results</a> · <a href="#quickstart">Run</a> · <a href="#datasets-and-prompts">Data</a> · <a href="#citation">Cite</a>
+    <a href="./README_zh.md">中文</a> · <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44">Paper</a> · <a href="#results">Results</a> · <a href="#quickstart">Run</a> · <a href="#datasets-and-prompts">Data</a> · <a href="./CangjieBench/README.md">Docker</a> · <a href="#citation">Cite</a>
 </p>
 
 ## Results
 
 CangjieBench covers 164 functions and 84 classes. For each task, models generate Cangjie code from a problem statement in the Text-to-Code setting and translate a Python reference solution into Cangjie in the Code-to-Code setting.
 
-Given only the problem statement, GPT-5 solved **12 of 248 tasks**. Adding a [Cangjie syntax guide](./Prompts/syntax_rule.md) to the prompt increased that count to **125**.
+In the original experiments with Cangjie 1.0.0, GPT-5 solved **12 of 248 tasks** from the problem statement alone. Adding a [Cangjie syntax guide](./Prompts/syntax_rule.md) to the prompt increased that count to **125**.
 
 <p align="center">
     <img src="./assets/figures/tasks.svg" width="820" alt="GPT-5 Text-to-Code Pass@1 on 248 tasks. Direct prompting 4.8%, document retrieval 26.2%, code retrieval 33.9%, syntax guide 50.4%, Codex CLI 66.9%.">
@@ -41,20 +42,67 @@ Given only the problem statement, GPT-5 solved **12 of 248 tasks**. Adding a [Ca
 
 ## Quickstart
 
-[HumanEval 11](./CangjieBench-harbor/humaneval-11/) asks for a function that computes the bitwise XOR of two binary strings. For example, `string_xor("010", "110")` should return `"100"`. GPT-5's implementations [failed to compile under all five methods](./Error_Analysis/README.md#humaneval-11).
+Both **Linux x86-64** images include 11 Cangjie SDKs and the matching stdx libraries. Choose one to get started.
 
-Use the reference solution to check your setup without calling a model. Start Docker and make sure `uv` can run the Harbor CLI. Then run the following command from the repository root.
+| Goal | Docker Hub image | Tools |
+|:--|:--|:--|
+| [Run Cangjie code](#http-sandbox) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
+| [Evaluate a coding agent](#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
+
+### HTTP sandbox
+
+Start the service locally with Docker. You can run this example without cloning the repository.
 
 ```bash
-task=CangjieBench-harbor/humaneval-11
-uv run harbor run --path "$task" \
-  --agent oracle --env docker \
-  --n-concurrent 1 --yes
+docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker run --rm -d --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
 ```
 
-The `oracle` agent writes the [reference solution](./CangjieBench-harbor/humaneval-11/solution/solve.sh) to `main.cj`. Harbor compiles the solution and runs the [tests](./CangjieBench-harbor/humaneval-11/tests/test_cases.cj) in `cjhcoder7/cangjiebench:1.0.0`. A successful run returns a reward of **1**.
+Once the service is ready, list the installed SDKs and run a program with SDK 1.2.1.
 
-To evaluate a class implementation, replace `humaneval-11` with [`classeval-0`](./CangjieBench-harbor/classeval-0/). To evaluate code you have already generated, submit it to the [HTTP sandbox](#http-sandbox).
+```bash
+curl -fsS http://127.0.0.1:8080/versions
+curl -i http://127.0.0.1:8080/run_code \
+  -H 'Content-Type: application/json' \
+  -d '{"sdk_version":"1.2.1","solution":"main() { println(42) }","timeout":30}'
+```
+
+Expect `"failure_kind": "passed"` and `"output": "42\n"`. Stop the service with `docker stop cangjie-sandbox`.
+
+[Check both datasets](./CangjieBench/README.md#check-both-datasets-with-reference-answers) · [API](./CangjieBench/README.md#api) · [Switch SDKs](./CangjieBench/README.md#switch-cangjie-versions)
+
+### Harbor
+
+Run [HumanEval 11](./CangjieBench-harbor/humaneval-11/) from the repository root. The task asks for the bitwise XOR of two binary strings. For example, `string_xor("010", "110")` should return `"100"`.
+
+```bash
+docker pull cjhcoder7/cangjiebench:2.0.0
+docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
+
+sdk=1.2.1
+python3 tools/build_tasks.py --write --sdk-version "$sdk"
+uv run --python 3.12 --with harbor==0.28.0 harbor run \
+  --path "build/harbor/$sdk/CangjieBench-harbor/humaneval-11" \
+  --agent oracle --env docker --n-concurrent 1 --yes
+```
+
+The oracle uses the reference solution and needs no model credentials. A successful run shows **Reward 1.0**. To try a class task, replace `humaneval-11` with `classeval-48`.
+
+> **Reproducibility**　`latest` currently points to image `2.0.0`. The default SDK is `1.0.0`. Record the image digest, SDK version and repository commit for each run. See the [compatibility report](./Results/sdk_compatibility/alignment_en.md).
+
+<details>
+<summary>Use the original Harbor image 1.0.0</summary>
+
+The checked-in tasks still use `cjhcoder7/cangjiebench:1.0.0`. Reproducing the paper’s scores also requires the corresponding dataset and grader revision.
+
+```bash
+uv run --python 3.12 --with harbor==0.28.0 harbor run \
+  --path CangjieBench-harbor/humaneval-11 \
+  --agent oracle --env docker --n-concurrent 1 --yes
+```
+
+</details>
 
 ## Datasets and prompts
 
@@ -69,40 +117,6 @@ Each JSONL record contains `id`, `prompt`, `solution` and `test`. HumanEval uses
 - **Code-to-Code** also includes the Python reference solution with the same ID from [HumanEval](./CangjieBench/HumanEval/Python/Solutions/) or [ClassEval](./CangjieBench/ClassEval/Python/Solutions/).
 
 [All Harbor tasks](./CangjieBench-harbor/) · [Benchmark design](./assets/benchmark.png) · [Code corpus](./CangjieCodeCorpus/README.md) · [Language manual](./CangjieDocCorpus/manual/source_zh_cn/) · [Standard library](./CangjieDocCorpus/libs/std/)
-
-## HTTP sandbox
-
-The sandbox runs independently of Harbor. Follow the [sandbox guide](./CangjieBench/README.md) to build or load the image, then start the service.
-
-```bash
-docker run -it -p 127.0.0.1:8080:8080 \
-  cangjie-sandbox:1.0
-```
-
-Send one JSON POST request per task to `/evaluate_humaneval` or `/evaluate_classeval`. Include the original `id`, the generated `solution` and a `timeout` in seconds. For ClassEval, the timeout applies separately to each test group. A solution passes only if every group passes.
-
-<details>
-<summary>Check the API with the first HumanEval reference solution</summary>
-
-Open a second terminal at the repository root and run the following command. The response should include `"passed": true`.
-
-```bash
-python3 - <<'PY'
-import json
-from urllib.request import Request, urlopen
-
-with open("CangjieBench/HumanEval_Cangjie.jsonl", encoding="utf-8") as dataset:
-    task = json.loads(next(dataset))
-payload = {"id": task["id"], "solution": task["solution"], "timeout": 30}
-request = Request("http://localhost:8080/evaluate_humaneval",
-                  data=json.dumps(payload).encode(),
-                  headers={"Content-Type": "application/json"})
-with urlopen(request) as response:
-    print(json.load(response))
-PY
-```
-
-</details>
 
 ## Maintaining tasks
 
@@ -133,7 +147,7 @@ Review any obsolete task directories or extra test files the generator reports. 
 <details>
 <summary>Run the offline tests</summary>
 
-The [offline tests](./tests/) simulate compiler output and require neither Docker nor the Cangjie SDK. The repository's [requirements.txt](./requirements.txt) lists additional dependencies for retrieval experiments and Python baselines.
+The [test suite](./tests/) runs without Docker. Compiler-dependent checks are skipped when `cjc` is unavailable. The repository's [requirements.txt](./requirements.txt) lists additional dependencies for retrieval experiments and Python baselines.
 
 ```bash
 python3 -m venv .venv
@@ -146,7 +160,7 @@ python -m unittest discover -s tests -v
 
 ## Cangjie and licensing
 
-Cangjie is a general-purpose programming language developed by Huawei. The benchmark uses version 1.0.0 of the Cangjie compiler (`cjc`). The benchmark code is available under the [MIT license](./LICENSE).
+Cangjie is a general-purpose programming language developed by Huawei. The benchmark code is available under the [MIT license](./LICENSE).
 
 [Research motivation](./assets/cangjie_challenge.png) · [Language website](https://cangjie-lang.cn/en) · [HarmonyOS resources](https://developer.huawei.com/consumer/cn/cangjie) · [Compiler](https://gitcode.com/Cangjie/cangjie_compiler) · [Runtime](https://gitcode.com/Cangjie/cangjie_runtime)
 

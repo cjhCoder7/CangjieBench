@@ -9,6 +9,8 @@ __pycache__/
 
 # Harbor runs and sandbox build inputs
 /jobs/
+/build/harbor/
+/build/check/
 /CangjieBench/cangjie/
 /CangjieBench/linux_x86_64_llvm/
 /CangjieBench/cangjie-sdk-*.tar.gz

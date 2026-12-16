@@ -1,10 +1,10 @@
 import std.net.IPAddress
-import std.posix.gethostname
+import std.fs.File
 
 class IpUtil {
 
     /*
-    This is a class as tool for ip that can be used to obtain the local IP address, validate its validity, and also provides the functionality to retrieve the corresponding hostname.
+    Validate IPv4 and IPv6 addresses and report the local Linux hostname for the IPv4 wildcard address.
     */
 
     public static func is_valid_ipv4(ip_address: String): Bool {
@@ -37,14 +37,14 @@ class IpUtil {
 
     public static func get_hostname(ip_address: String): Option<String> {
         /*
-        Get the hostname associated with the given IP address.
-        :param ip_address:String, the IP address to get the hostname for
-        :return: String, the hostname associated with the IP address
+        Return the local Linux hostname only for the exact input "0.0.0.0".
+        Read /proc/sys/kernel/hostname and remove the final newline.
+        Return None for every other input, including loopback, IPv6 and invalid addresses.
+        Do not perform DNS lookups.
         >>> IpUtil.get_hostname('110.242.68.3')
-        'www.baidu.com'
+        None
         >>> IpUtil.get_hostname('10.0.0.1')
         None
-
         */
         
     }

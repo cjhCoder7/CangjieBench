@@ -18,7 +18,7 @@ func modp(n: Int64, p: Int64): Int64 {
     1
     */
     var ret = 1
-    for (i in 0..n) {
+    for (_ in 0..n) {
         ret = (2 * ret) % p
     }
     return ret

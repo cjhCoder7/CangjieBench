@@ -18,9 +18,9 @@ class MovieBookingSystem {
         movie.add("start_time", DateTime.parse(start_time, "yyyy/MM/dd HH:mm"))
         movie.add("end_time", DateTime.parse(end_time, "yyyy/MM/dd HH:mm"))
         let seats = ArrayList<ArrayList<Int64>>()
-        for (i in 0..n) {
+        for (_ in 0..n) {
             let row = ArrayList<Int64>()
-            for (j in 0..n) {
+            for (_ in 0..n) {
                 row.add(0)
             }
             seats.add(row)

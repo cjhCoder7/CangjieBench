@@ -66,13 +66,18 @@ def source_records(folder, suite):
         }
 
 
-def harbor_files(suite, records):
+def harbor_files(suite, records, sdk_version=None):
     templates = TEMPLATES / suite.lower()
-    dockerfile = read(TEMPLATES / "Dockerfile")
+    if sdk_version:
+        dockerfile = Template(read(TEMPLATES / "Dockerfile.multi.in")).substitute(
+            sdk_version=sdk_version
+        )
+    else:
+        dockerfile = read(TEMPLATES / "Dockerfile")
     solve = Template(read(TEMPLATES / "solve.sh.in"))
     metadata = Template(read(templates / "task.toml.in"))
     instruction = read(templates / "instruction.md")
-    verifier = read(templates / "test.sh")
+    verifier = read(TEMPLATES / "test.multi.sh" if sdk_version else templates / "test.sh")
     is_class = suite == "ClassEval"
     marker = "__CANGJIEBENCH_CLASSEVAL_SOLUTION__" if is_class else "__CANGJIEBENCH_SOLUTION__"
 
@@ -90,22 +95,23 @@ def harbor_files(suite, records):
         yield task / "solution/solve.sh", solve.substitute(marker=marker, solution=solution)
         yield task / "tests/test.sh", verifier
 
-        # Harbor compiles tests as separate files. The sandbox appends them to the solution.
+        # Legacy Harbor compiles separate files. Multi-SDK tasks use the HTTP runner.
         imports = "\n".join(line for line in solution.splitlines() if line.startswith("import "))
         prefix = imports + "\n\n" if imports else ""
         for index, test in enumerate(tests):
             name = f"test_{index:02}.cj" if is_class else "test_cases.cj"
-            yield task / "tests" / name, prefix + test.strip() + "\n"
+            yield task / "tests" / name, test if sdk_version else prefix + test.strip() + "\n"
 
 
-def build(root):
+def build(root, sdk_version=None):
     outputs = {}
     for suite in ("HumanEval", "ClassEval"):
         records = list(source_records(root / BENCH / suite / "Cangjie", suite))
-        outputs[BENCH / f"{suite}_Cangjie.jsonl"] = "".join(
-            json.dumps(record, ensure_ascii=False) + "\n" for record in records
-        )
-        outputs.update(harbor_files(suite, records))
+        if not sdk_version:
+            outputs[BENCH / f"{suite}_Cangjie.jsonl"] = "".join(
+                json.dumps(record, ensure_ascii=False) + "\n" for record in records
+            )
+        outputs.update(harbor_files(suite, records, sdk_version))
         print(f"{suite}: {len(records)} tasks")
     return outputs
 
@@ -149,16 +155,23 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="check outputs without writing")
     mode.add_argument("--write", action="store_true", help="update generated files in place")
+    parser.add_argument(
+        "--sdk-version", choices=json.loads(read(ROOT / BENCH / "docker/sdks.json")),
+        help="generate only Harbor tasks under build/harbor/<version>/ using the local toolchain",
+    )
     args = parser.parse_args()
+    target = ROOT / "build/harbor" / args.sdk_version if args.sdk_version else ROOT
     try:
-        outputs = build(ROOT)
-        problems = sync(ROOT, outputs, write=args.write)
+        outputs = build(ROOT, args.sdk_version)
+        problems = sync(target, outputs, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     if problems:
         for problem in problems:
             print(problem, file=sys.stderr)
         return 1
+    if args.sdk_version:
+        print(f"Harbor tasks: {target / HARBOR}")
     print(f"All {len(outputs)} generated files are up to date.")
     return 0
 

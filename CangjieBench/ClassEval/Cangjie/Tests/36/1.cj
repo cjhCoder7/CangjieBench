@@ -44,7 +44,6 @@ func test_fetch() {
 func test_fetch_2() {
     let sender = EmailClient("sender@example.com", 100)
     let receiver = EmailClient("receiver@example.com", 50)
-    let timestamp = DateTime.now().format("yyyy-MM-dd HH:mm:ss")
     let result = receiver.fetch()
     if (result.size != 0) {
         throw Exception("Test failed!")

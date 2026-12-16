@@ -57,6 +57,34 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(build_tasks.sync(self.root, outputs, write=True)), 1)
         self.assertEqual(extra.read_text(), "stale")
 
+    def test_versioned_harbor_tasks_are_isolated(self):
+        with redirect_stdout(StringIO()):
+            original = build_tasks.build(self.root)
+            variants = build_tasks.build(self.root, "1.2.1")
+            target = self.root / "build/harbor/1.2.1"
+            self.assertEqual(build_tasks.sync(target, variants, write=True), [])
+            self.assertEqual(build_tasks.sync(target, variants), [])
+        self.assertFalse((self.root / build_tasks.HARBOR).exists())
+        for path, content in variants.items():
+            self.assertTrue(path.is_relative_to(build_tasks.HARBOR))
+            if path.name == "Dockerfile":
+                self.assertIn("FROM cangjie-toolchain:local", content)
+                self.assertIn("/opt/cangjie/1.2.1/cangjie", content)
+                self.assertIn("cjhcoder7/cangjiebench:1.0.0", original[path])
+            elif path.name == "test.sh":
+                self.assertIn("/opt/bench/sandbox/verify.py", content)
+                self.assertNotIn("cjc ", content)
+            elif path.name.startswith("test_"):
+                # Import scope and whitespace match the JSONL test, even for ClassEval.
+                suite = "ClassEval" if "classeval-" in str(path) else "HumanEval"
+                row = json.loads(original[Path(f"CangjieBench/{suite}_Cangjie.jsonl")])
+                test = row["test"]
+                if isinstance(test, list):
+                    test = test[int(path.stem.split("_")[1])]
+                self.assertEqual(content, test)
+            else:
+                self.assertEqual(content, original[path])
+
     def test_incomplete_source_is_reported(self):
         folder = self.root / "CangjieBench/HumanEval/Cangjie"
         (folder / "Prompts/3.txt").write_text("unpaired")

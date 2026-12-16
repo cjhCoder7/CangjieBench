@@ -66,10 +66,10 @@ func test_mrr_5() {
 func test_mrr_6() {
     try {
         MetricsCalculator2.mrr(1)
-        throw Exception("Test failed!")
     } catch (e: Exception) {
-        // Expected exception
+        return
     }
+    throw Exception("Test failed!")
 }
 
 func test_mrr_7() {

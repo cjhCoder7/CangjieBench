@@ -25,18 +25,28 @@ class MinesweeperGame {
 
     public static func generate_mine_sweeper_map(n: Int64, k: Int64): ArrayList<ArrayList<String>> {
         let arr = ArrayList<ArrayList<String>>()
-        for (column in 0..n) {
+        for (_ in 0..n) {
             let temp = ArrayList<String>()
-            for (row in 0..n) {
+            for (_ in 0..n) {
                 temp.add('0')
             }
             arr.add(temp)
         }
 
+        // Sample without replacement so each cell is counted at most once.
+        let cells = ArrayList<Int64>()
+        for (index in 0..(n * n)) {
+            cells.add(index)
+        }
+        let r = Random()
         for (num in 0..k) {
-            let r = Random()
-            let x = r.nextInt64(n)
-            let y = r.nextInt64(n)
+            let remaining = cells.size - num
+            if (remaining == 0) { break }
+            let selected = r.nextInt64(remaining)
+            let cell = cells[selected]
+            cells[selected] = cells[remaining - 1]
+            let x = cell % n
+            let y = cell / n
             arr[y][x] = 'X'
 
             if ((x >=0 && x <= n-2) && (y >= 0 && y <= n-1)) {
@@ -100,9 +110,9 @@ class MinesweeperGame {
 
     public static func generate_playerMap(n: Int64): ArrayList<ArrayList<String>> {
         let arr = ArrayList<ArrayList<String>>()
-        for (column in 0..n) {
+        for (_ in 0..n) {
             let temp = ArrayList<String>()
-            for (row in 0..n) {
+            for (_ in 0..n) {
                 temp.add('-')
             }
             arr.add(temp)

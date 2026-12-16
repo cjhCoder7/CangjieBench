@@ -1,3 +1,4 @@
+import socket
 import unittest
 
 
@@ -56,7 +57,11 @@ class IpUtilTestGetHostname(unittest.TestCase):
 
     def test_get_hostname_3(self):
         result = IpUtil.get_hostname('0.0.0.0')
-        self.assertEqual(result, 'LAPTOP-2CS86KUM')
+        self.assertEqual(result, socket.gethostname())
+
+    def test_non_local_inputs(self):
+        for address in ("127.0.0.1", "::", "::1", "invalid", "", "0.0.0.0 "):
+            self.assertIsNone(IpUtil.get_hostname(address))
 
     def test_get_hostname_4(self):
         result = IpUtil.get_hostname('0.0.0.1')

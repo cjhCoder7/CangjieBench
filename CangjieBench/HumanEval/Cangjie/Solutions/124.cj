@@ -27,7 +27,7 @@ func valid_date(date: String): Bool {
     }
     let month = Int64.parse(arr[0])
     let day = Int64.parse(arr[1])
-    let year = Int64.parse(arr[2])
+    let _ = Int64.parse(arr[2])
     if (month < 1 || month > 12) {
         return false
     }

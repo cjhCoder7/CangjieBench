@@ -13,7 +13,7 @@ class AccessGatewayFilter {
 
     public func filter(request: HashMap<String, Any>): Bool {
         let request_uri = (request["path"] as String) ?? ""
-        let method = (request["method"] as String) ?? ""
+        let _ = (request["method"] as String) ?? ""
 
         if (is_start_with(request_uri)) {
             return true

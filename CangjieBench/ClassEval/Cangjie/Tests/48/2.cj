@@ -14,8 +14,8 @@ func test_get_hostname_2() {
 
 func test_get_hostname_3() {
     let result = IpUtil.get_hostname("0.0.0.0")
-    let hostname = gethostname()
-    if (result != hostname) {
+    let raw = String.fromUtf8(File.readFrom("/proc/sys/kernel/hostname"))
+    if (result == None || (result ?? "") + "\n" != raw) {
         throw Exception("Test failed!")
     }
 }
@@ -34,10 +34,19 @@ func test_get_hostname_5() {
     }
 }
 
+func test_non_local_inputs() {
+    for (address in ["127.0.0.1", "::", "::1", "invalid", "", "0.0.0.0 "]) {
+        if (IpUtil.get_hostname(address) != None) {
+            throw Exception("Test failed!")
+        }
+    }
+}
+
 main() {
     test_get_hostname_1()
     test_get_hostname_2()
     test_get_hostname_3()
     test_get_hostname_4()
     test_get_hostname_5()
+    test_non_local_inputs()
 }

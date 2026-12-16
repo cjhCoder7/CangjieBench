@@ -1,4 +1,5 @@
 import socket
+from pathlib import Path
 
 
 class IpUtil:
@@ -21,8 +22,6 @@ class IpUtil:
 
     @staticmethod
     def get_hostname(ip_address):
-        try:
-            hostname = socket.gethostbyaddr(ip_address)[0]
-            return hostname
-        except socket.herror:
+        if ip_address != "0.0.0.0":
             return None
+        return Path("/proc/sys/kernel/hostname").read_text().rstrip("\n")

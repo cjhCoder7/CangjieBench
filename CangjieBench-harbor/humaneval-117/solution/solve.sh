@@ -4,7 +4,6 @@ set -euo pipefail
 
 cat > /workspace/main.cj <<'__CANGJIEBENCH_SOLUTION__'
 import std.collection.ArrayList
-import std.unicode.UnicodeStringExtension
 
 func select_words(s: String, n: Int64): ArrayList<String> {
     /*

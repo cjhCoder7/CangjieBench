@@ -1,0 +1,12 @@
+sdk,first_passed_groups,retested_groups,final_humaneval_tasks,final_classeval_tasks,final_passed_groups,total_groups,stdx,stdx_json,harbor_oracle_tasks_passed
+1.0.0,590,9,164,84,590,590,1.0.0.1,passed,2
+1.0.1,590,9,164,84,590,590,1.0.1.2,passed,2
+1.0.3,590,9,164,84,590,590,1.0.3.1,passed,2
+1.0.4,589,9,164,84,590,590,1.0.4.1,passed,2
+1.0.5,589,9,164,84,590,590,1.0.5.1,passed,2
+1.0.6,590,9,164,84,590,590,1.0.6.1,passed,2
+1.1.0,589,9,164,84,590,590,1.1.0.1,passed,2
+1.1.3,589,9,164,84,590,590,1.1.3.1,passed,2
+1.1.5,590,9,164,84,590,590,1.1.5.1,passed,2
+1.2.0,590,9,164,84,590,590,1.2.0.1,passed,2
+1.2.1,589,9,164,84,590,590,1.2.1.1,passed,2

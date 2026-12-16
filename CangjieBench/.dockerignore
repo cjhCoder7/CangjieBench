@@ -9,3 +9,5 @@
 !linux_x86_64_llvm/
 **/__pycache__/
 **/*.pyc
+!docker/
+!stdx/

@@ -54,11 +54,11 @@ func test_n_similarity_6() {
     try {
         let vector_list1 = ArrayList<ArrayList<Float64>>()
         let vector_list2 = ArrayList<ArrayList<Float64>>()
-        let similarity = VectorUtil.n_similarity(vector_list1, vector_list2)
-        throw Exception("Test failed!")
+        VectorUtil.n_similarity(vector_list1, vector_list2)
     } catch (e: Exception) {
-        // Expected exception
+        return
     }
+    throw Exception("Test failed!")
 }
 
 main() {

@@ -1,5 +1,4 @@
 import std.collection.ArrayList
-import std.unicode.UnicodeStringExtension
 
 func select_words(s: String, n: Int64): ArrayList<String> {
     /*

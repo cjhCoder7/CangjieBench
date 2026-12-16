@@ -55,7 +55,6 @@ func test_send_to_3() {
     email["time"] = "2021-01-01 00:00:00"
     email["state"] = "unread"
     receiver.inbox = ArrayList<HashMap<String, Any>>([email])
-    let timestamp = DateTime.now().format("yyyy-MM-dd HH:mm:ss")
     if (sender.send_to(receiver, "Hello", 10)) {
         throw Exception("Test failed!")
     }

@@ -22,7 +22,7 @@ class BlackjackGame {
     public static func shuffle_arraylist(arr: ArrayList<String>): ArrayList<String> {
         let rnd = Random()
         for (i in (arr.size - 1)..0:-1) {
-            let j = rnd.nextInt64(i + 2)
+            let j = rnd.nextInt64(i + 1)
             //  swap arr[i] and arr[j]
             let temp = arr[i]
             arr[i] = arr[j]

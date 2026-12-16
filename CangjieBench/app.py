@@ -1,6 +1,7 @@
 """Flask and Gunicorn entry point for the CangjieBench evaluation API."""
 
 import os
+from pathlib import Path
 
 from flask import Flask, jsonify, request
 
@@ -10,13 +11,19 @@ else:  # python app.py or gunicorn app:app in the Docker working directory
     from sandbox import datasets, runner
 
 app = Flask(__name__)
+SDK_VERSIONS, DEFAULT_SDK = runner.installed_sdks()
+STDX_VERSIONS = {}
+for sdk in SDK_VERSIONS:
+    pin = Path(os.environ["CANGJIE_SDK_ROOT"]) / sdk / "stdx-version"
+    if pin.is_file():
+        STDX_VERSIONS[sdk] = pin.read_text().strip()
 TESTS = {
     suite: datasets.load_tests(datasets.DATA_DIR / f"{suite}_Cangjie.jsonl")
     for suite in ("HumanEval", "ClassEval")
 }
 
 
-def response(suite, runs=(), *, failure_kind="passed", message=""):
+def response(suite, runs=(), *, include_warnings=False, failure_kind="passed", message=""):
     """Preserve the single-run and ClassEval response formats."""
     if runs:
         failure_kind = next((r.failure_kind for r in runs if not r.passed), "passed")
@@ -38,6 +45,8 @@ def response(suite, runs=(), *, failure_kind="passed", message=""):
             "stderr": [r.stderr for r in runs] if runs else None,
         },
     }
+    if include_warnings:
+        result["run_result"]["warnings"] = [r.warnings for r in runs]
     if suite is None:
         result["output"] = runs[0].stdout if runs and runs[0].passed else None
     else:
@@ -59,17 +68,39 @@ def evaluate(suite=None):
         return response(
             suite, failure_kind="bad_request", message="error: invalid solution or timeout"
         )
-    if suite is None:
-        return response(suite, [runner.run_case(solution, timeout)])
-
-    task_id = answer["id"]
-    if type(task_id) not in (str, int) or task_id not in TESTS[suite]:
+    version = answer.get("sdk_version", DEFAULT_SDK)
+    if "sdk_version" in answer and version not in SDK_VERSIONS:
+        available = ", ".join(SDK_VERSIONS) or "legacy only"
         return response(
-            suite, failure_kind="missing_dataset_item", message=f"error: {task_id} not found"
+            suite, failure_kind="bad_request",
+            message=f"error: unknown sdk_version. Installed SDKs: {available}",
         )
+    if suite is None:
+        runs = [runner.run_case(solution, timeout, version)]
+    else:
+        task_id = answer["id"]
+        if type(task_id) not in (str, int) or task_id not in TESTS[suite]:
+            return response(
+                suite, failure_kind="missing_dataset_item", message=f"error: {task_id} not found"
+            )
+        runs = [
+            runner.run_group(solution, test, timeout, version)
+            for test in TESTS[suite][task_id]
+        ]
+    result = response(suite, runs, include_warnings=answer.get("include_warnings") is True)
+    if version:
+        result.headers["X-Cangjie-Version"] = version
+    if version in STDX_VERSIONS:
+        result.headers["X-Cangjie-Stdx-Version"] = STDX_VERSIONS[version]
+    return result
 
-    runs = [runner.run_case(solution + "\n" + test, timeout) for test in TESTS[suite][task_id]]
-    return response(suite, runs)
+
+@app.get("/versions")
+def versions():
+    info = {"versions": SDK_VERSIONS, "default": DEFAULT_SDK}
+    if STDX_VERSIONS:
+        info["stdx"] = STDX_VERSIONS
+    return jsonify(info)
 
 
 @app.route("/evaluate_humaneval", methods=["POST"])

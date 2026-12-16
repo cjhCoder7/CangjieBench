@@ -4,7 +4,6 @@ set -euo pipefail
 
 cat > /workspace/main.cj <<'__CANGJIEBENCH_CLASSEVAL_SOLUTION__'
 import std.collection.ArrayList
-import std.collection.HashSet
 import std.random.Random
 
 class MahjongConnect {

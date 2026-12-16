@@ -43,10 +43,10 @@ func test_calculate_method_6() {
 func test_calculate_method_7() {
     try {
         ExpressionCalculator._calculate(Decimal.parse("6"), Decimal.parse("2"), "??")
-        throw Exception("Test failed!")
     } catch (e: Exception) {
-        // Expected exception
+        return
     }
+    throw Exception("Test failed!")
 }
 
 main() {

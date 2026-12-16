@@ -1,5 +1,4 @@
 import std.collection.ArrayList
-import std.collection.HashSet
 import std.random.Random
 
 func test_is_valid_move_1() {

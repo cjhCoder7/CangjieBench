@@ -1,5 +1,4 @@
 import std.collection.ArrayList
-import std.unicode.UnicodeStringExtension
 
 main() {
     if (select_words("Mary had a little lamb", 4) != ArrayList<String>(["little"])) {

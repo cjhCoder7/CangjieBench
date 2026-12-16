@@ -4,7 +4,7 @@ set -euo pipefail
 
 cat > /workspace/main.cj <<'__CANGJIEBENCH_CLASSEVAL_SOLUTION__'
 import std.net.IPAddress
-import std.posix.gethostname
+import std.fs.File
 
 class IpUtil {
 
@@ -35,16 +35,11 @@ class IpUtil {
     }
 
     public static func get_hostname(ip_address: String): Option<String> {
-        let ip = IPAddress.tryParse(ip_address)
-        if (ip == None) {
+        if (ip_address != "0.0.0.0") {
             return None
         }
-        let ip_ = ip ?? IPAddress.parse("")
-        if (ip_.toString() == '0.0.0.0') {
-            return gethostname()
-        } else {
-            return None
-        }
+        let name = String.fromUtf8(File.readFrom("/proc/sys/kernel/hostname"))
+        return name.removeSuffix("\n")
     }
 }
 __CANGJIEBENCH_CLASSEVAL_SOLUTION__

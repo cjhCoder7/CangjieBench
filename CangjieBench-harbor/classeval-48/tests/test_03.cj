@@ -1,5 +1,5 @@
 import std.net.IPAddress
-import std.posix.gethostname
+import std.fs.File
 
 func test_IpUtil() {
     let result1 = IpUtil.is_valid_ipv4("192.168.0.123")

@@ -65,10 +65,10 @@ func test_map_5() {
 func test_map_6() {
     try {
         MetricsCalculator2.map(1)
-        throw Exception("Test failed!")
     } catch (e: Exception) {
-        // Expected exception
+        return
     }
+    throw Exception("Test failed!")
 }
 
 func test_map_7() {

@@ -1,5 +1,4 @@
 import std.collection.ArrayList
-import std.convert.Parsable
 import std.sort.sort
 
 func get_odd_collatz(n: Int64): ArrayList<Int64> {

@@ -3,7 +3,6 @@
 set -euo pipefail
 
 cat > /workspace/main.cj <<'__CANGJIEBENCH_SOLUTION__'
-import std.unicode.UnicodeStringExtension
 
 func get_closest_vowel(word: String): String {
     /*

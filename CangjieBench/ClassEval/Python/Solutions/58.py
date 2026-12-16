@@ -10,9 +10,10 @@ class MinesweeperGame:
 
     def generate_mine_sweeper_map(self):
         arr = [[0 for row in range(self.n)] for column in range(self.n)]
-        for num in range(self.k):
-            x = random.randint(0, self.n-1)
-            y = random.randint(0, self.n-1)
+        capacity = self.n * self.n
+        count = min(max(self.k, 0), capacity)
+        for cell in random.sample(range(capacity), count):
+            y, x = divmod(cell, self.n)
             arr[y][x] = 'X'
             if (x >=0 and x <= self.n-2) and (y >= 0 and y <= self.n-1):
                 if arr[y][x+1] != 'X':
