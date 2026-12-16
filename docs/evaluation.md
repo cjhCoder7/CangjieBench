@@ -1,12 +1,56 @@
 <h1 align="center">CangjieBench · Evaluation guide</h1>
 
-<p align="center"><a href="../README.md">Project home</a> · <a href="./evaluation_zh.md">中文</a> · <a href="./docker.md">Docker</a> · <a href="#check-both-datasets-with-reference-answers">HTTP</a> · <a href="#harbor">Harbor</a> · <a href="#api">API</a> · <a href="#compare-all-versions">Verification</a></p>
+<p align="center"><a href="../README.md">Project home</a> · <a href="./evaluation_zh.md">中文</a> · <a href="./docker.md">Docker</a> · <a href="#evaluate-a-local-file">Local file</a> · <a href="#check-both-datasets-with-reference-answers">Reference answers</a> · <a href="#harbor">Harbor</a> · <a href="#api">API</a> · <a href="#compare-all-versions">Verification</a></p>
 
 Run these examples from the repository root. [Start the sandbox](./docker.md#start-the-server) before submitting code over HTTP. [Harbor](#harbor) runs tasks directly in Docker and works independently of the HTTP server.
 
+## Evaluate a local file
+
+Use the Python standard library to submit the [reference solution for ClassEval 48](../datasets/classeval/cangjie/solutions/48.cj). The first line takes the dataset, integer task ID and source path. To grade your own solution, substitute your `.cj` file. Include the imports and implementation. The sandbox supplies the tests.
+
+```bash
+python3 - classeval 48 datasets/classeval/cangjie/solutions/48.cj <<'PY'
+import json
+import sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+suite, task_id, source = sys.argv[1:]
+body = {
+    "id": int(task_id),
+    "solution": Path(source).read_text(encoding="utf-8"),
+    "sdk_version": "1.2.1",
+    "timeout": 60,
+}
+request = Request(
+    f"http://127.0.0.1:8080/evaluate_{suite}",
+    data=json.dumps(body).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+)
+with urlopen(request) as response:
+    result = json.load(response)
+    print("SDK", response.headers.get("X-Cangjie-Version"),
+          "stdx", response.headers.get("X-Cangjie-Stdx-Version"))
+print("passed", result["passed"])
+print("groups", result["run_result"]["status"])
+if not result["passed"]:
+    print(result["failure_kind"], result["message"], result["run_result"]["stderr"])
+PY
+```
+
+The reference answer should pass all four groups. The first line reports the SDK and stdx versions returned in the response headers.
+
+```text
+SDK 1.2.1 stdx 1.2.1.1
+passed True
+groups [True, True, True, True]
+```
+
+For [HumanEval 11](../datasets/humaneval/cangjie/solutions/11.cj), replace the three arguments on the first line with `humaneval 11 datasets/humaneval/cangjie/solutions/11.cj`. This task has one test group, so expect `groups [True]`.
+
 ## Check both datasets with reference answers
 
-Both datasets use integer IDs. To test your own solution, assign its Cangjie source to `task["solution"]` before calling `evaluate`.
+From the repository root, use the [batch evaluator](../tools/evaluate_versions.py) to load one task from each JSONL file and check both endpoints.
 
 ```bash
 python3 - <<'PY'
@@ -30,6 +74,13 @@ ClassEval 48 1.2.1 True 4
 
 ## Harbor
 
+To use image `2.1.0`, generate tasks for your chosen SDK. Even for SDK `1.0.0`, run tasks from `build/harbor/1.0.0/tasks/` to use the new image.
+
+| Task directory | Use | Base image |
+|:--|:--|:--|
+| [`tasks/`](../tasks/) | 248 checked-in tasks with separate-file compilation | `cjhcoder7/cangjiebench:1.0.0` |
+| `build/harbor/<SDK>/tasks/` | Run a selected SDK with the same verifier as HTTP | `cangjie-toolchain:local` |
+
 The generator requires Python 3.8 or later. The uv command selects Python 3.12 for Harbor 0.28.0.
 
 The toolchain contains no answers or tests. Tag the image locally as `cangjie-toolchain:local` so that the generated Dockerfile can find it.
@@ -40,17 +91,13 @@ docker tag cjhcoder7/cangjiebench:2.1.0 cangjie-toolchain:local
 
 sdk=1.2.1
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
+python3 tools/build_tasks.py --check --sdk-version "$sdk"
 uv run --python 3.12 --with harbor==0.28.0 harbor run \
   --path "build/harbor/$sdk/tasks/humaneval-11" \
   --agent oracle --env docker --n-concurrent 1 --yes
 ```
 
 Expect a reward of **1.0**. Replace the task name with `classeval-48` to check a class. Each group has a 600-second timeout subject to Harbor’s overall task limit. See `verifier/groups.json` in the trial logs for results.
-
-| Task directory | Use | Base image |
-|:--|:--|:--|
-| [`tasks/`](../tasks/) | 248 checked-in tasks with separate-file compilation | `cjhcoder7/cangjiebench:1.0.0` |
-| `build/harbor/<SDK>/tasks/` | Run a selected SDK with the same verifier as HTTP | `cangjie-toolchain:local` |
 
 After upgrading the toolchain image, repeat `docker tag` to update `cangjie-toolchain:local`. To switch SDKs, change `sdk` and run the generator again. Each SDK gets its own directory. The generator leaves the top-level `tasks/` unchanged.
 

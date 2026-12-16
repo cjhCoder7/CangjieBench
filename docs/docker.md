@@ -68,6 +68,16 @@ The request field `sdk_version` takes precedence over `CANGJIE_VERSION`. Stop th
 
 ## Switch Cangjie versions
 
+The image tag selects the evaluator release. Select the Cangjie SDK separately. Each SDK loads its matching stdx library. The `sdk_version` request field overrides the HTTP server default.
+
+| Scope | Select SDK 1.2.1 | Verify the selection |
+|:--|:--|:--|
+| One HTTP request | Set `"sdk_version": "1.2.1"` in the JSON body | Read the `X-Cangjie-Version` and `X-Cangjie-Stdx-Version` response headers |
+| HTTP server default | Start the container with `-e CANGJIE_VERSION=1.2.1` | Read `default` in `GET /versions` |
+| Harbor task | [Generate tasks](./evaluation.md#harbor) with `--sdk-version 1.2.1` | Read `version` in `verifier/groups.json` |
+
+### SDK and stdx versions
+
 | SDK series | Available versions | Matching stdx |
 |:--|:--|:--|
 | 1.0 LTS | `1.0.0`, `1.0.1`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6` | `1.0.1` uses `1.0.1.2`. Append `.1` to all others. |
@@ -76,7 +86,7 @@ The request field `sdk_version` takes precedence over `CANGJIE_VERSION`. Stop th
 
 `GET /versions` returns the default SDK, available versions and stdx mapping. All three POST endpoints accept an optional `sdk_version` string. Unavailable versions return `bad_request`. Set `"include_warnings": true` to receive compiler warnings per group in `run_result.warnings`.
 
-[Try the reference answers](./evaluation.md#check-both-datasets-with-reference-answers) · [Harbor tasks](./evaluation.md#harbor) · [API](./evaluation.md#api) · [Compare all SDKs](./evaluation.md#compare-all-versions)
+[Evaluate a local file](./evaluation.md#evaluate-a-local-file) · [Try the reference answers](./evaluation.md#check-both-datasets-with-reference-answers) · [Harbor tasks](./evaluation.md#harbor) · [API](./evaluation.md#api) · [Compare all SDKs](./evaluation.md#compare-all-versions)
 
 ## Build from source
 

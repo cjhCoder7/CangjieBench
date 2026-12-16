@@ -9,7 +9,7 @@
 
 两个镜像共用 11 个 SDK、配套的 stdx 和判分程序。选择 HTTP 沙箱可以直接运行代码。使用 Harbor 时，还需在本地检出仓库。
 
-> **镜像版本与 SDK 版本** · `latest` 在两个仓库中均指向 `2.1.0`。HTTP 默认使用 SDK `1.0.0`。下方示例均显式选择 SDK `1.2.1`。
+> **镜像版本与 SDK 版本** · `latest` 在两个仓库中均指向 `2.1.0`。HTTP 默认使用 SDK `1.0.0`。下方示例选用 SDK `1.2.1`。
 
 ## 升级镜像
 
@@ -68,6 +68,16 @@ docker run --rm -d --name cangjie-sandbox-alt \
 
 ## 切换仓颉版本
 
+镜像标签指定评测程序的版本。仓颉 SDK 可单独选择，stdx 随 SDK 自动切换。HTTP 请求中的 `sdk_version` 优先于服务默认值。
+
+| 使用场景 | 如何选择 SDK 1.2.1 | 如何确认 |
+|:--|:--|:--|
+| 单次 HTTP 请求 | 在请求体中传 `"sdk_version": "1.2.1"` | 查看响应头 `X-Cangjie-Version` 与 `X-Cangjie-Stdx-Version` |
+| HTTP 服务默认值 | 启动容器时传 `-e CANGJIE_VERSION=1.2.1` | 查看 `GET /versions` 的 `default` 字段 |
+| Harbor 任务 | [生成任务](./evaluation_zh.md#harbor)时传 `--sdk-version 1.2.1` | 查看 `verifier/groups.json` 的 `version` 字段 |
+
+### SDK 与 stdx 版本对照
+
 | SDK 系列 | 可选版本 | stdx 配套规则 |
 |:--|:--|:--|
 | 1.0 LTS | `1.0.0`、`1.0.1`、`1.0.3`、`1.0.4`、`1.0.5`、`1.0.6` | `1.0.1` 配 `1.0.1.2`，其余版本追加 `.1` |
@@ -76,7 +86,7 @@ docker run --rm -d --name cangjie-sandbox-alt \
 
 `GET /versions` 返回默认值、可用版本和 stdx 映射。三个 POST 接口都接受可选的 `sdk_version` 字符串。选择未安装的版本会返回 `bad_request`。设置 `"include_warnings": true` 后，`run_result.warnings` 按组返回编译警告。
 
-[用参考答案试跑](./evaluation_zh.md#用参考答案验证两个数据集) · [Harbor 任务](./evaluation_zh.md#harbor) · [接口说明](./evaluation_zh.md#接口说明) · [比对全部 SDK](./evaluation_zh.md#比对所有版本)
+[评测本地文件](./evaluation_zh.md#评测本地文件) · [用参考答案试跑](./evaluation_zh.md#用参考答案验证两个数据集) · [Harbor 任务](./evaluation_zh.md#harbor) · [接口说明](./evaluation_zh.md#接口说明) · [比对全部 SDK](./evaluation_zh.md#比对所有版本)
 
 ## 从源码构建
 

@@ -68,15 +68,15 @@ curl -i http://127.0.0.1:8080/run_code \
   -d '{"sdk_version":"1.2.1","solution":"main() { println(42) }","timeout":30}'
 ```
 
-响应中的 `failure_kind` 应为 `passed`，`output` 应为 `"42\n"`。运行 `docker stop cangjie-sandbox` 停止服务。
+服务应返回 `"failure_kind": "passed"` 和 `"output": "42\n"`。要评测函数或类，请保持服务运行，按下方示例提交整数题号和仓颉源码。评测结束后运行 `docker stop cangjie-sandbox`。
 
-镜像 `2.1.0` 支持两个数据集直接使用整数题号。例如，提交 ClassEval 第 48 题时写 `"id": 48`。旧客户端发送的 `"48"` 也能识别。
-
-[用参考答案验证两个数据集](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [接口说明](./docs/evaluation_zh.md#接口说明) · [切换 SDK](./docs/docker_zh.md#切换仓颉版本)
+[评测本地文件](./docs/evaluation_zh.md#评测本地文件) · [验证参考答案](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [接口说明](./docs/evaluation_zh.md#接口说明) · [切换 SDK](./docs/docker_zh.md#切换仓颉版本)
 
 ### Harbor
 
-在仓库根目录运行 [HumanEval 11](./tasks/humaneval-11/)。这道题要求对两个二进制字符串逐位异或，例如 `string_xor("010", "110")` 应返回 `"100"`。
+[HumanEval 11](./datasets/humaneval/cangjie/prompts/11.txt) 要求对两个二进制字符串逐位异或。例如，`string_xor("010", "110")` 应返回 `"100"`。
+
+在仓库根目录执行下方命令，使用镜像 `2.1.0` 和 SDK `1.2.1`。直接运行顶层 `tasks/` 下的任务会使用原版镜像 `1.0.0`。
 
 ```bash
 docker pull cjhcoder7/cangjiebench:2.1.0
@@ -89,7 +89,7 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
   --agent oracle --env docker --n-concurrent 1 --yes
 ```
 
-命令会在 `build/harbor/1.2.1/tasks/` 下生成任务。`oracle` 使用仓库中的参考解，无需模型密钥。测试通过后，Harbor 显示 **Reward 1.0**。将任务名改成 `classeval-48` 可验证类实现题。
+`oracle` 使用仓库中的参考解，无需模型密钥。通过后，Harbor 显示 **Reward 1.0**。将路径末尾的 `humaneval-11` 换成 `classeval-48` 即可验证类实现题。
 
 > **复现实验**　两个镜像的 `latest` 均指向 `2.1.0`。HTTP 默认使用 SDK `1.0.0`。请记录镜像摘要、SDK 版本和仓库提交号。参见[版本与警告报告](./results/sdk_compatibility/alignment.md)。
 
@@ -125,14 +125,47 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 | 目录 | 内容 |
 |:--|:--|
 | [`datasets/`](./datasets/README_zh.md) | 两套数据集的题目、参考解、测试和 JSONL 文件 |
-| [`tasks/`](./tasks/) | 248 个可直接运行的 Harbor 任务 |
+| [`tasks/`](./tasks/) | 使用原版镜像 `1.0.0` 的 248 个 Harbor 任务。[指定 SDK](./docs/evaluation_zh.md#harbor) 时，任务生成在 `build/harbor/<SDK>/tasks/` |
 | [`sandbox/`](./sandbox/) · [`docker/`](./docker/) | HTTP 服务、判分程序、镜像构建文件和 SDK 配置 |
 | [`prompts/`](./prompts/README_zh.md) · [`corpora/`](./corpora/) | 生成和翻译模板、语法速查表、检索语料 |
 | [`results/`](./results/README_zh.md) | 模型输出、评测记录、错误标注和 SDK 兼容性报告 |
 | [`tools/`](./tools/) · [`tests/`](./tests/) | 任务生成、镜像构建、批量评测、绘图和回归测试 |
 | [`docs/`](./docs/) | [Docker 使用指南](./docs/docker_zh.md) · [评测指南](./docs/evaluation_zh.md) |
 
-[旧版目录](https://github.com/cjhCoder7/CangjieBench/tree/412d4a5c00d6a1ab9af348b914bfa0ccc111ab9c)保留了迁移前的文件路径。多版本任务和本地构建产物存放在 `build/`，不随仓库提交。
+多版本任务和本地编译产物保存在 `build/`，不随仓库提交。
+
+<details>
+<summary>旧版脚本的路径对照表</summary>
+
+对照[迁移前的仓库](https://github.com/cjhCoder7/CangjieBench/tree/412d4a5c00d6a1ab9af348b914bfa0ccc111ab9c)更新脚本。以下路径均相对于仓库根目录。
+
+| 原路径 | 现路径 |
+|:--|:--|
+| `CangjieBench-harbor/` | [`tasks/`](./tasks/) |
+| `build/harbor/<SDK>/CangjieBench-harbor/` | `build/harbor/<SDK>/tasks/` |
+| `CangjieBench/*_Cangjie.jsonl` | `datasets/*_Cangjie.jsonl` |
+| `CangjieBench/HumanEval/Cangjie/Prompts/` | [`datasets/humaneval/cangjie/prompts/`](./datasets/humaneval/cangjie/prompts/) |
+| `CangjieBench/ClassEval/Python/Solutions/` | [`datasets/classeval/python/solutions/`](./datasets/classeval/python/solutions/) |
+| `CangjieBench/README_zh.md` | [`docs/docker_zh.md`](./docs/docker_zh.md) · [`docs/evaluation_zh.md`](./docs/evaluation_zh.md) |
+| `CangjieBench/app.py` | [`sandbox/app.py`](./sandbox/app.py) |
+| `CangjieBench/Dockerfile` | [`docker/legacy/Dockerfile`](./docker/legacy/Dockerfile) |
+| `CangjieBench/Dockerfile.multi` | [`docker/Dockerfile`](./docker/Dockerfile) |
+| `CangjieBench/docker/sdks.json` | [`docker/sdk/versions.json`](./docker/sdk/versions.json) |
+| `CangjieBench/stdx/sha256.json` | [`docker/stdx/versions.json`](./docker/stdx/versions.json) |
+| `Prompts/prompt_direct.md` | [`prompts/generation/prompt_direct.md`](./prompts/generation/prompt_direct.md) |
+| `Prompts/prompt_direct_trans.md` | [`prompts/translation/prompt_direct_trans.md`](./prompts/translation/prompt_direct_trans.md) |
+| `Prompts/syntax_rule.md` | [`prompts/shared/syntax_rule.md`](./prompts/shared/syntax_rule.md) |
+| `CangjieCodeCorpus/` | [`corpora/code/`](./corpora/code/) |
+| `CangjieDocCorpus/` | [`corpora/documentation/`](./corpora/documentation/) |
+| `Results/Text_to_Code/Direct/` | [`results/text_to_code/direct/`](./results/text_to_code/direct/) |
+| `Results/Code_to_Code/RAG(Doc)/` | [`results/code_to_code/rag_doc/`](./results/code_to_code/rag_doc/) |
+| `Results/Python/Direct/` | [`results/python/direct/`](./results/python/direct/) |
+| `Results/Pass10/` | [`results/pass_at_10/`](./results/pass_at_10/) |
+| `Error_Analysis/` | [`results/error_analysis/`](./results/error_analysis/) |
+
+更新脚本后，在仓库根目录运行 `python3 tools/build_tasks.py --check`。如需切换 SDK，请按[评测指南](./docs/evaluation_zh.md#harbor)重新生成对应任务。
+
+</details>
 
 ## 维护题目
 

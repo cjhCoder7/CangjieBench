@@ -68,15 +68,15 @@ curl -i http://127.0.0.1:8080/run_code \
   -d '{"sdk_version":"1.2.1","solution":"main() { println(42) }","timeout":30}'
 ```
 
-Expect `"failure_kind": "passed"` and `"output": "42\n"`. Stop the service with `docker stop cangjie-sandbox`.
+Expect `"failure_kind": "passed"` and `"output": "42\n"`. To grade a function or class, keep the service running and submit the integer task ID with the Cangjie source. When finished, run `docker stop cangjie-sandbox`.
 
-Image `2.1.0` accepts integer IDs for both datasets. Send `"id": 48` for ClassEval 48. Older ClassEval clients can still send `"48"`.
-
-[Check both datasets](./docs/evaluation.md#check-both-datasets-with-reference-answers) · [API](./docs/evaluation.md#api) · [Switch SDKs](./docs/docker.md#switch-cangjie-versions)
+[Evaluate a local file](./docs/evaluation.md#evaluate-a-local-file) · [Check reference answers](./docs/evaluation.md#check-both-datasets-with-reference-answers) · [API](./docs/evaluation.md#api) · [Switch SDKs](./docs/docker.md#switch-cangjie-versions)
 
 ### Harbor
 
-Run [HumanEval 11](./tasks/humaneval-11/) from the repository root. The task asks for the bitwise XOR of two binary strings. For example, `string_xor("010", "110")` should return `"100"`.
+[HumanEval 11](./datasets/humaneval/cangjie/prompts/11.txt) asks for the bitwise XOR of two binary strings. For example, `string_xor("010", "110")` should return `"100"`.
+
+Run the commands below from the repository root to use image `2.1.0` with SDK `1.2.1`. Running a task directly from the top-level `tasks/` directory selects the original `1.0.0` image.
 
 ```bash
 docker pull cjhcoder7/cangjiebench:2.1.0
@@ -89,7 +89,7 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
   --agent oracle --env docker --n-concurrent 1 --yes
 ```
 
-The generator writes to `build/harbor/1.2.1/tasks/`. The oracle uses the reference solution and needs no model credentials. A successful run shows **Reward 1.0**. To try a class task, replace `humaneval-11` with `classeval-48`.
+The oracle uses the reference solution and needs no model credentials. A successful run shows **Reward 1.0**. Replace `humaneval-11` at the end of the path with `classeval-48` to try a class task.
 
 > **Reproducibility**　Both `latest` tags point to `2.1.0`. The HTTP service defaults to SDK `1.0.0`. Record the image digest, SDK version and repository commit for each run. See the [compatibility report](./results/sdk_compatibility/alignment_en.md).
 
@@ -125,14 +125,47 @@ Each JSONL record contains `id`, `prompt`, `solution` and `test`. Both suites us
 | Directory | Contents |
 |:--|:--|
 | [`datasets/`](./datasets/README.md) | Task sources, reference answers, tests and JSONL files for both suites |
-| [`tasks/`](./tasks/) | 248 ready-to-run Harbor tasks |
+| [`tasks/`](./tasks/) | 248 Harbor tasks for the original `1.0.0` image. [SDK-specific tasks](./docs/evaluation.md#harbor) go in `build/harbor/<SDK>/tasks/`. |
 | [`sandbox/`](./sandbox/) · [`docker/`](./docker/) | HTTP server, verifier, Dockerfiles and SDK configuration |
 | [`prompts/`](./prompts/README.md) · [`corpora/`](./corpora/) | Generation and translation templates, syntax guide and retrieval corpora |
 | [`results/`](./results/README.md) | Model outputs, scores, error labels and SDK compatibility reports |
 | [`tools/`](./tools/) · [`tests/`](./tests/) | Task generation, image builds, evaluation, plotting and regression tests |
 | [`docs/`](./docs/) | [Docker guide](./docs/docker.md) · [Evaluation guide](./docs/evaluation.md) |
 
-The [previous layout](https://github.com/cjhCoder7/CangjieBench/tree/412d4a5c00d6a1ab9af348b914bfa0ccc111ab9c) preserves the original paths. Versioned Harbor tasks and local build outputs live in the ignored `build/` directory.
+Versioned tasks and local builds go in `build/`, which Git ignores.
+
+<details>
+<summary>Update scripts that use the previous layout</summary>
+
+Use this table to update paths from the [previous layout](https://github.com/cjhCoder7/CangjieBench/tree/412d4a5c00d6a1ab9af348b914bfa0ccc111ab9c). All paths are relative to the repository root.
+
+| Previous path | Current path |
+|:--|:--|
+| `CangjieBench-harbor/` | [`tasks/`](./tasks/) |
+| `build/harbor/<SDK>/CangjieBench-harbor/` | `build/harbor/<SDK>/tasks/` |
+| `CangjieBench/*_Cangjie.jsonl` | `datasets/*_Cangjie.jsonl` |
+| `CangjieBench/HumanEval/Cangjie/Prompts/` | [`datasets/humaneval/cangjie/prompts/`](./datasets/humaneval/cangjie/prompts/) |
+| `CangjieBench/ClassEval/Python/Solutions/` | [`datasets/classeval/python/solutions/`](./datasets/classeval/python/solutions/) |
+| `CangjieBench/README.md` | [`docs/docker.md`](./docs/docker.md) · [`docs/evaluation.md`](./docs/evaluation.md) |
+| `CangjieBench/app.py` | [`sandbox/app.py`](./sandbox/app.py) |
+| `CangjieBench/Dockerfile` | [`docker/legacy/Dockerfile`](./docker/legacy/Dockerfile) |
+| `CangjieBench/Dockerfile.multi` | [`docker/Dockerfile`](./docker/Dockerfile) |
+| `CangjieBench/docker/sdks.json` | [`docker/sdk/versions.json`](./docker/sdk/versions.json) |
+| `CangjieBench/stdx/sha256.json` | [`docker/stdx/versions.json`](./docker/stdx/versions.json) |
+| `Prompts/prompt_direct.md` | [`prompts/generation/prompt_direct.md`](./prompts/generation/prompt_direct.md) |
+| `Prompts/prompt_direct_trans.md` | [`prompts/translation/prompt_direct_trans.md`](./prompts/translation/prompt_direct_trans.md) |
+| `Prompts/syntax_rule.md` | [`prompts/shared/syntax_rule.md`](./prompts/shared/syntax_rule.md) |
+| `CangjieCodeCorpus/` | [`corpora/code/`](./corpora/code/) |
+| `CangjieDocCorpus/` | [`corpora/documentation/`](./corpora/documentation/) |
+| `Results/Text_to_Code/Direct/` | [`results/text_to_code/direct/`](./results/text_to_code/direct/) |
+| `Results/Code_to_Code/RAG(Doc)/` | [`results/code_to_code/rag_doc/`](./results/code_to_code/rag_doc/) |
+| `Results/Python/Direct/` | [`results/python/direct/`](./results/python/direct/) |
+| `Results/Pass10/` | [`results/pass_at_10/`](./results/pass_at_10/) |
+| `Error_Analysis/` | [`results/error_analysis/`](./results/error_analysis/) |
+
+Run `python3 tools/build_tasks.py --check` from the repository root to verify the checked-in datasets and tasks. [Regenerate Harbor tasks](./docs/evaluation.md#harbor) for each SDK you use.
+
+</details>
 
 ## Maintaining tasks
 
