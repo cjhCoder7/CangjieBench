@@ -1,12 +1,14 @@
-<h1 align="center">CangjieBench · 评测指南</h1>
+# 评测指南
 
-<p align="center"><a href="../README_zh.md">项目首页</a> · <a href="./evaluation.md">English</a> · <a href="./docker_zh.md">Docker</a> · <a href="#评测本地文件">本地文件</a> · <a href="#用参考答案验证两个数据集">参考答案</a> · <a href="#harbor">Harbor</a> · <a href="#接口说明">API</a> · <a href="#比对所有版本">全量验证</a></p>
+[← 首页](../README_zh.md) · [English](./evaluation.md) · [本地文件](#评测本地文件) · [Harbor](#harbor) · [API](#接口说明)
 
-在仓库根目录执行下方命令。通过 HTTP 提交代码前，请先[启动沙箱](./docker_zh.md#启动服务)。用 [Harbor](#harbor) 评测智能体时，直接运行任务即可，无需启动 HTTP 服务。
+以下命令均在仓库根目录执行。评测已有代码时，先[启动 HTTP 沙箱](./docker_zh.md#启动服务)，再提交本地文件或[验证两个数据集的参考解](#用参考答案验证两个数据集)。评测编程智能体时，直接运行 [Harbor 任务](#harbor)即可。
+
+如需复现发布时的验证结果，参见[比对所有版本](#比对所有版本)。
 
 ## 评测本地文件
 
-下面用 Python 标准库提交 [ClassEval 48 的参考解](../datasets/classeval/cangjie/solutions/48.cj)。第一行的三个参数依次是数据集、整数题号和源文件路径。评测自己的实现时，替换文件路径即可。沙箱会追加测试，`.cj` 文件只需包含导入语句和题目要求的实现。
+以下示例使用 Python 标准库提交 [ClassEval 第 48 题的参考解](../datasets/classeval/cangjie/solutions/48.cj)。首行的三个参数依次是数据集、整数题号和源文件路径。评测自己的实现时，只需替换文件路径。沙箱会追加测试代码，提交文件应包含必要的导入和类实现，省略 `main`。
 
 ```bash
 python3 - classeval 48 datasets/classeval/cangjie/solutions/48.cj <<'PY'
@@ -74,16 +76,12 @@ ClassEval 48 1.2.1 True 4
 
 ## Harbor
 
-要用镜像 `2.1.0` 评测，请先生成指定 SDK 的任务。即便选择 SDK `1.0.0`，也应运行 `build/harbor/1.0.0/tasks/` 下的任务。
+Harbor 根据任务目录中的 Dockerfile 选择基础镜像。要使用 `2.1.0`，即使 SDK 选用 `1.0.0`，也要先生成该版本的任务。
 
-| 任务目录 | 用途 | 基础镜像 |
-|:--|:--|:--|
-| [`tasks/`](../tasks/) | 仓库自带的 248 道题，沿用分文件编译 | `cjhcoder7/cangjiebench:1.0.0` |
-| `build/harbor/<SDK>/tasks/` | 用指定 SDK 运行，与 HTTP 共用判分程序 | `cangjie-toolchain:local` |
+- **指定 SDK**　`build/harbor/<SDK>/tasks/` 中的任务使用 `cangjie-toolchain:local`，与 HTTP 沙箱共用判分程序。
+- **原版镜像**　顶层 [`tasks/`](../tasks/) 中的 248 个任务使用 `cjhcoder7/cangjiebench:1.0.0`，提交代码与测试文件分开编译。
 
-生成器使用 Python 3.8 或更高版本。uv 会为 Harbor 0.28.0 选用 Python 3.12。
-
-工具链镜像不含参考答案和测试。生成的 Dockerfile 使用 `cangjie-toolchain:local`，因此拉取后需要为镜像添加这个本地标签。
+工具链镜像不含参考解和测试。拉取镜像后，先添加生成任务所需的本地标签。任务生成器需要 Python 3.8 或更高版本。下面的 `uv` 命令为 Harbor 0.28.0 选用 Python 3.12。
 
 ```bash
 docker pull cjhcoder7/cangjiebench:2.1.0
@@ -97,24 +95,26 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
   --agent oracle --env docker --n-concurrent 1 --yes
 ```
 
-预期得分为 **1.0**。将任务名换成 `classeval-48` 可验证类实现。每组测试限时 600 秒，任务总时限以各题的 `task.toml` 为准。逐组结果位于任务日志的 `verifier/groups.json`。
+使用 `oracle` 验证参考解时，预期得分为 **1.0**。将任务名换成 `classeval-48` 即可验证类实现题。逐组结果保存在任务日志的 `verifier/groups.json`。
+
+判分程序为每组测试设置 600 秒的上限。Harbor 还对整个验证阶段计时，[HumanEval](../tools/harbor/humaneval/task.toml.in) 为 120 秒，[ClassEval](../tools/harbor/classeval/task.toml.in) 为 600 秒。
 
 升级工具链镜像后，请重新执行 `docker tag`，让 `cangjie-toolchain:local` 指向新镜像。切换 SDK 时，修改 `sdk` 并重新运行生成命令。各版本的任务分别保存，仓库中的 `tasks/` 保持不变。
 
 ## 接口说明
 
-**题号兼容性**　`2.1.0` 的两个接口均接受整数题号，ClassEval 也接受旧客户端发送的数字字符串。若仍使用 `2.0.0`，请把 ClassEval 题号写成 `"48"`。[批量评测脚本](../tools/evaluate_versions.py)会自动重试旧接口，输出仍使用整数。
+服务地址为 `http://127.0.0.1:8080`。POST 请求使用 JSON 格式，并设置 `Content-Type: application/json`。
 
-所有请求均发往 `http://127.0.0.1:8080`。POST 请求使用 JSON，请设置 `Content-Type: application/json`。
+- `GET /versions` 返回默认 SDK（`default`）、已安装的版本（`versions`）和配套的 `stdx` 版本。
+- `POST /run_code` 运行带有 `main` 的完整程序，成功时 `output` 为程序的标准输出。
+- `POST /evaluate_humaneval` 评测函数实现，`passed` 表示是否通过全部测试。
+- `POST /evaluate_classeval` 评测类实现，`passed` 表示整题结果，`run_result.status` 列出各组结果。
 
-| 请求 | 需要提交的代码 | 查看结果 |
-|:--|:--|:--|
-| `GET /versions` | 无 | `default`、`versions`、`stdx` |
-| `POST /run_code` | 含 `main` 的完整程序 | `output` |
-| `POST /evaluate_humaneval` | 函数实现，题号为整数 | `passed` |
-| `POST /evaluate_classeval` | 类实现，题号为整数 | `passed` 和各组的 `run_result.status` |
+所有 POST 请求都需包含源码 `solution` 和超时时间 `timeout`（秒）。编译和运行共用同一时间上限，按测试组单独计时。两个评测接口还需提供题号 `id`，由沙箱追加测试代码。
 
-所有 POST 请求都需要 `solution` 和 `timeout`。提交评测时还需提供 `id`。沙箱会追加测试代码，提交的函数或类中无需另写 `main`。每组测试的编译和执行共用 `timeout` 指定的秒数。
+可选字段 `sdk_version` 用于[指定本次请求的 SDK](./docker_zh.md#切换仓颉版本)。设置 `"include_warnings": true` 后，`run_result.warnings` 会按组返回编译警告。
+
+**题号兼容性**　`2.1.0` 中两个数据集均使用整数题号，ClassEval 仍兼容数字字符串。向 `2.0.0` 提交 ClassEval 题号时请使用字符串，如 `"48"`。[批量评测脚本](../tools/evaluate_versions.py)在整数题号查找失败时会用字符串重试，输出仍保留整数题号。
 
 **如何判断是否通过**
 
@@ -137,7 +137,7 @@ ClassEval 只有所有组都通过时才返回 `passed: true`。`main_function_p
 
 ## 比对所有版本
 
-保持 HTTP 服务运行，在仓库根目录运行以下命令。批量脚本在工具链容器内直接运行验证器，仅用于可信的仓库参考答案。
+在仓库根目录运行以下命令，并保持包含全部 11 个 SDK 和 stdx 的 HTTP 沙箱运行。批量检查在工具链容器中直接调用 Harbor 验证器，省去逐题启动 Harbor CLI 的开销。此命令仅用于仓库中可信的参考解。
 
 ```bash
 docker pull cjhcoder7/cangjiebench:2.1.0

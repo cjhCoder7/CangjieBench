@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 399" role="img">
+  <title>Test groups with compiler warnings by SDK</title>
+  <style>
+    text { font: 600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+           font-variant-numeric: tabular-nums; fill: #142f4a }
+    .paper { fill: #f5f8fa }
+    .grid { stroke: #d5e0e6; stroke-width: 1 }
+    .tick { font-size: 14px; font-weight: 400; fill: #516579 }
+    .first { fill: #255ca3 }
+    .second { fill: #007862 }
+    @media (max-width: 460px) {
+      text.first, text.second { font-size: 20px }
+      .tick { font-size: 16px }
+    }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e5eef6 }
+      .paper { fill: #121e2b }
+      .grid { stroke: #304250 }
+      .tick { fill: #aec1d2 }
+      .first { fill: #82bcff }
+      .second { fill: #5bdfb8 }
+    }
+  </style>
+  <rect width="620" height="399" rx="10" class="paper"/>
+  <text x="20" y="30">SDK</text>
+  <text x="111" y="30">stdx</text>
+  <text x="215" y="30">Groups with warnings</text>
+  <text x="600" y="30" text-anchor="end">Share</text>
+  <path d="M20 43H600" class="grid"/>
+  <text x="20" y="65">1.0.0</text>
+  <text x="111" y="65">1.0.0.1</text>
+  <rect x="215" y="54" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="54" width="3.77" height="10" rx="2" class="first"/>
+  <text x="504" y="65" text-anchor="end">11 / 590</text>
+  <text x="600" y="65" text-anchor="end" class="first">1.9%</text>
+  <text x="20" y="96">1.0.1</text>
+  <text x="111" y="96">1.0.1.2</text>
+  <rect x="215" y="85" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="85" width="15.06" height="10" rx="2" class="first"/>
+  <text x="504" y="96" text-anchor="end">44 / 590</text>
+  <text x="600" y="96" text-anchor="end" class="first">7.5%</text>
+  <text x="20" y="127">1.0.3</text>
+  <text x="111" y="127">1.0.3.1</text>
+  <rect x="215" y="116" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="116" width="15.06" height="10" rx="2" class="first"/>
+  <text x="504" y="127" text-anchor="end">44 / 590</text>
+  <text x="600" y="127" text-anchor="end" class="first">7.5%</text>
+  <text x="20" y="158">1.0.4</text>
+  <text x="111" y="158">1.0.4.1</text>
+  <rect x="215" y="147" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="147" width="15.06" height="10" rx="2" class="first"/>
+  <text x="504" y="158" text-anchor="end">44 / 590</text>
+  <text x="600" y="158" text-anchor="end" class="first">7.5%</text>
+  <text x="20" y="189">1.0.5</text>
+  <text x="111" y="189">1.0.5.1</text>
+  <rect x="215" y="178" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="178" width="11.64" height="10" rx="2" class="first"/>
+  <text x="504" y="189" text-anchor="end">34 / 590</text>
+  <text x="600" y="189" text-anchor="end" class="first">5.8%</text>
+  <text x="20" y="220">1.0.6</text>
+  <text x="111" y="220">1.0.6.1</text>
+  <rect x="215" y="209" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="209" width="11.64" height="10" rx="2" class="first"/>
+  <text x="504" y="220" text-anchor="end">34 / 590</text>
+  <text x="600" y="220" text-anchor="end" class="first">5.8%</text>
+  <text x="20" y="251">1.1.0</text>
+  <text x="111" y="251">1.1.0.1</text>
+  <rect x="215" y="240" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="240" width="107.16" height="10" rx="2" class="first"/>
+  <text x="504" y="251" text-anchor="end">313 / 590</text>
+  <text x="600" y="251" text-anchor="end" class="first">53.1%</text>
+  <text x="20" y="282">1.1.3</text>
+  <text x="111" y="282">1.1.3.1</text>
+  <rect x="215" y="271" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="271" width="107.16" height="10" rx="2" class="first"/>
+  <text x="504" y="282" text-anchor="end">313 / 590</text>
+  <text x="600" y="282" text-anchor="end" class="first">53.1%</text>
+  <text x="20" y="313">1.1.5</text>
+  <text x="111" y="313">1.1.5.1</text>
+  <rect x="215" y="302" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="302" width="107.16" height="10" rx="2" class="first"/>
+  <text x="504" y="313" text-anchor="end">313 / 590</text>
+  <text x="600" y="313" text-anchor="end" class="first">53.1%</text>
+  <text x="20" y="344">1.2.0</text>
+  <text x="111" y="344">1.2.0.1</text>
+  <rect x="215" y="333" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="333" width="107.16" height="10" rx="2" class="first"/>
+  <text x="504" y="344" text-anchor="end">313 / 590</text>
+  <text x="600" y="344" text-anchor="end" class="first">53.1%</text>
+  <text x="20" y="375">1.2.1</text>
+  <text x="111" y="375">1.2.1.1</text>
+  <rect x="215" y="364" width="202" height="10" rx="2" class="first" opacity="0.12"/>
+  <rect x="215" y="364" width="107.16" height="10" rx="2" class="first"/>
+  <text x="504" y="375" text-anchor="end">313 / 590</text>
+  <text x="600" y="375" text-anchor="end" class="first">53.1%</text>
+</svg>

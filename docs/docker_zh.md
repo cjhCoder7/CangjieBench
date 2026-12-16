@@ -1,21 +1,23 @@
-<h1 align="center">CangjieBench · Docker 使用指南</h1>
+# Docker 镜像
 
-<p align="center"><a href="../README_zh.md">项目首页</a> · <a href="./docker.md">English</a> · <a href="#升级镜像">升级</a> · <a href="#启动服务">HTTP</a> · <a href="#切换仓颉版本">SDK</a> · <a href="#从源码构建">本地构建</a> · <a href="./evaluation_zh.md">评测指南</a></p>
+[← 首页](../README_zh.md) · [English](./docker.md) · [启动](#启动服务) · [SDK](#切换仓颉版本) · [构建](#从源码构建) · [评测](./evaluation_zh.md)
 
-| 目标 | Docker Hub 镜像 | 所需工具 |
-|:--|:--|:--|
-| [提交仓颉代码](#启动服务) | [`cjhcoder7/cangjie-sandbox:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker、curl |
-| [评测编程智能体](./evaluation_zh.md#harbor) | [`cjhcoder7/cangjiebench:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose、Python 3.8+、uv |
+两个 **Linux x86-64** 镜像共用 11 个仓颉 SDK、配套的标准扩展库（stdx）和判分程序。按评测方式选择镜像即可。
 
-两个镜像共用 11 个 SDK、配套的 stdx 和判分程序。选择 HTTP 沙箱可以直接运行代码。使用 Harbor 时，还需在本地检出仓库。
+| Docker Hub 镜像 | 用途 |
+|:--|:--|
+| [cangjie-sandbox](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | [启动 HTTP 服务](#启动服务)，用 Docker 和 curl 提交代码 |
+| [cangjiebench](https://hub.docker.com/r/cjhcoder7/cangjiebench) | [运行 Harbor 任务](./evaluation_zh.md#harbor)，需本地仓库、Docker Compose、Python 3.8+ 和 uv |
 
-> **镜像版本与 SDK 版本** · `latest` 在两个仓库中均指向 `2.1.0`。HTTP 默认使用 SDK `1.0.0`。下方示例选用 SDK `1.2.1`。
+镜像标签 `2.1.0` 指定评测程序版本。HTTP 服务默认使用 SDK `1.0.0`，示例显式指定 `1.2.1`。在已安装的 [SDK 之间切换](#切换仓颉版本)时，无需重新构建镜像。
 
 ## 升级镜像
 
-- **HTTP 沙箱**　用新镜像重新创建容器。两个数据集现在都可传整数题号，ClassEval 仍兼容旧格式 `"48"`。
-- **Harbor**　拉取镜像后，按[评测指南](./evaluation_zh.md#harbor)更新 `cangjie-toolchain:local` 并重新生成任务。任务中的 `suite` 区分数据集，`source_id` 为整数。
-- **复现实验**　两个仓库均保留 `2.0.0`。使用旧版 HTTP 接口时，ClassEval 题号仍需传字符串。
+- **HTTP 沙箱**　拉取新镜像后，用它重新创建容器。两个数据集均使用整数题号，ClassEval 仍接受旧客户端发送的数字字符串，如 `"48"`。
+- **Harbor**　拉取新镜像后，[更新本地标签并重新生成任务](./evaluation_zh.md#harbor)。任务元数据中的 `suite` 表示数据集，`source_id` 为整数题号。
+- **旧版兼容**　如需使用 `2.0.0` 镜像，请将 ClassEval 的题号作为字符串提交。
+
+发布时，两个镜像的 `latest` 标签均指向 `2.1.0`。为便于复现，请固定使用版本号或镜像摘要，并记录 SDK 版本和仓库提交号。
 
 <details>
 <summary>固定 2.1.0 镜像摘要，复现实验环境</summary>
@@ -68,25 +70,25 @@ docker run --rm -d --name cangjie-sandbox-alt \
 
 ## 切换仓颉版本
 
-镜像标签指定评测程序的版本。仓颉 SDK 可单独选择，stdx 随 SDK 自动切换。HTTP 请求中的 `sdk_version` 优先于服务默认值。
+stdx 随 SDK 自动切换。以 SDK `1.2.1` 为例，HTTP 支持按请求或按服务指定版本，Harbor 则在生成任务时指定版本。
 
-| 使用场景 | 如何选择 SDK 1.2.1 | 如何确认 |
-|:--|:--|:--|
-| 单次 HTTP 请求 | 在请求体中传 `"sdk_version": "1.2.1"` | 查看响应头 `X-Cangjie-Version` 与 `X-Cangjie-Stdx-Version` |
-| HTTP 服务默认值 | 启动容器时传 `-e CANGJIE_VERSION=1.2.1` | 查看 `GET /versions` 的 `default` 字段 |
-| Harbor 任务 | [生成任务](./evaluation_zh.md#harbor)时传 `--sdk-version 1.2.1` | 查看 `verifier/groups.json` 的 `version` 字段 |
+- **单次请求**　在 JSON 中设置 `"sdk_version": "1.2.1"`，优先于服务默认值。响应头 `X-Cangjie-Version` 和 `X-Cangjie-Stdx-Version` 给出实际使用的版本。
+- **服务默认值**　启动容器时传入 `-e CANGJIE_VERSION=1.2.1`。通过 `GET /versions` 的 `default` 字段确认。
+- **Harbor**　[生成任务](./evaluation_zh.md#harbor)时传入 `--sdk-version 1.2.1`。在任务日志的 `verifier/groups.json` 中查看 `version`。
 
 ### SDK 与 stdx 版本对照
 
-| SDK 系列 | 可选版本 | stdx 配套规则 |
-|:--|:--|:--|
-| 1.0 LTS | `1.0.0`、`1.0.1`、`1.0.3`、`1.0.4`、`1.0.5`、`1.0.6` | `1.0.1` 配 `1.0.1.2`，其余版本追加 `.1` |
-| 1.1 STS | `1.1.0`、`1.1.3`、`1.1.5` | 版本号追加 `.1` |
-| 1.2 STS | `1.2.0`、`1.2.1` | 版本号追加 `.1` |
+| SDK 系列 | 可选版本 |
+|:--|:--|
+| 1.0 LTS | `1.0.0`、`1.0.1`、`1.0.3`、`1.0.4`、`1.0.5`、`1.0.6` |
+| 1.1 STS | `1.1.0`、`1.1.3`、`1.1.5` |
+| 1.2 STS | `1.2.0`、`1.2.1` |
+
+SDK `1.0.1` 配套 stdx `1.0.1.2`。其余版本在 SDK 版本号后追加 `.1`，如 `1.2.1` 配套 `1.2.1.1`。详见[逐版本验证结果](../results/sdk_compatibility/alignment.md)。
 
 `GET /versions` 返回默认值、可用版本和 stdx 映射。三个 POST 接口都接受可选的 `sdk_version` 字符串。选择未安装的版本会返回 `bad_request`。设置 `"include_warnings": true` 后，`run_result.warnings` 按组返回编译警告。
 
-[评测本地文件](./evaluation_zh.md#评测本地文件) · [用参考答案试跑](./evaluation_zh.md#用参考答案验证两个数据集) · [Harbor 任务](./evaluation_zh.md#harbor) · [接口说明](./evaluation_zh.md#接口说明) · [比对全部 SDK](./evaluation_zh.md#比对所有版本)
+[评测本地文件](./evaluation_zh.md#评测本地文件) · [验证参考解](./evaluation_zh.md#用参考答案验证两个数据集) · [Harbor 任务](./evaluation_zh.md#harbor) · [接口说明](./evaluation_zh.md#接口说明) · [比对全部 SDK](./evaluation_zh.md#比对所有版本)
 
 ## 从源码构建
 

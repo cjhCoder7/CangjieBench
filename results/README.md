@@ -2,6 +2,8 @@
 
 [← Home](../README.md) · [中文](./README_zh.md) · [Pass@1](#pass1) · [Compile](#compile-rate) · [Records](#raw-records)
 
+The model scores below come from the paper's experiments with Cangjie SDK 1.0.0. The [multi-SDK comparison](./sdk_compatibility/alignment_en.md) checks HTTP and Harbor grading on reference solutions. The original model scores remain unchanged.
+
 ## Python reference solutions
 
 With the syntax guide, adding a Python reference solution to the prompt lowered GPT-5's Pass@1 from **50.4% to 37.9%**. With Codex CLI, the same change raised Pass@1 from **66.9% to 77.0%**.

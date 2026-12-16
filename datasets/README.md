@@ -1,34 +1,33 @@
 # Datasets
 
-[Project home](../README.md) · [中文](./README_zh.md) · [Prompt templates](../prompts/README.md) · [Harbor tasks](../tasks/) · [Evaluation guide](../docs/evaluation.md)
+[← Home](../README.md) · [中文](./README_zh.md) · [Prompts](../prompts/README.md) · [Tasks](../tasks/) · [Run](../docs/evaluation.md)
 
-| Dataset | Tasks | JSONL file | Example ID | `test` type |
-|:--|--:|:--|:--|:--|
-| HumanEval | 164 | [HumanEval_Cangjie.jsonl](./HumanEval_Cangjie.jsonl) | `11`, integer | One test program as a string |
-| ClassEval | 84 | [ClassEval_Cangjie.jsonl](./ClassEval_Cangjie.jsonl) | `48`, integer | Array of test programs in execution order |
+Each dataset is a JSONL file with one task per line. The dataset names link to the files.
 
-Each line contains one JSON object with `id`, `prompt`, `solution` and `test`. Give the model the `prompt` and, for translation tasks, the Python reference answer with the same ID. Reserve the Cangjie `solution` and `test` for evaluation.
+| Dataset | Tasks | `test` field |
+|:--|--:|:--|
+| [HumanEval](./HumanEval_Cangjie.jsonl) | 164 | String |
+| [ClassEval](./ClassEval_Cangjie.jsonl) | 84 | Array of strings |
+
+Each record contains `id`, `prompt`, `solution` and `test`. Use the problem statement in `prompt` for generation. For translation, also supply the Python reference solution with the same ID. Reserve the Cangjie `solution` and `test` for evaluation. The `test` field contains one test program for HumanEval and an ordered array of test programs for ClassEval.
 
 ## Task IDs
 
-Both suites use nonnegative integers. The original numbering has gaps. Match records by dataset and ID, since HumanEval 48 and ClassEval 48 are different tasks.
+Both datasets retain their original nonnegative integer IDs, which can have gaps. HumanEval 48 and ClassEval 48 are different tasks. Join records on **dataset name and task ID**.
 
-| Format | Dataset | Task ID |
-|:--|:--|:--|
-| JSONL | Filename, such as `ClassEval_Cangjie.jsonl` | `"id": 48` |
-| HTTP | Endpoint, such as `/evaluate_classeval` | `"id": 48` |
-| Harbor | `metadata.suite = "ClassEval"` | `metadata.source_id = 48` |
-| Pass@10 | Filename or `dataset` | `id` or `task_id`, both integers |
+For example, ClassEval 48 uses the integer `48` in all four formats.
+
+- **JSONL** stores `"id": 48` in `ClassEval_Cangjie.jsonl`.
+- **HTTP** accepts `"id": 48` at `/evaluate_classeval`. See [ID compatibility](../docs/evaluation.md#api) for older clients.
+- **Harbor** stores `suite = "ClassEval"` and `source_id = 48` in the [task metadata](../tasks/classeval-48/task.toml).
+- **Pass@10** identifies the dataset by filename or `dataset` and the task by `id` or `task_id`.
 
 ## Find a task by ID
 
-| File | HumanEval 11 | ClassEval 48 |
-|:--|:--|:--|
-| Prompt | [prompts/11.txt](./humaneval/cangjie/prompts/11.txt) | [prompts/48.cj](./classeval/cangjie/prompts/48.cj) |
-| Cangjie answer | [solutions/11.cj](./humaneval/cangjie/solutions/11.cj) | [solutions/48.cj](./classeval/cangjie/solutions/48.cj) |
-| Cangjie tests | [tests/11.cj](./humaneval/cangjie/tests/11.cj) | [tests/48/](./classeval/cangjie/tests/48/) |
-| Python answer | [solutions/11.py](./humaneval/python/solutions/11.py) | [solutions/48.py](./classeval/python/solutions/48.py) |
-| Harbor task | [humaneval-11](../tasks/humaneval-11/) | [classeval-48](../tasks/classeval-48/) |
+| Task | Files |
+|:--|:--|
+| HumanEval 11 | [Prompt](./humaneval/cangjie/prompts/11.txt) · [Solution](./humaneval/cangjie/solutions/11.cj) · [Tests](./humaneval/cangjie/tests/11.cj)<br>[Python](./humaneval/python/solutions/11.py) · [Harbor](../tasks/humaneval-11/) |
+| ClassEval 48 | [Prompt](./classeval/cangjie/prompts/48.cj) · [Solution](./classeval/cangjie/solutions/48.cj) · [Tests](./classeval/cangjie/tests/48/)<br>[Python](./classeval/python/solutions/48.py) · [Harbor](../tasks/classeval-48/) |
 
 ClassEval runs test files in numeric order. For example, [task 55](./classeval/cangjie/tests/55/) runs `0.cj`, `1.cj` and `3.cj`. Gaps are allowed. A task passes only when every group passes.
 

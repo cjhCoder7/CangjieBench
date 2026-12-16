@@ -37,7 +37,7 @@ The table lists the first compiler error for each GPT-5 Text-to-Code solution. E
 | [Syntax guide](../text_to_code/syntax_constrained/gpt-5_HumanEval.jsonl.records.jsonl#L12) | Duplicate `main` |
 | [Codex CLI](../text_to_code/agent/Codex_gpt5_HumanEval.jsonl.records.jsonl#L12) | Missing braces after the `if` condition |
 
-[Run the reference solution](../../README.md#quickstart) · [Compare the prompts](../../prompts/README.md) · [Full results](../README.md)
+[Run the reference solution](../../README.md#harbor) · [Compare the prompts](../../prompts/README.md) · [Full results](../README.md)
 
 ## Trace a failure
 
@@ -47,15 +47,20 @@ Select the files for the same model, dataset and method, then look up the task b
 
 Each failed solution has one label. The names below match the `label` values in the JSONL files.
 
-| Label | Description |
-|:--|:--|
-| `SYNTAX_FOREIGN_CONSTRUCT` | Invalid syntax that mirrors another language (e.g. Python `for x in y`, Rust `\|acc, x\|` closures) |
-| `API_LIBRARY_MISUSE` | Unknown identifier or incorrect API usage, such as calling a property as a function |
-| `TYPE_MUTABILITY_MISUSE` | Type or mutability mismatch (e.g. assigning to an immutable variable, mixing `Int64` and `Float64`) |
-| `DUPLICATE_DEFINITION_OR_HARNESS_CONFLICT` | Redeclarations or harness conflicts (e.g. the model declares its own `main`) |
-| `RUNTIME_EXCEPTION` | Uncaught exception during execution |
-| `LOGIC_ERROR` | The program runs and produces an incorrect result |
-| `TIMEOUT` | Evaluation did not finish within the time budget |
+- `SYNTAX_FOREIGN_CONSTRUCT`<br>
+  Invalid syntax that mirrors another language (e.g. Python `for x in y`, Rust `|acc, x|` closures)
+- `API_LIBRARY_MISUSE`<br>
+  Unknown identifier or incorrect API usage, such as calling a property as a function
+- `TYPE_MUTABILITY_MISUSE`<br>
+  Type or mutability mismatch (e.g. assigning to an immutable variable, mixing `Int64` and `Float64`)
+- `DUPLICATE_DEFINITION_OR_HARNESS_CONFLICT`<br>
+  Redeclarations or harness conflicts (e.g. the model declares its own `main`)
+- `RUNTIME_EXCEPTION`<br>
+  Uncaught exception during execution
+- `LOGIC_ERROR`<br>
+  The program runs and produces an incorrect result
+- `TIMEOUT`<br>
+  Evaluation did not finish within the time budget
 
 ## Directory layout
 
@@ -77,7 +82,7 @@ results/error_analysis/
 
 ### `<cell>.llm_labels.jsonl`
 
-Each row describes one failed sample.
+Each row describes one failed sample. It preserves both the evaluator’s `failure_kind` (such as `compile_error` or `runtime_exception`) and the annotator’s `label`.
 
 | Field | Description |
 |:--|:--|
@@ -86,7 +91,7 @@ Each row describes one failed sample.
 | `result_path_parts` | Path to the same file relative to `results/` |
 | `records_file` | Original export filename with double underscores between components |
 | `id` | Original task ID |
-| `failure_kind` | Raw failure kind from the evaluator (`compile_error`, `runtime_exception`, etc.) |
+| `failure_kind` | Original failure type reported by the evaluator |
 | `first_error_line` | First line of compiler or runtime error output |
 | `label` | Assigned category from the taxonomy above |
 | `confidence` | `high` or `low` |

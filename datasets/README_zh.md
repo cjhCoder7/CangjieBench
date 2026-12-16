@@ -1,34 +1,33 @@
 # 数据集
 
-[项目首页](../README_zh.md) · [English](./README.md) · [提示词模板](../prompts/README_zh.md) · [Harbor 任务](../tasks/) · [评测指南](../docs/evaluation_zh.md)
+[← 首页](../README_zh.md) · [English](./README.md) · [提示词](../prompts/README_zh.md) · [任务](../tasks/) · [评测](../docs/evaluation_zh.md)
 
-| 数据集 | 题量 | JSONL 文件 | 题号示例 | `test` 类型 |
-|:--|--:|:--|:--|:--|
-| HumanEval | 164 | [HumanEval_Cangjie.jsonl](./HumanEval_Cangjie.jsonl) | `11`，整数 | 一段测试源码 |
-| ClassEval | 84 | [ClassEval_Cangjie.jsonl](./ClassEval_Cangjie.jsonl) | `48`，整数 | 按执行顺序排列的测试源码数组 |
+每份 JSONL 文件对应一个数据集，每行是一道题。点击数据集名称即可查看原始文件。
 
-每行是一个 JSON 对象，包含 `id`、`prompt`、`solution` 和 `test`。给模型出题时使用 `prompt`。翻译任务还要提供同一题号的 Python 参考解。仓颉参考解 `solution` 和测试 `test` 仅用于评测。
+| 数据集 | 题数 | `test` 字段 |
+|:--|--:|:--|
+| [HumanEval](./HumanEval_Cangjie.jsonl) | 164 | 字符串 |
+| [ClassEval](./ClassEval_Cangjie.jsonl) | 84 | 字符串数组 |
+
+每条记录包含 `id`、`prompt`、`solution` 和 `test`。代码生成使用 `prompt` 中的题目描述。代码翻译还需提供同一题号的 Python 参考解。仓颉参考解 `solution` 和测试代码 `test` 仅用于评测。HumanEval 的 `test` 包含一个测试程序，ClassEval 的 `test` 按执行顺序保存各组测试代码。
 
 ## 题号
 
-两个数据集都使用非负整数，沿用原始编号，允许有间隔。HumanEval 48 和 ClassEval 48 是两道不同的题，合并记录时要同时匹配数据集和题号。
+两个数据集都使用非负整数，保留原始编号，允许有间隔。HumanEval 48 和 ClassEval 48 是两道不同的题。关联数据时应同时匹配**数据集名和题号**。
 
-| 格式 | 数据集 | 题号 |
-|:--|:--|:--|
-| JSONL | 文件名，如 `ClassEval_Cangjie.jsonl` | `"id": 48` |
-| HTTP | 接口路径，如 `/evaluate_classeval` | `"id": 48` |
-| Harbor | `metadata.suite = "ClassEval"` | `metadata.source_id = 48` |
-| Pass@10 | 文件名或 `dataset` | `id` 或 `task_id`，均为整数 |
+以 ClassEval 48 为例，以下四种格式均使用整数 `48`。
+
+- **JSONL**　在 `ClassEval_Cangjie.jsonl` 中查找 `"id": 48`。
+- **HTTP**　向 `/evaluate_classeval` 提交 `"id": 48`。旧版客户端参见[题号兼容性说明](../docs/evaluation_zh.md#接口说明)。
+- **Harbor**　[任务元数据](../tasks/classeval-48/task.toml)中的 `suite` 为 `"ClassEval"`，`source_id` 为 `48`。
+- **Pass@10**　从文件名或 `dataset` 字段确定数据集，题号见 `id` 或 `task_id`。
 
 ## 按题号查找文件
 
-| 文件 | HumanEval 11 | ClassEval 48 |
-|:--|:--|:--|
-| 题目 | [prompts/11.txt](./humaneval/cangjie/prompts/11.txt) | [prompts/48.cj](./classeval/cangjie/prompts/48.cj) |
-| 仓颉参考解 | [solutions/11.cj](./humaneval/cangjie/solutions/11.cj) | [solutions/48.cj](./classeval/cangjie/solutions/48.cj) |
-| 仓颉测试 | [tests/11.cj](./humaneval/cangjie/tests/11.cj) | [tests/48/](./classeval/cangjie/tests/48/) |
-| Python 参考解 | [solutions/11.py](./humaneval/python/solutions/11.py) | [solutions/48.py](./classeval/python/solutions/48.py) |
-| Harbor 任务 | [humaneval-11](../tasks/humaneval-11/) | [classeval-48](../tasks/classeval-48/) |
+| 题号 | 相关文件 |
+|:--|:--|
+| HumanEval 11 | [题目](./humaneval/cangjie/prompts/11.txt) · [参考解](./humaneval/cangjie/solutions/11.cj) · [测试](./humaneval/cangjie/tests/11.cj)<br>[Python](./humaneval/python/solutions/11.py) · [Harbor](../tasks/humaneval-11/) |
+| ClassEval 48 | [题目](./classeval/cangjie/prompts/48.cj) · [参考解](./classeval/cangjie/solutions/48.cj) · [测试](./classeval/cangjie/tests/48/)<br>[Python](./classeval/python/solutions/48.py) · [Harbor](../tasks/classeval-48/) |
 
 ClassEval 的测试按文件名中的数字排序，编号可以有间隔。例如[第 55 题](./classeval/cangjie/tests/55/)依次执行 `0.cj`、`1.cj` 和 `3.cj`。所有测试组通过后，整题才算通过。
 

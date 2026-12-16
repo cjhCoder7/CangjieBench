@@ -1,21 +1,23 @@
-<h1 align="center">CangjieBench · Docker guide</h1>
+# Docker images
 
-<p align="center"><a href="../README.md">Project home</a> · <a href="./docker_zh.md">中文</a> · <a href="#upgrade-the-images">Upgrade</a> · <a href="#start-the-server">HTTP</a> · <a href="#switch-cangjie-versions">SDK</a> · <a href="#build-from-source">Build</a> · <a href="./evaluation.md">Evaluation</a></p>
+[← Home](../README.md) · [中文](./docker_zh.md) · [HTTP](#start-the-server) · [SDKs](#switch-cangjie-versions) · [Build](#build-from-source) · [Run](./evaluation.md)
 
-| Goal | Docker Hub image | Tools |
-|:--|:--|:--|
-| [Run Cangjie code](#start-the-server) | [`cjhcoder7/cangjie-sandbox:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
-| [Evaluate a coding agent](./evaluation.md#harbor) | [`cjhcoder7/cangjiebench:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
+Both **Linux x86-64** images include the same 11 Cangjie SDKs, matching standard extensions (stdx) and grader. Choose the image for your workflow.
 
-Both images share 11 SDKs, their stdx libraries and the grader. You can run the HTTP example with Docker and curl. Harbor needs a local checkout.
+| Docker Hub image | Workflow |
+|:--|:--|
+| [cangjie-sandbox](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | [Run the HTTP service](#start-the-server) with Docker and curl. |
+| [cangjiebench](https://hub.docker.com/r/cjhcoder7/cangjiebench) | [Run Harbor tasks](./evaluation.md#harbor) from a local checkout with Docker Compose, Python 3.8+ and uv. |
 
-> **Image and SDK versions** · Both `latest` tags point to `2.1.0`. The HTTP default is SDK `1.0.0`. The examples below select SDK `1.2.1` explicitly.
+The image tag `2.1.0` selects the evaluator release. HTTP defaults to SDK `1.0.0`, and the examples select `1.2.1`. You can [switch between installed SDKs](#switch-cangjie-versions) without rebuilding the image.
 
 ## Upgrade the images
 
-- **HTTP sandbox**　Recreate the container with the new image. Both datasets accept integer IDs. ClassEval still accepts strings such as `"48"` from older clients.
-- **Harbor**　After pulling the image, [update the local tag and regenerate tasks](./evaluation.md#harbor). The task metadata now identifies each dataset by `suite` and stores `source_id` as an integer.
-- **Reproducibility**　Both repositories retain the `2.0.0` tag. Its HTTP service still requires string IDs for ClassEval.
+- To upgrade the **HTTP sandbox**, pull the new image and recreate the container. Both datasets use integer IDs. ClassEval still accepts strings such as `"48"` from older clients.
+- For **Harbor**, pull the new image, then [update the local tag and regenerate tasks](./evaluation.md#harbor). The metadata field `suite` identifies the dataset and `source_id` holds the integer task ID.
+- For **release 2.0.0**, send ClassEval IDs as strings.
+
+At release time, both images used `2.1.0` as `latest`. To reproduce a run, pin the version tag or image digest and record the SDK version and repository commit.
 
 <details>
 <summary>Pin the 2.1.0 image digests for reproducible runs</summary>
@@ -68,25 +70,25 @@ The request field `sdk_version` takes precedence over `CANGJIE_VERSION`. Stop th
 
 ## Switch Cangjie versions
 
-The image tag selects the evaluator release. Select the Cangjie SDK separately. Each SDK loads its matching stdx library. The `sdk_version` request field overrides the HTTP server default.
+Each SDK loads its matching stdx library. The following examples select SDK `1.2.1`.
 
-| Scope | Select SDK 1.2.1 | Verify the selection |
-|:--|:--|:--|
-| One HTTP request | Set `"sdk_version": "1.2.1"` in the JSON body | Read the `X-Cangjie-Version` and `X-Cangjie-Stdx-Version` response headers |
-| HTTP server default | Start the container with `-e CANGJIE_VERSION=1.2.1` | Read `default` in `GET /versions` |
-| Harbor task | [Generate tasks](./evaluation.md#harbor) with `--sdk-version 1.2.1` | Read `version` in `verifier/groups.json` |
+- For **one HTTP request**, set `"sdk_version": "1.2.1"` in the JSON body to override the server default. Read the versions used from the `X-Cangjie-Version` and `X-Cangjie-Stdx-Version` response headers.
+- To set the **HTTP server default**, start the container with `-e CANGJIE_VERSION=1.2.1`. Check the `default` field in `GET /versions`.
+- For **Harbor**, [generate tasks](./evaluation.md#harbor) with `--sdk-version 1.2.1`. Check `version` in the trial log at `verifier/groups.json`.
 
 ### SDK and stdx versions
 
-| SDK series | Available versions | Matching stdx |
-|:--|:--|:--|
-| 1.0 LTS | `1.0.0`, `1.0.1`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6` | `1.0.1` uses `1.0.1.2`. Append `.1` to all others. |
-| 1.1 STS | `1.1.0`, `1.1.3`, `1.1.5` | Append `.1` to the SDK version. |
-| 1.2 STS | `1.2.0`, `1.2.1` | Append `.1` to the SDK version. |
+| SDK series | Available versions |
+|:--|:--|
+| 1.0 LTS | `1.0.0`, `1.0.1`, `1.0.3`, `1.0.4`, `1.0.5`, `1.0.6` |
+| 1.1 STS | `1.1.0`, `1.1.3`, `1.1.5` |
+| 1.2 STS | `1.2.0`, `1.2.1` |
+
+SDK `1.0.1` uses stdx `1.0.1.2`. For every other SDK, append `.1` to its version number. For example, SDK `1.2.1` uses stdx `1.2.1.1`. See the [per-SDK results](../results/sdk_compatibility/alignment_en.md).
 
 `GET /versions` returns the default SDK, available versions and stdx mapping. All three POST endpoints accept an optional `sdk_version` string. Unavailable versions return `bad_request`. Set `"include_warnings": true` to receive compiler warnings per group in `run_result.warnings`.
 
-[Evaluate a local file](./evaluation.md#evaluate-a-local-file) · [Try the reference answers](./evaluation.md#check-both-datasets-with-reference-answers) · [Harbor tasks](./evaluation.md#harbor) · [API](./evaluation.md#api) · [Compare all SDKs](./evaluation.md#compare-all-versions)
+[Evaluate a local file](./evaluation.md#evaluate-a-local-file) · [Check reference solutions](./evaluation.md#check-both-datasets-with-reference-answers) · [Harbor tasks](./evaluation.md#harbor) · [API](./evaluation.md#api) · [Compare all SDKs](./evaluation.md#compare-all-versions)
 
 ## Build from source
 

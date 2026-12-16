@@ -37,7 +37,7 @@ main() {
 | [语法约束](../text_to_code/syntax_constrained/gpt-5_HumanEval.jsonl.records.jsonl#L12) | 重复定义 `main` |
 | [Codex CLI](../text_to_code/agent/Codex_gpt5_HumanEval.jsonl.records.jsonl#L12) | `if` 条件后的代码块缺少花括号 |
 
-[运行参考解](../../README_zh.md#快速开始) · [对比提示词](../../prompts/README_zh.md) · [完整结果](../README_zh.md)
+[运行参考解](../../README_zh.md#harbor) · [对比提示词](../../prompts/README_zh.md) · [完整结果](../README_zh.md)
 
 ## 追踪一条失败记录
 
@@ -45,17 +45,22 @@ main() {
 
 ## 分类体系
 
-每份未通过评测的解答对应一个错误类别。下表列出 JSONL 文件中 `label` 字段的取值及其含义。
+每份未通过评测的解答对应一个错误类别。以下列表给出 JSONL 文件中 `label` 字段的取值及其含义。
 
-| 标签 | 描述 |
-|:--|:--|
-| `SYNTAX_FOREIGN_CONSTRUCT` | 来自其他语言的无效语法（如 Python 的 `for x in y`、Rust 的 `\|acc, x\|` 闭包） |
-| `API_LIBRARY_MISUSE` | 使用不存在的标识符或错误调用 API，例如将属性作为函数调用 |
-| `TYPE_MUTABILITY_MISUSE` | 类型或可变性不匹配（如对不可变变量赋值、混用 `Int64` 和 `Float64`） |
-| `DUPLICATE_DEFINITION_OR_HARNESS_CONFLICT` | 重复声明或与评测框架冲突（如模型自行声明了 `main`） |
-| `RUNTIME_EXCEPTION` | 运行时未捕获的异常 |
-| `LOGIC_ERROR` | 程序能够运行，但输出结果不正确 |
-| `TIMEOUT` | 评测未在规定时间内完成 |
+- `SYNTAX_FOREIGN_CONSTRUCT`<br>
+  来自其他语言的无效语法（如 Python 的 `for x in y`、Rust 的 `|acc, x|` 闭包）
+- `API_LIBRARY_MISUSE`<br>
+  使用不存在的标识符或错误调用 API，例如将属性作为函数调用
+- `TYPE_MUTABILITY_MISUSE`<br>
+  类型或可变性不匹配（如对不可变变量赋值、混用 `Int64` 和 `Float64`）
+- `DUPLICATE_DEFINITION_OR_HARNESS_CONFLICT`<br>
+  重复声明或与评测框架冲突（如模型自行声明了 `main`）
+- `RUNTIME_EXCEPTION`<br>
+  运行时未捕获的异常
+- `LOGIC_ERROR`<br>
+  程序能够运行，但输出结果不正确
+- `TIMEOUT`<br>
+  评测未在规定时间内完成
 
 ## 目录结构
 
@@ -77,7 +82,7 @@ results/error_analysis/
 
 ### `<cell>.llm_labels.jsonl`
 
-每行 JSON 对象对应一份未通过评测的解答。
+每行 JSON 对象对应一份未通过评测的解答。评测器返回的 `failure_kind`（如 `compile_error` 或 `runtime_exception`）与标注模型给出的 `label` 分开保存。
 
 | 字段 | 描述 |
 |:--|:--|
@@ -86,7 +91,7 @@ results/error_analysis/
 | `result_path_parts` | 同一文件相对于 `results/` 的路径 |
 | `records_file` | 原实验导出的记录文件名，保留双下划线分隔的命名方式 |
 | `id` | 原始题目 ID |
-| `failure_kind` | 评测器返回的原始失败类型（`compile_error`、`runtime_exception` 等） |
+| `failure_kind` | 评测器返回的原始失败类型 |
 | `first_error_line` | 编译器或运行时输出的首行错误信息 |
 | `label` | 上述分类体系中分配的类别 |
 | `confidence` | `high` 或 `low` |

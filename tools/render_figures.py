@@ -1,5 +1,6 @@
 """Regenerate the bilingual README charts from the published evaluation records."""
 
+import csv
 import json
 from collections import Counter
 from pathlib import Path
@@ -256,6 +257,39 @@ def chart(stem, title, headers, rows, limit, *, connected=False):
     (FIGURES / f"{stem}.svg").write_text("\n".join(svg), encoding="utf-8")
 
 
+def sdk_warnings(lang, suffix, rows):
+    """Show affected test groups, counting a group with several warnings only once."""
+    heading = ("Groups with warnings", "出现编译警告的测试组")[lang]
+    title = ("Test groups with compiler warnings by SDK", "各 SDK 中出现编译警告的测试组占比")[lang]
+    height = 58 + 31 * len(rows)
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 {height}" role="img">',
+        f"  <title>{title}</title>",
+        f"  <style>{STYLE}\n  </style>",
+        f'  <rect width="620" height="{height}" rx="10" class="paper"/>',
+        '  <text x="20" y="30">SDK</text>',
+        '  <text x="111" y="30">stdx</text>',
+        f'  <text x="215" y="30">{heading}</text>',
+        f'  <text x="600" y="30" text-anchor="end">{("Share", "占比")[lang]}</text>',
+        '  <path d="M20 43H600" class="grid"/>',
+    ]
+    for i, row in enumerate(rows):
+        count, total = int(row["groups_with_warnings"]), int(row["matched_groups"])
+        if not 0 <= count <= total or total == 0:
+            raise ValueError(f"Invalid warning counts for SDK {row['sdk']}")
+        y = 65 + 31 * i
+        svg.extend([
+            f'  <text x="20" y="{y}">{escape(row["sdk"])}</text>',
+            f'  <text x="111" y="{y}">{escape(row["stdx"])}</text>',
+            f'  <rect x="215" y="{y - 11}" width="202" height="10" rx="2" class="first" opacity="0.12"/>',
+            f'  <rect x="215" y="{y - 11}" width="{202 * count / total:.2f}" height="10" rx="2" class="first"/>',
+            f'  <text x="504" y="{y}" text-anchor="end">{count} / {total}</text>',
+            f'  <text x="600" y="{y}" text-anchor="end" class="first">{count / total:.1%}</text>',
+        ])
+    svg.append("</svg>\n")
+    (FIGURES / f"sdk_warnings{suffix}.svg").write_text("\n".join(svg), encoding="utf-8")
+
+
 def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     functions, classes = task_outcomes("HumanEval"), task_outcomes("ClassEval")
@@ -264,8 +298,11 @@ def main():
         for name, model in MODELS.items()
     ]
     direct, syntax = failure_shares(DIRECT), failure_shares(SYNTAX)
+    with (ROOT / "results/sdk_compatibility/alignment.csv").open(encoding="utf-8", newline="") as f:
+        alignment = list(csv.DictReader(f))
     for lang, suffix in enumerate(("", "_zh")):
         task_map(lang, suffix, functions, classes)
+        sdk_warnings(lang, suffix, alignment)
         pair = (METHODS[DIRECT][lang], ("Syntax", "语法约束")[lang])
         chart(
             "syntax" + suffix,
