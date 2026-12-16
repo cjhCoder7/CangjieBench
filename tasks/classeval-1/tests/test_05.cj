@@ -1,5 +1,3 @@
-import std.math.*
-
 func test_main() {
     let areaCalculator = AreaCalculator(2.0)
     if (abs(areaCalculator.calculate_circle_area() - 12.56) > 0.01) {

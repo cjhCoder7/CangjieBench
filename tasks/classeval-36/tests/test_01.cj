@@ -1,7 +1,3 @@
-import std.time.DateTime
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_fetch() {
     let sender = EmailClient("sender@example.com", 100)
     let receiver = EmailClient("receiver@example.com", 50)

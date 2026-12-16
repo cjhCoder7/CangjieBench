@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_send_1() {
     let server = Server()
     server.send(HashMap<String, Any>([("addr", 88), ("content", "abc")]))

@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_main() {
     let result1 = Interpolation.interpolate_1d(ArrayList<Float64>([1.0, 2.0, 3.0]), ArrayList<Float64>([1.0, 2.0, 3.0]), ArrayList<Float64>([1.5, 2.5]))
     let expected1 = ArrayList<Float64>([1.5, 2.5])

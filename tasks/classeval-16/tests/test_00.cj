@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.convert.Parsable
-
 func test_calculate_1() {
     let calculator = Calculator()
     let res = calculator.calculate("1+2")

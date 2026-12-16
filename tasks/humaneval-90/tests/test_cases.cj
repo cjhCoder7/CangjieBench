@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashSet
-import std.sort.sort
 
 main(){
     if (next_smallest(ArrayList<Int64>([1, 2, 3, 4, 5])) != 2) {

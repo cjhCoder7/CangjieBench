@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.random.Random
-import std.convert.Parsable
-
 func test_answer_1() {
     let game = TwentyFourPointGame()
     let cards = game.answer("pass")

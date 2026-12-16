@@ -1,3 +1,4 @@
+
 main(){
     if (starts_one_ends(1) != 1) {
         throw Exception("Test Failed!")

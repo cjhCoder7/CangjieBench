@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (all_prefixes('') != ArrayList<String>()) {

@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.convert.Parsable
-
 func test_precedence_1() {
     let calculator = Calculator()
     let res1 = calculator.precedence("+")

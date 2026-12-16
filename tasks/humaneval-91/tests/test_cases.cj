@@ -1,4 +1,3 @@
-import std.regex.Regex
 
 main(){
     if (is_bored("Hello world") != 0) {

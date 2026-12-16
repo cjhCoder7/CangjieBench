@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (bf("Jupiter", "Neptune") != ArrayList<String>(["Saturn", "Uranus"])) {

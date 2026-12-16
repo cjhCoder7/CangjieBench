@@ -1,5 +1,3 @@
-import std.math.round
-import std.convert.Formattable
 
 main() {
     if (rounded_avg(1, 5) != "0b11") {

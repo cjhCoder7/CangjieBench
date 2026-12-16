@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_divide() {
     let result = ComplexCalculator.divide(ComplexNumber(1.0, 2.0), ComplexNumber(3.0, 4.0))
     let expected = ComplexNumber(0.44, 0.08)

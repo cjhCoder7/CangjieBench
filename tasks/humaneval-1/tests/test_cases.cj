@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (separate_paren_groups('(()()) ((())) () ((())()())') != ArrayList<String>(['(()())', '((()))', '()', '((())()())'])) {

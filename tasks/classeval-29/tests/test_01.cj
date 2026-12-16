@@ -1,9 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.round
-import std.math.abs
-import std.sort.sort
-
 func test_median_1() {
     let ds = DataStatistics()
     let res = ds.median(ArrayList<Int64>([2, 5, 1, 3, 4]))

@@ -1,3 +1,4 @@
+
 main() {
     if (check_if_last_char_is_a_letter("apple") != false) {
         throw Exception("Test Failed!")

@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_add_student() {
     let assessment_system = AssessmentSystem()
     assessment_system.add_student("Alice", 3, "Mathematics")

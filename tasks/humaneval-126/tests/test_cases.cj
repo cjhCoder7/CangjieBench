@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
 
 main() {
     if (is_sorted(ArrayList<Int64>([5])) != true) {

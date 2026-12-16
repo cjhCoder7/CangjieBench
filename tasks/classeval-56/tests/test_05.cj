@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
-
 func test_metricscalculator() {
     let mc = MetricsCalculator()
     if ((mc.true_positives, mc.false_positives, mc.false_negatives, mc.true_negatives) != (0, 0, 0, 0)) {

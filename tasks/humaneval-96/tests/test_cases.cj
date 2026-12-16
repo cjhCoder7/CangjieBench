@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (count_up_to(5) != ArrayList<Int64>([2, 3])) {

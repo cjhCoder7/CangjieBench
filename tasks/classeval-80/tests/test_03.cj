@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_update_1() {
     let set_data = HashMap<String, String>()
     set_data["age"] = "35"

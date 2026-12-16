@@ -1,9 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.regex.Regex
-import std.sort.sort
-import std.unicode.UnicodeStringExtension
-
 func test_process_data() {
     let processor = NLPDataProcessor2()
     let string_list = ArrayList<String>(["Hello World!", "This is a test."])

@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.math.numeric.round
-import std.math.abs
-
 func test_tan_1() {
     let tricalculator = TriCalculator()
     if (tricalculator.tan(45.0) == None) {

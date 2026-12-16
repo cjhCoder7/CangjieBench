@@ -1,9 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.round
-import std.math.abs
-import std.sort.sort
-
 func test_mode_1() {
     let ds = DataStatistics()
     let res = ds.mode(ArrayList<Int64>([2, 2, 3, 3, 4]))

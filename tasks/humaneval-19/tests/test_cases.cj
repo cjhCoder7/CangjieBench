@@ -1,5 +1,3 @@
-import std.collection.HashMap
-import std.sort.*
 
 main(){
     if (sort_numbers('') != '') {

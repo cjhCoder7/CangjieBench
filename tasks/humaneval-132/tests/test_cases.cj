@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (is_nested("[[]]") != true) {

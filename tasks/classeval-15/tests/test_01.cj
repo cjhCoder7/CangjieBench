@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_mismatch_in_text() {
     let boyerMooreSearch = BoyerMooreSearch("ABAABA", "AB")
     if (boyerMooreSearch.mismatch_in_text(0) != -1) {

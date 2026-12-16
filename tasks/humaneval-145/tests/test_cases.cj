@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.convert.Parsable
-import std.sort.sort
 
 main() {
     if (order_by_points(ArrayList<Int64>([1, 11, -1, -11, -12])) != ArrayList<Int64>([-1, -11, 1, -12, 11])) {

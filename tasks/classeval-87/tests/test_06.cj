@@ -1,6 +1,3 @@
-import std.time.DateTime
-import std.math.round
-
 func test_get_format_time_1() {
     let timeutils = TimeUtils()
     if (timeutils.get_format_time(2001, 7, 18, 1, 1, 1) != "2001-07-18 01:01:01") {

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (tri(3) != ArrayList<Int64>([1, 3, 2, 8])) {

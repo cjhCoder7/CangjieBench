@@ -1,3 +1,4 @@
+
 main(){
     if (greatest_common_divisor(3, 7) != 1) {
         throw Exception("Test Failed!")

@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_select2() {
     let calc = CombinationCalculator(ArrayList<String>(["A", "B", "C", "D"]))
     var result = ArrayList<ArrayList<String>>()

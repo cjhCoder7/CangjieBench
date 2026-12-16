@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_auto_check_conflict_1() {
     let t = Thermostat(30.0, 25.0, "cool")
     if (t.auto_check_conflict() != true) {

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (make_a_pile(3) != ArrayList<Int64>([3, 5, 7])) {

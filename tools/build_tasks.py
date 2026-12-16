@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = Path(__file__).resolve().parent / "harbor"
 DATASETS = Path("datasets")
 TASKS = Path("tasks")
+SDK_VERSIONS = json.loads((ROOT / "docker/sdk/versions.json").read_text(encoding="utf-8"))
+DEFAULT_SDK = max(SDK_VERSIONS, key=lambda version: tuple(map(int, version.split("."))))
 
 
 def read(path):
@@ -68,16 +70,14 @@ def source_records(folder, suite):
 
 def harbor_files(suite, records, sdk_version=None):
     templates = TEMPLATES / suite.lower()
-    if sdk_version:
-        dockerfile = Template(read(TEMPLATES / "Dockerfile.multi.in")).substitute(
-            sdk_version=sdk_version
-        )
-    else:
-        dockerfile = read(TEMPLATES / "Dockerfile")
+    dockerfile = Template(read(TEMPLATES / "Dockerfile.in")).substitute(
+        image="cangjie-toolchain:local" if sdk_version else "cjhcoder7/cangjiebench:latest",
+        sdk_version=sdk_version or DEFAULT_SDK,
+    )
     solve = Template(read(TEMPLATES / "solve.sh.in"))
     metadata = Template(read(templates / "task.toml.in"))
     instruction = read(templates / "instruction.md")
-    verifier = read(TEMPLATES / "test.multi.sh" if sdk_version else templates / "test.sh")
+    verifier = read(TEMPLATES / "test.sh")
     is_class = suite == "ClassEval"
     marker = "__CANGJIEBENCH_CLASSEVAL_SOLUTION__" if is_class else "__CANGJIEBENCH_SOLUTION__"
 
@@ -95,12 +95,10 @@ def harbor_files(suite, records, sdk_version=None):
         yield task / "solution/solve.sh", solve.substitute(marker=marker, solution=solution)
         yield task / "tests/test.sh", verifier
 
-        # Legacy Harbor compiles separate files. Multi-SDK tasks use the HTTP runner.
-        imports = "\n".join(line for line in solution.splitlines() if line.startswith("import "))
-        prefix = imports + "\n\n" if imports else ""
+        # Preserve the HTTP test body exactly, including the submission's import scope.
         for index, test in enumerate(tests):
             name = f"test_{index:02}.cj" if is_class else "test_cases.cj"
-            yield task / "tests" / name, test if sdk_version else prefix + test.strip() + "\n"
+            yield task / "tests" / name, test
 
 
 def build(root, sdk_version=None):
@@ -156,7 +154,7 @@ def main():
     mode.add_argument("--check", action="store_true", help="check outputs without writing")
     mode.add_argument("--write", action="store_true", help="update generated files in place")
     parser.add_argument(
-        "--sdk-version", choices=json.loads(read(ROOT / "docker/sdk/versions.json")),
+        "--sdk-version", choices=SDK_VERSIONS,
         help="generate only Harbor tasks under build/harbor/<version>/tasks/ using the local toolchain",
     )
     args = parser.parse_args()

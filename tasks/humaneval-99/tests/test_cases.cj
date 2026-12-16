@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.math.ceil
-import std.math.floor
-import std.math.round
 
 main(){
     if (closest_integer("10") != 10) {

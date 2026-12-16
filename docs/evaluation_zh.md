@@ -2,145 +2,89 @@
 
 [← 首页](../README_zh.md) · [English](./evaluation.md) · [本地文件](#评测本地文件) · [Harbor](#harbor) · [API](#接口说明)
 
-以下命令均在仓库根目录执行。评测已有代码时，先[启动 HTTP 沙箱](./docker_zh.md#启动服务)，再提交本地文件或[验证两个数据集的参考解](#用参考答案验证两个数据集)。评测编程智能体时，直接运行 [Harbor 任务](#harbor)即可。
-
-如需复现发布时的验证结果，参见[比对所有版本](#比对所有版本)。
+在仓库根目录执行以下命令。提交代码前先[启动 HTTP 沙箱](./docker_zh.md#启动服务)。[Harbor](#harbor) 可独立运行。
 
 ## 评测本地文件
 
-以下示例使用 Python 标准库提交 [ClassEval 第 48 题的参考解](../datasets/classeval/cangjie/solutions/48.cj)。首行的三个参数依次是数据集、整数题号和源文件路径。评测自己的实现时，只需替换文件路径。沙箱会追加测试代码，提交文件应包含必要的导入和类实现，省略 `main`。
+首行依次指定数据集、整数题号和源码路径。以下示例评测 [ClassEval 48](../datasets/classeval/cangjie/solutions/48.cj)。评测自己的实现时，替换文件路径即可。保留必要的导入，省略 `main`，沙箱会追加测试。
 
 ```bash
-python3 - classeval 48 datasets/classeval/cangjie/solutions/48.cj <<'PY'
-import json
+python3 - classeval 48 datasets/classeval/cangjie/solutions/48.cj <<'PYTHON'
 import sys
 from pathlib import Path
-from urllib.request import Request, urlopen
+from tools.evaluate_versions import submit
 
 suite, task_id, source = sys.argv[1:]
-body = {
-    "id": int(task_id),
-    "solution": Path(source).read_text(encoding="utf-8"),
-    "sdk_version": "1.2.1",
-    "timeout": 60,
-}
-request = Request(
-    f"http://127.0.0.1:8080/evaluate_{suite}",
-    data=json.dumps(body).encode("utf-8"),
-    headers={"Content-Type": "application/json"},
-)
-with urlopen(request) as response:
-    result = json.load(response)
-    print("SDK", response.headers.get("X-Cangjie-Version"),
-          "stdx", response.headers.get("X-Cangjie-Stdx-Version"))
-print("passed", result["passed"])
-print("groups", result["run_result"]["status"])
+body = {"id": int(task_id), "solution": Path(source).read_text(encoding="utf-8"), "timeout": 60}
+result, headers = submit("http://127.0.0.1:8080", suite, body, request_timeout=900)
+print("SDK", headers["X-Cangjie-Version"], "stdx", headers["X-Cangjie-Stdx-Version"])
+print("passed", result["passed"], "groups", result["run_result"]["status"])
 if not result["passed"]:
     print(result["failure_kind"], result["message"], result["run_result"]["stderr"])
-PY
+PYTHON
 ```
 
-参考解应通过全部四组测试。第一行显示响应头中的 SDK 和 stdx 版本。
-
-```text
-SDK 1.2.1 stdx 1.2.1.1
-passed True
-groups [True, True, True, True]
-```
-
-评测 [HumanEval 11](../datasets/humaneval/cangjie/solutions/11.cj) 时，将第一行的三个参数改成 `humaneval 11 datasets/humaneval/cangjie/solutions/11.cj`。这道题只有一组测试，预期为 `groups [True]`。
+参考解应返回 `passed True groups [True, True, True, True]`。评测 [HumanEval 11](../datasets/humaneval/cangjie/solutions/11.cj) 时，改用 `humaneval 11 datasets/humaneval/cangjie/solutions/11.cj`。
 
 ## 用参考答案验证两个数据集
 
-下面调用[批量评测脚本](../tools/evaluate_versions.py)中的函数，从两份 JSONL 各取一道题，验证数据加载和两个评测接口。
+从两份 JSONL 各取一道题，使用服务默认的 SDK 验证两个评测接口。
 
 ```bash
-python3 - <<'PY'
+python3 - <<'PYTHON'
+import json
+from urllib.request import urlopen
 from tools.evaluate_versions import evaluate, tasks
 
-items = {(suite, row["id"]): (row, groups) for suite, row, groups in tasks()}
-for suite, task_id in [("HumanEval", 11), ("ClassEval", 48)]:
-    task, groups = items[suite, task_id]
-    report = evaluate("http://127.0.0.1:8080", "1.2.1", suite, task, groups,
-                      timeout=60, warnings=True)
-    print(suite, report["id"], report["version"], report["passed"], report["groups"])
-PY
+url = "http://127.0.0.1:8080"
+with urlopen(url + "/versions") as response:
+    sdk = json.load(response)["default"]
+for suite, row, groups in tasks():
+    if (suite, row["id"]) in {("HumanEval", 11), ("ClassEval", 48)}:
+        report = evaluate(url, sdk, suite, row, groups, timeout=60)
+        print(suite, row["id"], report["passed"], groups)
+PYTHON
 ```
 
-依次输出数据集名、题号、SDK 版本、整题是否通过和测试组数。
-
-```text
-HumanEval 11 1.2.1 True 1
-ClassEval 48 1.2.1 True 4
-```
+两题应均返回 `True`。HumanEval 11 有一组测试，ClassEval 48 有四组。
 
 ## Harbor
 
-Harbor 根据任务目录中的 Dockerfile 选择基础镜像。要使用 `2.1.0`，即使 SDK 选用 `1.0.0`，也要先生成该版本的任务。
-
-- **指定 SDK**　`build/harbor/<SDK>/tasks/` 中的任务使用 `cangjie-toolchain:local`，与 HTTP 沙箱共用判分程序。
-- **原版镜像**　顶层 [`tasks/`](../tasks/) 中的 248 个任务使用 `cjhcoder7/cangjiebench:1.0.0`，提交代码与测试文件分开编译。
-
-工具链镜像不含参考解和测试。拉取镜像后，先添加生成任务所需的本地标签。任务生成器需要 Python 3.8 或更高版本。下面的 `uv` 命令为 Harbor 0.28.0 选用 Python 3.12。
+[快速开始](../README_zh.md#harbor)可直接运行 [`tasks/`](../tasks/) 下的任务。使用其他 SDK 时，先用 Python 3.8+ 生成对应版本的任务。
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.1.0
-docker tag cjhcoder7/cangjiebench:2.1.0 cangjie-toolchain:local
+docker pull cjhcoder7/cangjiebench:latest
+docker tag cjhcoder7/cangjiebench:latest cangjie-toolchain:local
 
-sdk=1.2.1
+sdk=1.1.5
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
-python3 tools/build_tasks.py --check --sdk-version "$sdk"
 uv run --python 3.12 --with harbor==0.28.0 harbor run \
-  --path "build/harbor/$sdk/tasks/humaneval-11" \
-  --agent oracle --env docker --n-concurrent 1 --yes
+  --path "build/harbor/$sdk/tasks/humaneval-11" --agent oracle --env docker --yes
 ```
 
-使用 `oracle` 验证参考解时，预期得分为 **1.0**。将任务名换成 `classeval-48` 即可验证类实现题。逐组结果保存在任务日志的 `verifier/groups.json`。
-
-判分程序为每组测试设置 600 秒的上限。Harbor 还对整个验证阶段计时，[HumanEval](../tools/harbor/humaneval/task.toml.in) 为 120 秒，[ClassEval](../tools/harbor/classeval/task.toml.in) 为 600 秒。
-
-升级工具链镜像后，请重新执行 `docker tag`，让 `cangjie-toolchain:local` 指向新镜像。切换 SDK 时，修改 `sdk` 并重新运行生成命令。各版本的任务分别保存，仓库中的 `tasks/` 保持不变。
+生成结果保存在 `build/harbor/<SDK>/tasks/`，不会覆盖 `tasks/`。用 `oracle` 验证参考解时，预期得分为 **1.0**。逐组结果见任务日志 `verifier/groups.json`。
 
 ## 接口说明
 
-服务地址为 `http://127.0.0.1:8080`。POST 请求使用 JSON 格式，并设置 `Content-Type: application/json`。
+服务地址为 `http://127.0.0.1:8080`。POST 请求使用 `application/json`，必填字段为源码 `solution` 和每组编译、运行共用的时限 `timeout`（秒）。
 
-- `GET /versions` 返回默认 SDK（`default`）、已安装的版本（`versions`）和配套的 `stdx` 版本。
-- `POST /run_code` 运行带有 `main` 的完整程序，成功时 `output` 为程序的标准输出。
-- `POST /evaluate_humaneval` 评测函数实现，`passed` 表示是否通过全部测试。
-- `POST /evaluate_classeval` 评测类实现，`passed` 表示整题结果，`run_result.status` 列出各组结果。
+| 接口 | 输入与结果 |
+|:--|:--|
+| `GET /versions` | 返回默认 SDK、已安装版本和配套的 stdx |
+| `POST /run_code` | 提交含 `main` 的程序，从 `output` 读取标准输出 |
+| `POST /evaluate_humaneval` | 提交整数题号 `id` 和函数实现 |
+| `POST /evaluate_classeval` | 提交整数题号 `id` 和类实现 |
 
-所有 POST 请求都需包含源码 `solution` 和超时时间 `timeout`（秒）。编译和运行共用同一时间上限，按测试组单独计时。两个评测接口还需提供题号 `id`，由沙箱追加测试代码。
+两个评测接口都以 **`passed`** 表示整题是否通过，`run_result.status` 给出各组结果。ClassEval 的 `main_function_passed` 仅表示最后一组。失败时查看 `failure_kind` 和 `run_result.stderr`。
 
-可选字段 `sdk_version` 用于[指定本次请求的 SDK](./docker_zh.md#切换仓颉版本)。设置 `"include_warnings": true` 后，`run_result.warnings` 会按组返回编译警告。
-
-**题号兼容性**　`2.1.0` 中两个数据集均使用整数题号，ClassEval 仍兼容数字字符串。向 `2.0.0` 提交 ClassEval 题号时请使用字符串，如 `"48"`。[批量评测脚本](../tools/evaluate_versions.py)在整数题号查找失败时会用字符串重试，输出仍保留整数题号。
-
-**如何判断是否通过**
-
-ClassEval 只有所有组都通过时才返回 `passed: true`。`main_function_passed` 只代表最后一组。下面的响应节选中，第一组失败，整题得分为 0。
-
-```json
-{
-  "passed": false,
-  "main_function_passed": true,
-  "failure_kind": "test_failure",
-  "run_result": {
-    "status": [false, true, true],
-    "failure_kind": ["test_failure", "passed", "passed"],
-    "return_code": [1, 0, 0]
-  }
-}
-```
-
-排查失败时，先查看 `failure_kind`，再按组检查 `run_result.stderr` 和 `run_result.stdout`。如果提示 `missing_dataset_item`，请核对数据集和题号。例如，评测 ClassEval 48 时应向 `/evaluate_classeval` 提交 `"id": 48`。
+可用 `sdk_version` [切换 SDK](./docker_zh.md#切换仓颉版本)，用 `"include_warnings": true` 在 `run_result.warnings` 中查看编译警告。
 
 ## 比对所有版本
 
-在仓库根目录运行以下命令，并保持包含全部 11 个 SDK 和 stdx 的 HTTP 沙箱运行。批量检查在工具链容器中直接调用 Harbor 验证器，省去逐题启动 Harbor CLI 的开销。此命令仅用于仓库中可信的参考解。
+启动包含全部 SDK 和 stdx 的 HTTP 沙箱后，执行以下命令。批量脚本在工具链容器内直接调用 Harbor 验证器，仅用于仓库中的可信参考解。
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.1.0
+docker pull cjhcoder7/cangjiebench:latest
 mkdir -p build/check
 for sdk in $(python3 -c 'import json; print(*json.load(open("docker/sdk/versions.json")))'); do
   python3 tools/build_tasks.py --write --sdk-version "$sdk" || exit 1
@@ -148,7 +92,7 @@ done
 
 python3 tools/evaluate_versions.py --jobs 8 --warnings > build/check/http.jsonl
 docker run --rm -v "$PWD/build/harbor:/tasks:ro" \
-  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:2.1.0 \
+  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:latest \
   python /check.py /tasks --jobs 8 > build/check/harbor.jsonl
 
 python3 tools/compare_evaluations.py build/check/http.jsonl build/check/harbor.jsonl \

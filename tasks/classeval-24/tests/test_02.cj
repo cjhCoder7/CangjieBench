@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_multiply() {
     if (ComplexCalculator.multiply(ComplexNumber(1.0, 2.0), ComplexNumber(3.0, 4.0)) != ComplexNumber(-5.0, 10.0)) {
         throw Exception("Test failed!")

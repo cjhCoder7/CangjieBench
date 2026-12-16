@@ -1,4 +1,3 @@
-import std.math.trunc
 
 main(){
     if (any_int(2.0, 3.0, 1.0) != true) {

@@ -1,3 +1,4 @@
+
 main() {
     if (choose_num(12, 15) != 14) {
         throw Exception("Test Failed!")

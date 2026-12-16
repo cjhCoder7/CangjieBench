@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (parse_nested_parens('(()()) ((())) () ((())()())') != ArrayList<Int64>([2, 3, 1, 3])) {

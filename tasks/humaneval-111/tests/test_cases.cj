@@ -1,4 +1,3 @@
-import std.collection.HashMap
 
 main() {
     if (histogram("a b b a") != HashMap<String, Int64>([("a", 2), ("b", 2)])) {

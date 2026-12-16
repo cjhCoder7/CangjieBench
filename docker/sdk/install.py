@@ -43,7 +43,8 @@ def install(root, versions):
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(install_one, dict.fromkeys(versions)))
-    (root / "default").write_text(versions[0])
+    latest = max(versions, key=lambda version: tuple(map(int, version.split("."))))
+    (root / "default").write_text(latest)
 
 
 if __name__ == "__main__":

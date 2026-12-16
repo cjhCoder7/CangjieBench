@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (max_element(ArrayList<Int64>([1, 2, 3])) != 3) {

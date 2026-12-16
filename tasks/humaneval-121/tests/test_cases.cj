@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (solution(ArrayList<Int64>([5, 8, 7, 1])) != 12) {

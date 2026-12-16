@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.time.DateTime
-
 func test_check_course_conflict_1() {
     let classroom = Classroom(1)
     let existing_course = Course('math', '2023/09/01 09:00', '2023/09/01 10:00')

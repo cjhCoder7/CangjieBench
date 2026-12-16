@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-
 func test_add_currency_rate_1() {
     let cc = CurrencyConverter()
     cc.add_currency_rate("KRW", 1308.84)

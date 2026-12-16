@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_add_item() {
     let vendingMachine = VendingMachine()
     vendingMachine.add_item("Coke", 1.25, 10)

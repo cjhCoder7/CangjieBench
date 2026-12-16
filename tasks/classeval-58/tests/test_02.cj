@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-import std.convert.Parsable
-
 func test_check_won() {
     let minesweeper_game = MinesweeperGame(3, 1)
     var minesweeper_map = ArrayList<ArrayList<String>>()

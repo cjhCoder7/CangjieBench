@@ -1,6 +1,3 @@
-import std.time.DateTime
-import std.math.round
-
 func test_add_seconds_1() {
     let timeutils = TimeUtils()
     let expected = timeutils.datetime.addSeconds(600).format("HH:mm:ss")

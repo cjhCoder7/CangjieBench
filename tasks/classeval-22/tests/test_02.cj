@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_get_students_by_major() {
     let registration_system = ClassRegistrationSystem()
     var student1 = HashMap<String, String>()

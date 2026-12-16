@@ -1,3 +1,4 @@
+
 main(){
     if (largest_divisor(3) != 1) {
         throw Exception("Test failed!")

@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_calculate_method_1() {
     let result = ExpressionCalculator._calculate(Decimal.parse("2"), Decimal.parse("3"), "+")
     if (result.toFloat64() != 5.0) {

@@ -1,6 +1,3 @@
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_extract_email_1() {
     let ru = RegexUtils()
     let res = ru.extract_email("abcdefg@163.com ygusyfysy@126.com wljduyuv@qq.com")

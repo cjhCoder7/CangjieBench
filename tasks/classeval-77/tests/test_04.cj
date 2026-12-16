@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-
 func test_snake() {
     let snake = Snake(100, 100, 1, ArrayList<Int64>([51, 51]))
     if (snake.length != 1) {

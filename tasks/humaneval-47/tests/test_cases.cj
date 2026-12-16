@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main(){
     if (median(ArrayList<Int64>([3, 1, 2, 4, 5])) != 3.0) {

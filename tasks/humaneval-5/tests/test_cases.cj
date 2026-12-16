@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (intersperse(ArrayList<Int64>([]), 7) != ArrayList<Int64>([])) {

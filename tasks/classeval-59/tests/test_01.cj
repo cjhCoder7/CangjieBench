@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.time.DateTime
-import std.math.abs
-
 func test_book_ticket_1() {
     let system = MovieBookingSystem()
     system.add_movie("Batman", 49.9, "2023/01/01 17:05", "2023/01/01 19:25", 3)

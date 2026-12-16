@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_delete_1() {
     let where_condition = HashMap<String, String>()
     where_condition["name"] = "Tom"

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (match_parens(ArrayList<String>(["()(", ")"])) != "Yes") {

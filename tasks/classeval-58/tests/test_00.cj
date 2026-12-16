@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-import std.convert.Parsable
-
 func test_generate_mine_sweeper_map() {
     let minesweeper_game = MinesweeperGame(3, 2)
     let length = minesweeper_game.minesweeper_map.size

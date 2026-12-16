@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_get_primes_1() {
     let cs = ChandrasekharSieve(20)
     cs.generate_primes()

@@ -1,5 +1,3 @@
-import std.math.*
-
 func test_calculate_annulus_area() {
     let areaCalculator = AreaCalculator(2.0)
     let annulus_area = areaCalculator.calculate_annulus_area(1.0, 3.0)

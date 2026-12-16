@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.unicode.UnicodeStringExtension
-
 func test_AutomaticGuitarSimulator() {
     var context = AutomaticGuitarSimulator("C53231323")
     var play_list = context.interpret()

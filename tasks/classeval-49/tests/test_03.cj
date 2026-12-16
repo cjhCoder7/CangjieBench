@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_withdraw_resume() {
     let jobMarketplace = JobMarketplace()
     var resume = Resume("Tom", ArrayList<String>(["skill1", "skill2"]), "experience")

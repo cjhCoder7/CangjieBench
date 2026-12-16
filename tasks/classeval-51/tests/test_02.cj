@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
-
 func test_kappacalculator() {
     let matrix1 = ArrayList<ArrayList<Int64>>()
     matrix1.add(ArrayList<Int64>([2, 1, 1]))

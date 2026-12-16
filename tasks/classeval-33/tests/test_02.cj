@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
-
 func test_fidelity_promo_1() {
     let customer = Customer('John Doe', 1000)
     let cart = ArrayList<Product>()

@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main(){
     var result = get_row(ArrayList<ArrayList<Int64>>([ArrayList<Int64>([1,2,3,4,5,6]), ArrayList<Int64>([1,2,3,4,1,6]), ArrayList<Int64>([1,2,3,4,5,1])]), 1)

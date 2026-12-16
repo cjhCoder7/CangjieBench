@@ -1,7 +1,3 @@
-import std.convert.Formattable
-import std.convert.Parsable
-import std.convert.RadixConvertible
-
 func test_decimal_to_binary() {
     if (NumberConverter.decimal_to_binary(42423) != "1010010110110111") {
         throw Exception("Test failed!")

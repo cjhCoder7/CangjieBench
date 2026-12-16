@@ -1,4 +1,3 @@
-import std.convert.Parsable
 
 main() {
     if (digits(5) != 5) {

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (words_string("Hi, my name is John") != ArrayList<String>(["Hi", "my", "name", "is", "John"])) {

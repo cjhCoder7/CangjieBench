@@ -1,9 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-import std.sort.sort
-import std.math.sqrt
-
 func test_main() {
     if (abs(Statistics3.median(ArrayList<Int64>([1, 2, 3, 4])) - 2.5) > 0.000001) {
         throw Exception("Test failed!")

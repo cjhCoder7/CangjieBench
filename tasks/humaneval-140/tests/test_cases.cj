@@ -1,3 +1,4 @@
+
 main() {
     if (fix_spaces("Example") != "Example") {
         throw Exception("Test Failed!")

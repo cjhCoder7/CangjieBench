@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_move_1() {
     let initial_state = ArrayList<ArrayList<Int64>>()
     initial_state.add(ArrayList<Int64>([2, 3, 4]))

@@ -18,7 +18,7 @@
 以 ClassEval 48 为例，以下四种格式均使用整数 `48`。
 
 - **JSONL**　在 `ClassEval_Cangjie.jsonl` 中查找 `"id": 48`。
-- **HTTP**　向 `/evaluate_classeval` 提交 `"id": 48`。旧版客户端参见[题号兼容性说明](../docs/evaluation_zh.md#接口说明)。
+- **HTTP**　向 [`/evaluate_classeval`](../docs/evaluation_zh.md#接口说明) 提交 `"id": 48`。
 - **Harbor**　[任务元数据](../tasks/classeval-48/task.toml)中的 `suite` 为 `"ClassEval"`，`source_id` 为 `48`。
 - **Pass@10**　从文件名或 `dataset` 字段确定数据集，题号见 `id` 或 `task_id`。
 

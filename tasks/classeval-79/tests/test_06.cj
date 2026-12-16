@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_main() {
     let sql = SQLGenerator("table1")
     if (sql.select(fields: ArrayList<String>(["field1", "field2"]), condition: "field3 = value1") != "SELECT field1, field2 FROM table1 WHERE field3 = value1;") {

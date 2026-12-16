@@ -1,5 +1,3 @@
-import std.math.*
-
 func test_calculate_cylinder_area() {
     let areaCalculator = AreaCalculator(2.0)
     let cylinder_area = areaCalculator.calculate_cylinder_area(2.0)

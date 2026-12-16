@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_subtract() {
     if (ComplexCalculator.subtract(ComplexNumber(1.0, 2.0), ComplexNumber(3.0, 4.0)) != ComplexNumber(-2.0, -2.0)) {
         throw Exception("Test failed!")

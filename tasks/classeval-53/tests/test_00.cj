@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.regex.Regex
-
 func test_add_word_1() {
     let longestWord = LongestWord()
     longestWord.add_word("hello")

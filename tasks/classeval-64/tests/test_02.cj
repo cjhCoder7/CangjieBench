@@ -1,7 +1,3 @@
-import std.convert.Formattable
-import std.convert.Parsable
-import std.convert.RadixConvertible
-
 func test_decimal_to_octal() {
     if (NumberConverter.decimal_to_octal(42423) != "122667") {
         throw Exception("Test failed!")

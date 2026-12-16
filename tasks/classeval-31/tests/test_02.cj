@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.math.sqrt
-import std.math.exp
-import std.math.abs
-
 func test_kurtosis() {
     let res = DataStatistics4.kurtosis(ArrayList<Float64>([1.0, 2.0, 5.0]))
     if (abs(res - (-1.5000000000000002)) > 0.01) {

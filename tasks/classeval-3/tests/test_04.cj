@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_factorial_1() {
     let res = ArrangementCalculator.factorial(4)
     if (res != 24) {

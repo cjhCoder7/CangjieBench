@@ -1,6 +1,3 @@
-import std.net.IPAddress
-import std.fs.File
-
 func test_get_hostname_1() {
     let result = IpUtil.get_hostname("110.242.68.3")
     if (result != None) {

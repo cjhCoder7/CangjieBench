@@ -1,4 +1,4 @@
-FROM cangjie-toolchain:local
+FROM ${image}
 
 ENV CANGJIE_VERSION=${sdk_version} CANGJIE_HOME=/opt/cangjie/${sdk_version}/cangjie
 ENV PATH="$${CANGJIE_HOME}/bin:$${CANGJIE_HOME}/tools/bin:$${PATH}" \

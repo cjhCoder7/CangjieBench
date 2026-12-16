@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (derivative(ArrayList<Int64>([3, 1, 2, 4, 5])) != ArrayList<Int64>([1, 4, 12, 20])) {

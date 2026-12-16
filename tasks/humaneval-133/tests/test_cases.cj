@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.ceil
 
 main() {
     if (sum_squares(ArrayList<Float64>([1.0, 2.0, 3.0])) != 14) {

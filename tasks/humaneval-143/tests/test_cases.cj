@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (words_in_sentence("This is a test") != "is") {

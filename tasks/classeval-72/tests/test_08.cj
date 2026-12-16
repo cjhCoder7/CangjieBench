@@ -1,6 +1,3 @@
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_validate_phone_number_1() {
     let ru = RegexUtils()
     let res = ru.validate_phone_number("123-456-7890")

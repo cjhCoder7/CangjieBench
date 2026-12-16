@@ -1,10 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-import std.math.sqrt
-import std.math.log
-import std.math.pow
-
 func test_compute_idf_weight_dict_1() {
     let num_dict = HashMap<String, Float64>()
     num_dict["key1"] = 0.1

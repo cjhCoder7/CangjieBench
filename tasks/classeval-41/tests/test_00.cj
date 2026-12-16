@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_make_move_1() {
     let board_size = 10
     let gomokuGame = GomokuGame(board_size)

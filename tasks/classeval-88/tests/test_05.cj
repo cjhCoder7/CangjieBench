@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.math.numeric.round
-import std.math.abs
-
 func test_tricalculator() {
     let tricalculator = TriCalculator()
     if (abs(tricalculator.cos(60.0) - 0.5) > 0.000001) {

@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.time.DateTime
-
 func test_add_course_1() {
     let classroom = Classroom(1)
     let course = Course('math', '2023/09/01 09:00', '2023/09/01 11:00')

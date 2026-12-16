@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_transform_1() {
     let result = ExpressionCalculator.transform("2 + 3 * 4")
     if (result != "2+3*4") {

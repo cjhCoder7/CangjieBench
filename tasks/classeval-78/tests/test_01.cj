@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.regex.Regex
-import std.unicode.UnicodeStringExtension
-
 func test_count_words_1() {
     let ss = SplitSentence()
     let cnt = ss.count_words("abc def")

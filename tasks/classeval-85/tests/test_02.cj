@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_get_mode_1() {
     let t = Thermostat(20.0, 25.0, "heat")
     if (t.get_mode() != "heat") {

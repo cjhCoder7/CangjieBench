@@ -17,7 +17,7 @@ jobs:
         run: python tools/build_tasks.py --check
       - name: Check shell scripts
         run: |
-          for script in sandbox/compile.sh tools/build_images.sh tools/harbor/test.multi.sh tools/harbor/*/test.sh tools/harbor/solve.sh.in; do
+          for script in sandbox/compile.sh tools/build_images.sh tools/harbor/test.sh tools/harbor/solve.sh.in; do
             bash -n "$script"
           done
       - name: Check figures against the published results

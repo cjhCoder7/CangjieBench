@@ -1,7 +1,3 @@
-import std.convert.Parsable
-import std.convert.Formattable
-import std.collection.ArrayList
-
 func test_get_octets_1() {
     let ipaddress = IPAddress("10.10.10.10")
     let result = ipaddress.get_octets()

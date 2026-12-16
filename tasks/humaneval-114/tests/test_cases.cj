@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (minSubArraySum(ArrayList<Int64>([2, 3, 4, 1, 2, 4])) != 1) {

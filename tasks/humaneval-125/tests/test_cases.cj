@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (split_words("Hello world!") != ArrayList<String>(["Hello", "world!"])) {

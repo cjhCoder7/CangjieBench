@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main() {
     if (move_one_ball(ArrayList<Int64>([3, 4, 5, 1, 2])) != true) {

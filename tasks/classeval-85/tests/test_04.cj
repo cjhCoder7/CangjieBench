@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_auto_set_mode_1() {
     let t = Thermostat(20.0, 25.0, "heat")
     t.auto_set_mode()

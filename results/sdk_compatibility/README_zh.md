@@ -4,7 +4,7 @@
 
 ## 2.1.0 发布验证
 
-在 Linux x86-64 上，HTTP 沙箱与 Harbor 验证器分别使用 11 个 SDK 及配套的 stdx 运行参考解。每个 SDK 执行 590 组测试，两种方式各自执行的 **6,490 组测试**均通过。[模型成绩](../README_zh.md#首次通过率)仍来自论文中使用 SDK 1.0.0 的实验。
+HTTP 沙箱和 Harbor 验证器在 Linux x86-64 上分别使用 11 个 SDK 及配套的 stdx 运行参考解。每个 SDK 执行 590 组测试，两端各 **6,490 组**，全部通过。
 
 - [HTTP 与 Harbor 一致性报告](./alignment.md)分别说明批量验证和 Harbor CLI 抽查的范围。
 - [编译警告](./alignment.md#编译警告)按 SDK 统计出现警告的测试组数。
@@ -12,7 +12,7 @@
 
 ## 早期标准库评测
 
-2026 年 12 月 16 日，[HTTP 评测脚本](../../tools/evaluate_versions.py)使用[官方下载列表](https://cangjie-lang.cn/download/1.2.1)中从 1.0.0 到 1.2.1 的 11 个非 Beta 版 SDK，逐一评测 164 道 HumanEval 和 84 道 ClassEval 的参考解。每个 SDK 仅使用自带的标准库运行 590 组测试。评测并发数为 28，每组限时 600 秒。脚本核对响应头中的 SDK 版本、测试组数、退出码和评测结果。
+2026 年 12 月 16 日，[HTTP 评测脚本](../../tools/evaluate_versions.py)使用 [11 个稳定版 SDK](../../docker/sdk/versions.json) 的内置标准库评测全部 248 份参考解。评测并发数为 28，每组限时 600 秒。
 
 [逐版本汇总](./summary.csv) · [逐题记录及首次失败情况](./tasks.csv) · [构建选项](../../docs/docker_zh.md#从源码构建)
 

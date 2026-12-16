@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (double_the_difference(ArrayList<Float64>([])) != 0) {

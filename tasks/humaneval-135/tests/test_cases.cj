@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (can_arrange(ArrayList<Int64>([1, 2, 4, 3, 5])) != 3) {

@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.math.sqrt
-import std.math.exp
-import std.math.abs
-
 func test_pdf() {
     let res = DataStatistics4.pdf(ArrayList<Float64>([1.0, 2.0, 3.0]), 1.0, 1.0)
     let expected = ArrayList<Float64>([0.3989422804014327, 0.24197072451914337, 0.05399096651318806])

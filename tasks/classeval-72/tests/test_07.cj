@@ -1,6 +1,3 @@
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_split_sentences_1() {
     let ru = RegexUtils()
     let res = ru.split_sentences("Aaa. Bbbb? Ccc!")

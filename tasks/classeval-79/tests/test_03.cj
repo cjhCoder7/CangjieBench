@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_delete() {
     let sql = SQLGenerator("table1")
     let result = sql.delete("field1 = value1")

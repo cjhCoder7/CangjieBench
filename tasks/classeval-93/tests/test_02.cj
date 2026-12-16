@@ -1,10 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-import std.math.sqrt
-import std.math.log
-import std.math.pow
-
 func test_n_similarity_1() {
     let vector_list1 = ArrayList<ArrayList<Float64>>([ArrayList<Float64>([1.0, 0.0]), ArrayList<Float64>([0.0, 1.0])])
     let vector_list2 = ArrayList<ArrayList<Float64>>([ArrayList<Float64>([0.0, 0.0]), ArrayList<Float64>([1.0, 1.0])])

@@ -1,6 +1,3 @@
-import std.time.DateTime
-import std.math.round
-
 func test_string_to_datetime_1() {
     let timeutils = TimeUtils()
     let expected = DateTime.of(year: 2001, month: 7, dayOfMonth: 18, hour: 1, minute: 1, second: 1)

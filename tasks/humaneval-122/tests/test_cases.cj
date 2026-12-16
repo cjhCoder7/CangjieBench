@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (add_elements(ArrayList<Int64>([1, -2, -3, 41, 57, 76, 87, 88, 99]), 3) != -4) {

@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_get_host_1() {
     let urlhandler = URLHandler("https://www.baidu.com/s?wd=aaa&rsv_spt=1#page")
     let temp = urlhandler.get_host()

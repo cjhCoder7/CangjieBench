@@ -1,3 +1,4 @@
+
 main() {
     if (solve("AsDf") != "aSdF") {
         throw Exception("Test Failed!")

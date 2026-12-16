@@ -1,3 +1,4 @@
+
 main() {
     if (get_closest_vowel("yogurt") != "u") {
         throw Exception("Test Failed!")

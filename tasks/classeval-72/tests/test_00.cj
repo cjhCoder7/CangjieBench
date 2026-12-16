@@ -1,6 +1,3 @@
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_match_1() {
     let ru = RegexUtils()
     let res = ru.match_regex(#'\b\d{3}-\d{3}-\d{4}\b'#, "123-456-7890")

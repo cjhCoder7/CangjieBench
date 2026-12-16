@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.math.pow
-import std.math.abs
-import std.random.Random
 
 main(){
     let r = Random(42)

@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_to_camel_case_1() {
     if (CamelCaseMap._to_camel_case('aaa_bbb') != 'aaaBbb') {
         throw Exception('Test failed!')

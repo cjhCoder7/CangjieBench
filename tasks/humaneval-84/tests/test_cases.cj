@@ -1,4 +1,3 @@
-import std.convert.Formattable
 
 main(){
     if (solve(1000) != "1") {

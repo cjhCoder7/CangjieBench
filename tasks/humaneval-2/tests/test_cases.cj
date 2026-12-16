@@ -1,4 +1,3 @@
-import std.math.fmod
 
 main(){
     if (truncate_number(3.5) != 0.5) {

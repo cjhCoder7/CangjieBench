@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.time.DateTime
-
 func test_send_message() {
     let chat = Chat()
     chat.add_user('John')

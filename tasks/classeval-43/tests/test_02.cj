@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_update_employee() {
     let hr_system = HRManagementSystem()
     hr_system.employees.add(1, Employee('John', 'Manager', 'Sales', 100000))

@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_insert_1() {
     let data = HashMap<String, String>()
     data["name"] = "Tom"

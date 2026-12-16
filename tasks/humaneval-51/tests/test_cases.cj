@@ -1,3 +1,4 @@
+
 main(){
     if (remove_vowels("") != "") {
         throw Exception("Test Failed!")

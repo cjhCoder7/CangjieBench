@@ -1,3 +1,4 @@
+
 main() {
     if (special_factorial(4) != 288) {
         throw Exception("Test Failed!")

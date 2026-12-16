@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_calculate_total_1() {
     let order = Order()
     order.menu.add(Dish("dish1", 10, 5))

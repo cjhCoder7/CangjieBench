@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_check_balanced_brackets() {
     let b = BalancedBrackets("a(b)c")
     if (b.check_balanced_brackets() != true) {

@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
 
 main(){
     if (filter_integers(ArrayList<Any>()) != ArrayList<Int64>()) {

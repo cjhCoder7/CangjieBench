@@ -1,9 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.round
-import std.math.abs
-import std.sort.sort
-
 func test_datastatistics() {
     let ds = DataStatistics()
     let res = ds.mean(ArrayList<Int64>([1, 2, 3, 4, 5]))

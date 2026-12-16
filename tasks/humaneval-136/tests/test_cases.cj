@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (largest_smallest_integers(ArrayList<Int64>([2, 4, 1, 3, 5, 7])) != (Option<Int64>.None, 1)) {

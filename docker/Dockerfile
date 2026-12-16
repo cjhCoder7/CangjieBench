@@ -1,7 +1,7 @@
 FROM python:3.12-bookworm AS sdk
 WORKDIR /workspace
 COPY docker/sdk/ /opt/setup/
-ARG SDK_VERSIONS="1.0.0 1.2.1"
+ARG SDK_VERSIONS=all
 RUN python /opt/setup/install.py "$SDK_VERSIONS" \
     && chmod -R a+rX /opt/cangjie
 

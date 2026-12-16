@@ -1,3 +1,4 @@
+
 main(){
     if (is_simple_power(16, 2) != true) {
         throw Exception("Test Failed!")

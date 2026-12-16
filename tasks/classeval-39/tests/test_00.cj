@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_calculate_1() {
     let expression_calculator = ExpressionCalculator()
     let result = expression_calculator.calculate("2 + 3 * 4")

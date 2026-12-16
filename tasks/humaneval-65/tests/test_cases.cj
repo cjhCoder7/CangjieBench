@@ -1,3 +1,4 @@
+
 main(){
     if (circular_shift(100, 2) != "001") {
         throw Exception("Test Failed!")

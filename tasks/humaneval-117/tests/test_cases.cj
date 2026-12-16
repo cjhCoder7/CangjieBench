@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (select_words("Mary had a little lamb", 4) != ArrayList<String>(["little"])) {

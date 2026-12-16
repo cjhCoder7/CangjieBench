@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_insert() {
     let sql = SQLGenerator("table1")
     var data = HashMap<String, String>()

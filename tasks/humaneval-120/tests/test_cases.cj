@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main() {
     if (maximum(ArrayList<Int64>([-3, -4, 5]), 3) != ArrayList<Int64>([-4, -3, 5])) {

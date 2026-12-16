@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main() {
     if (unique_digits(ArrayList<Int64>([15, 33, 1422, 1])) != ArrayList<Int64>([1, 15, 33])) {

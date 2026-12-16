@@ -1,3 +1,4 @@
+
 main(){
     if (count_upper("aBCdEf") != 1) {
         throw Exception("Test Failed!")

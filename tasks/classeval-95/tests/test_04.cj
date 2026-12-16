@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_change_order_status_1() {
     let warehouse = Warehouse()
     warehouse.add_product(1, "product 1", 10)

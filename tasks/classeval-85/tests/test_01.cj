@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_set_target_temperature_1() {
     let t = Thermostat(20.0, 25.0, "heat")
     t.set_target_temperature(30.0)

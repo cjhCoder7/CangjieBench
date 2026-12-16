@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-
 func test_condition_judge() {
     let fitnessTracker = FitnessTracker(1.8, 45.0, 20, "female")
     if (fitnessTracker.condition_judge() != -1) {

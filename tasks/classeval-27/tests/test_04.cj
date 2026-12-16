@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-
 func test_currencyconverter() {
     let cc = CurrencyConverter()
     let res = cc.convert(64.0, "CNY", "USD")

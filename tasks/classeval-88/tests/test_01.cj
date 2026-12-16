@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.math.numeric.round
-import std.math.abs
-
 func test_factorial_1() {
     let tricalculator = TriCalculator()
     if (tricalculator.factorial(5) != Decimal(120)) {

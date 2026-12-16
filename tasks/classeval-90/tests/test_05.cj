@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_urlhandler() {
     let urlhandler = URLHandler("https://www.baidu.com/s?wd=aaa&rsv_spt=1#page")
     var temp = urlhandler.get_scheme()

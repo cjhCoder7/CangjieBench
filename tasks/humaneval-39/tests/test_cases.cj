@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.sqrt
 
 main(){
     if (prime_fib(1) != 2) {

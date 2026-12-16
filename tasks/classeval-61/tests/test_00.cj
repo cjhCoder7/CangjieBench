@@ -1,6 +1,3 @@
-import std.random.Random
-import std.collection.ArrayList
-
 func test_add_song() {
     let musicPlayer = MusicPlayer()
     musicPlayer.add_song("song1")

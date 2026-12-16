@@ -1,4 +1,3 @@
-import std.collection.HashMap
 
 main(){
     if (encode("TEST") != "tgst") {

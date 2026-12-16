@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_main() {
     let ttt = TicTacToe()
     let moves = ArrayList<ArrayList<Int64>>([ArrayList<Int64>([1, 1]), ArrayList<Int64>([0, 2]), ArrayList<Int64>([2, 2]), ArrayList<Int64>([0, 0]), ArrayList<Int64>([0, 1]), ArrayList<Int64>([2, 1]), ArrayList<Int64>([1, 0]), ArrayList<Int64>([1, 2]), ArrayList<Int64>([2, 0])])

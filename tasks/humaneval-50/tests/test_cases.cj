@@ -1,4 +1,3 @@
-import std.random.Random
 
 main(){
     let r = Random(42)

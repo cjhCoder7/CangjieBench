@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_select_all() {
     let calc = CombinationCalculator(ArrayList<String>(["A"]))
     let result = calc.select_all()

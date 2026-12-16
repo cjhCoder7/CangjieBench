@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
-
 func test_metricscalculator2_1() {
     let (res1, res2) = MetricsCalculator2.mrr((ArrayList<Int64>([1, 0, 1, 0]), 4))
     if (abs(res1 - 1.0) > 0.000001) {

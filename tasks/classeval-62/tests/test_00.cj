@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_construct_stop_word_list() {
     let processor = NLPDataProcessor()
     let stop_word_list = processor.construct_stop_word_list()

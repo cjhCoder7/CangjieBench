@@ -1,3 +1,4 @@
+
 main(){
     if (strlen("") != 0) {
         throw Exception("Test failed!")

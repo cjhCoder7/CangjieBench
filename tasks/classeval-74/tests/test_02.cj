@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_recv_1() {
     let server = Server()
     server.add_white_list(88)

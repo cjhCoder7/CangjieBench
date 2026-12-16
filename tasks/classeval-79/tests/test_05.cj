@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_select_by_age_range() {
     let sql = SQLGenerator("table1")
     let result = sql.select_by_age_range(20, 30)

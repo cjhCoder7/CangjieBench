@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_make_move_1() {
     let ttt = TicTacToe()
     if (ttt.current_player != "X") {

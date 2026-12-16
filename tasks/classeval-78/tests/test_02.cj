@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.regex.Regex
-import std.unicode.UnicodeStringExtension
-
 func test_process_text_file_1() {
     let ss = SplitSentence()
     let cnt = ss.process_text_file("aaa aaaa. bb bbbb bbb? cccc ccccccc cc ccc. dd ddd?")

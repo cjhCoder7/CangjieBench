@@ -1,6 +1,3 @@
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_findall_1() {
     let ru = RegexUtils()
     let res = ru.findall(#'\b\d{3}-\d{3}-\d{4}\b'#, "123-456-7890 abiguygusu 876-286-9876 kjgufwycs 987-762-9767")

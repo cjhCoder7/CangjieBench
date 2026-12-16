@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_count_all_1() {
     let res = ArrangementCalculator.count_all(4)
     if (res != 64) {

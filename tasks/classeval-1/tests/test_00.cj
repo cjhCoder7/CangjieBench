@@ -1,5 +1,3 @@
-import std.math.*
-
 func test_calculate_circle_area() {
     let areaCalculator = AreaCalculator(2.0)
     let circle_area = areaCalculator.calculate_circle_area()

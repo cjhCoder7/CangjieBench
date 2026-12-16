@@ -1,5 +1,3 @@
-import std.math.*
-
 func test_calculate_sphere_area() {
     let areaCalculator = AreaCalculator(2.0)
     let sphere_area = areaCalculator.calculate_sphere_area()

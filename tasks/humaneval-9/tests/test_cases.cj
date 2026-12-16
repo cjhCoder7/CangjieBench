@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (rolling_max(ArrayList<Int64>()) != ArrayList<Int64>()) {

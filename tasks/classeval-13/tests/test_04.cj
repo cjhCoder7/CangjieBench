@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_main() {
     let bookManagement = BookManagement()
     bookManagement.add_book("book1", quantity: 2)

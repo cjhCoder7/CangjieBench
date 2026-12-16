@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main() {
     if (get_odd_collatz(14) != ArrayList<Int64>([1, 5, 7, 11, 13, 17])) {

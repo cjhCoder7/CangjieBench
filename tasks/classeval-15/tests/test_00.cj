@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_match_in_pattern() {
     let boyerMooreSearch = BoyerMooreSearch("ABAABA", "AB")
     if (boyerMooreSearch.match_in_pattern("A") != 0) {

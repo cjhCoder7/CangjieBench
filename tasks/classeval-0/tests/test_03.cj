@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.time.DateTime
-
 func test_AccessGatewayFilter() {
     let agf = AccessGatewayFilter()
     let request1 = HashMap<String, Any>([('path', '/api/data'), ('method', 'GET')])

@@ -1,4 +1,3 @@
-import std.convert.Parsable
 
 main() {
     if (simplify("1/5", "5/1") != true) {

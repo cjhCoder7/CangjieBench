@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_vigenere_decipher() {
     let d = DecryptionUtils("key")
     if (d.vigenere_decipher("ifmmp") != "ybocl") {

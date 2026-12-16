@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_search_jobs() {
     let jobMarketplace = JobMarketplace()
     var jobListing = JobListing("Software Engineer", "ABC Company", ArrayList<String>(["skill1", "skill2"]))

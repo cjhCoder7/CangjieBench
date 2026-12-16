@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main(){
     if (monotonic(ArrayList<Int64>([1, 2, 4, 10])) != true) {

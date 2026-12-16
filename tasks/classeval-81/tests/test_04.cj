@@ -1,9 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-import std.sort.sort
-import std.math.sqrt
-
 func test_correlation_matrix() {
     let input = ArrayList<ArrayList<Int64>>([ArrayList<Int64>([1, 2, 3]), ArrayList<Int64>([4, 5, 6]), ArrayList<Int64>([7, 8, 9])])
     let result = Statistics3.correlation_matrix(input)

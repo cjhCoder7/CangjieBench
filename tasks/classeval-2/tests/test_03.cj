@@ -1,7 +1,3 @@
-import std.collection.*
-import std.reflect.*
-import std.convert.*
-
 func test_convert_type_1() {
     let parser = ArgumentParser()
 

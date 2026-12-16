@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.convert.RadixConvertible
-
 func test_calculate_binary_info() {
     let bdp = BinaryDataProcessor("0110100001100101011011000110110001101111")
     let result = bdp.calculate_binary_info()

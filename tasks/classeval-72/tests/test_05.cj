@@ -1,6 +1,3 @@
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_generate_phone_number_pattern_1() {
     let ru = RegexUtils()
     let pat = ru.generate_phone_number_pattern()

@@ -1,3 +1,4 @@
+
 main(){
     if (digitSum("") != 0) {
         throw Exception("Test Failed!")

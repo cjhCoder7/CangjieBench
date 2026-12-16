@@ -1,10 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-import std.math.sqrt
-import std.math.log
-import std.math.pow
-
 func test_cosine_similarities_1() {
     let vector1 = ArrayList<Float64>([1.0, 1.0])
     let vectors_all = ArrayList<ArrayList<Float64>>([ArrayList<Float64>([1.0, 0.0]), ArrayList<Float64>([1.0, 1.0])])

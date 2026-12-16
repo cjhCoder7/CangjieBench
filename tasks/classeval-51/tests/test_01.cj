@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
-
 func test_fleiss_kappa_1() {
     let matrix = ArrayList<ArrayList<Int64>>()
     matrix.add(ArrayList<Int64>([0, 0, 0, 0, 14]))

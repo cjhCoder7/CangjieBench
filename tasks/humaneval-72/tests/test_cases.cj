@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (will_it_fly(ArrayList<Int64>([3, 2, 3]), 9) != true) {

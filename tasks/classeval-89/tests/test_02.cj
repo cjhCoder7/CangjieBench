@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.random.Random
-import std.convert.Parsable
-
 func test_evaluate_expression_1() {
     let game = TwentyFourPointGame()
     let result = game.evaluate_expression("4+3+6+6")

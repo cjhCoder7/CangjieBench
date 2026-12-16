@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.convert.RadixConvertible
-
 func test_numericentityunescaper() {
     var unescaper = NumericEntityUnescaper()
     var res = unescaper.replace("&#65;&#66;&#67;")

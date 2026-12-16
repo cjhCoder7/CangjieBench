@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_main() {
     let calc = CombinationCalculator(ArrayList<String>(["A", "B", "C", "D"]))
     if (CombinationCalculator.count(4, 2) != 6) {

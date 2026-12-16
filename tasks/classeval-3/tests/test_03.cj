@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_select_all_1() {
     let ac = ArrangementCalculator(ArrayList<Int64>([1, 2, 3]))
     let res = ac.select_all()

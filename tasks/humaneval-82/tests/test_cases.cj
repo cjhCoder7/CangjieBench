@@ -1,3 +1,4 @@
+
 main(){
     if (prime_length("Hello") != true) {
         throw Exception("Test Failed!")

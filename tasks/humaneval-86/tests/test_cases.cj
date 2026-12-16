@@ -1,4 +1,3 @@
-import std.sort.sort
 
 main(){
     if (anti_shuffle("Hi") != "Hi") {

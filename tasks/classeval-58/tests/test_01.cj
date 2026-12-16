@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-import std.convert.Parsable
-
 func test_generate_playerMap() {
     let minesweeper_game = MinesweeperGame(3, 2)
     let result = MinesweeperGame.generate_playerMap(3)

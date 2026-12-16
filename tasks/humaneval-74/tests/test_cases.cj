@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (total_match(ArrayList<String>([]), ArrayList<String>([])) != ArrayList<String>([])) {

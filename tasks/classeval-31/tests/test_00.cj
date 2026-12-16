@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.math.sqrt
-import std.math.exp
-import std.math.abs
-
 func test_correlation_coefficient() {
     let res = DataStatistics4.correlation_coefficient(ArrayList<Float64>([1.0, 2.0, 3.0]), ArrayList<Float64>([4.0, 5.0, 6.0]))
     if (abs(res - 0.9999999999999998) > 0.0000000000000001) {

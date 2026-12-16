@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_add_1() {
     let url_path = UrlPath()
     url_path.add("foo")

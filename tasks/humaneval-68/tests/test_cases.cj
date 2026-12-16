@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (pluck(ArrayList<Int64>([4, 2, 3])) != ArrayList<Int64>([2, 1])) {

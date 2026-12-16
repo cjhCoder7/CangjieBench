@@ -1,6 +1,3 @@
-import std.random.Random
-import std.collection.ArrayList
-
 func test_set_volume() {
     let musicPlayer = MusicPlayer()
     if (musicPlayer.set_volume(50) != true) {

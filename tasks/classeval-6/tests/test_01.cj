@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_get() {
     let a = AvgPartition(ArrayList<Int64>([1, 2, 3, 4]), 2)
     if (a.get(0) != ArrayList<Int64>([1, 2])) {

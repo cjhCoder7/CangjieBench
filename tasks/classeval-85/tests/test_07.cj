@@ -1,5 +1,3 @@
-import std.math.abs
-
 func test_main() {
     let t = Thermostat(20.0, 37.5, "cool")
     if (t.get_target_temperature() != 37.5) {

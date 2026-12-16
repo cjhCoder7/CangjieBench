@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-
 func test_reset_1() {
     let snake = Snake(100, 100, 1, ArrayList<Int64>([51, 51]))
     snake.move(ArrayList<Int64>([1, 1]))

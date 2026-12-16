@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (minPath(ArrayList<ArrayList<Int64>>([ArrayList<Int64>([1, 2, 3]), ArrayList<Int64>([4, 5, 6]), ArrayList<Int64>([7, 8, 9])]), 3) != ArrayList<Int64>([1, 2, 1])) {

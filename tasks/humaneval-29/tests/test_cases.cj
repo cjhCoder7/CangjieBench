@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (filter_by_prefix(ArrayList<String>(), 'john') != ArrayList<String>()) {

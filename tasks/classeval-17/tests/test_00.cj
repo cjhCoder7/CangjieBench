@@ -1,6 +1,3 @@
-import std.time.DateTime
-import std.collection.ArrayList
-
 func test_add_event() {
     let calendar = CalendarUtil()
     calendar.add_event(Event(DateTime.of(year: 2023, month: 1, dayOfMonth: 1, hour: 0, minute: 0), DateTime.of(year: 2023, month: 1, dayOfMonth: 1, hour: 0, minute: 0), DateTime.of(year: 2023, month: 1, dayOfMonth: 1, hour: 1, minute: 0), "New Year"))

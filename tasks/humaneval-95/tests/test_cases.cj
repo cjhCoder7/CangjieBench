@@ -1,4 +1,3 @@
-import std.collection.HashMap
 
 main(){
     if (check_dict_case(HashMap<String, String>([("p","pineapple"), ("b","banana")])) != true) {

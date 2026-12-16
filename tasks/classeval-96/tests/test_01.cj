@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.math.abs
-
 func test_set_city() {
     let weatherSystem = WeatherSystem("New York")
     weatherSystem.set_city("Beijing")

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (do_algebra(ArrayList<String>(["**", "*", "+"]), ArrayList<Int64>([2, 3, 4, 5])) != 37) {

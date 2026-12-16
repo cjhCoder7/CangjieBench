@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.math.abs
-
 func test_fahrenheit_to_celsius() {
     let weatherSystem = WeatherSystem("New York")
     weatherSystem.temperature = 80.6

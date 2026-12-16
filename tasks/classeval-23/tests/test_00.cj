@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_count() {
     if (CombinationCalculator.count(4, 2) != 6) {
         throw Exception("Test failed!")

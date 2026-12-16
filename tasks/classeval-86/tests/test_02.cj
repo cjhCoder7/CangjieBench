@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_is_board_full_1() {
     let ttt = TicTacToe()
     if (ttt.is_board_full() != false) {

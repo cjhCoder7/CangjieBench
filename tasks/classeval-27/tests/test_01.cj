@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-
 func test_get_supported_currencies_1() {
     let cc = CurrencyConverter()
     let res = cc.get_supported_currencies()

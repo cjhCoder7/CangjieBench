@@ -1,6 +1,3 @@
-import std.net.IPAddress
-import std.fs.File
-
 func test_IpUtil() {
     let result1 = IpUtil.is_valid_ipv4("192.168.0.123")
     if (result1 != true) {

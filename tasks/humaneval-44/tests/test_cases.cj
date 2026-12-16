@@ -1,3 +1,4 @@
+
 main(){
     if (change_base(8, 3) != "22") {
         throw Exception("Test Failed!")

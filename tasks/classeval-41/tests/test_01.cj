@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_check_winner_1() {
     let gomokuGame = GomokuGame(10)
     if (gomokuGame.check_winner() != None) {

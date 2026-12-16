@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_check_out_1() {
     let hotel = Hotel("Test Hotel", HashMap<String, Int64>([("single", 3), ("double", 2)]))
     var booked_rooms = HashMap<String, HashMap<String, Int64>>()

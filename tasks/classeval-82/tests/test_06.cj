@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-
 func test_get_stock_value() {
     let tracker = StockPortfolioTracker(10000.0)
     let stock = Stock("AAPL", 150.0, 10)

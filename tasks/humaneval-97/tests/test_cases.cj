@@ -1,4 +1,3 @@
-import std.math.abs
 
 main(){
     if (multiply(148, 412) != 16) {

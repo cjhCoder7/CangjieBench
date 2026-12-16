@@ -2,7 +2,7 @@
 
 [← Home](../README.md) · [中文](./README_zh.md) · [Pass@1](#pass1) · [Compile](#compile-rate) · [Records](#raw-records)
 
-The model scores below come from the paper's experiments with Cangjie SDK 1.0.0. The [multi-SDK comparison](./sdk_compatibility/alignment_en.md) checks HTTP and Harbor grading on reference solutions. The original model scores remain unchanged.
+These scores come from [the paper](../README.md#results). The [multi-SDK comparison](./sdk_compatibility/alignment_en.md) uses reference solutions only.
 
 ## Python reference solutions
 

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (generate_integers(2, 10) != ArrayList<Int64>([2, 4, 6, 8])) {

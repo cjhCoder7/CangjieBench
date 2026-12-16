@@ -1,3 +1,4 @@
+
 main(){
     if (fibfib(2) != 1) {
         throw Exception("Test Failed!")

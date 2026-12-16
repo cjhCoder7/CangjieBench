@@ -1,6 +1,3 @@
-import std.convert.Parsable
-import std.unicode.UnicodeStringExtension
-
 func test_format_string_1() {
     let formatter = NumberWordFormatter()
     if (formatter.format_string("123456") != "ONE HUNDRED AND TWENTY THREE THOUSAND FOUR HUNDRED AND FIFTY SIX ONLY") {

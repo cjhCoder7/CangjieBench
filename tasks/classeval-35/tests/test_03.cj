@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_solve_1() {
     let initialState = ArrayList<ArrayList<Int64>>()
     initialState.add(ArrayList<Int64>([1, 2, 3]))

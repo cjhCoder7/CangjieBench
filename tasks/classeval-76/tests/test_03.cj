@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_all_signed_in_1() {
     let signin_system = SignInSystem()
     signin_system.add_user("user1")

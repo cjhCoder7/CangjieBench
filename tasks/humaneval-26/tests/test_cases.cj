@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
 
 main(){
     if (remove_duplicates(ArrayList<Int64>()) != ArrayList<Int64>()) {

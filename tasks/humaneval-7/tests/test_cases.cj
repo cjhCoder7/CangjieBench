@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (filter_by_substring(ArrayList<String>([]), 'john') != ArrayList<String>([])) {

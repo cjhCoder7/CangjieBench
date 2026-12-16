@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (get_positive(ArrayList<Int64>([-1, -2, 4, 5, 6])) != ArrayList<Int64>([4, 5, 6])) {

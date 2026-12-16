@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
-import std.convert.Formattable
 
 main() {
     if (sort_array(ArrayList<Int64>([1, 5, 2, 3, 4])) != ArrayList<Int64>([1, 2, 4, 3, 5])) {

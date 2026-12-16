@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.min
-import std.collection.max
 
 main(){
     if (rescale_to_unit(ArrayList<Float64>([2.0, 49.9])) != ArrayList<Float64>([0.0, 1.0])) {

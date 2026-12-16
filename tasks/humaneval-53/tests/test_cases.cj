@@ -1,4 +1,3 @@
-import std.random.Random
 
 main(){
     if (add(0, 1) != 1) {

@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_interpolate_2d() {
     let x = ArrayList<Float64>([1.0, 2.0, 3.0])
     let y = ArrayList<Float64>([1.0, 2.0, 3.0])

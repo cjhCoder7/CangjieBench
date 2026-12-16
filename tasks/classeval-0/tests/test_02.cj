@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.time.DateTime
-
 func test_get_jwt_user_1() {
     let agf = AccessGatewayFilter()
     let user = HashMap<String, Any>([('name', 'user1')])

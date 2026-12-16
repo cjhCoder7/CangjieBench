@@ -1,5 +1,3 @@
-import std.math.abs
-import std.math.round
 
 main(){
     if (iscube(1) != true) {

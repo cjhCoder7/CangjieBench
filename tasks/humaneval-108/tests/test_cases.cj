@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (count_nums(ArrayList<Int64>([])) != 0) {

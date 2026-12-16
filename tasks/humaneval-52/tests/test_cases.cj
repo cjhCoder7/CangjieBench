@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (below_threshold(ArrayList<Int64>([1, 2, 4, 10]), 100) != true) {

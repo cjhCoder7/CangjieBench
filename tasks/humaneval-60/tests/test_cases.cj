@@ -1,3 +1,4 @@
+
 main(){
     if (sum_to_n(1) != 1) {
         throw Exception("Test Failed!")

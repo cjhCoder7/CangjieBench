@@ -1,3 +1,4 @@
+
 main(){
     if (vowels_count("abcde") != 2) {
         throw Exception("Test Failed!")

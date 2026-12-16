@@ -1,3 +1,4 @@
+
 main(){
     if (is_happy("a") != false) {
         throw Exception("Test Failed!")

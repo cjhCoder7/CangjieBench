@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_vigenere_cipher() {
     let encryption_utils = EncryptionUtils("key")
     if (encryption_utils.vigenere_cipher("abc") != "kfa") {

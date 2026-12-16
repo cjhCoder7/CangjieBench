@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (eat(5, 6, 10) != ArrayList<Int64>([11, 4])) {

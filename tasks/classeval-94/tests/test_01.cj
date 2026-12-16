@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_insert_coin() {
     let vendingMachine = VendingMachine()
     if (vendingMachine.insert_coin(1.25) != 1.25) {

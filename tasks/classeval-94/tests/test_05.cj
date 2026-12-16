@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_main() {
     let vendingMachine = VendingMachine()
     if (vendingMachine.display_items() != None) {

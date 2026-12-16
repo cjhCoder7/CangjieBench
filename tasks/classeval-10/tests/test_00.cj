@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.convert.RadixConvertible
-
 func test_clean_non_binary_chars() {
     let bdp = BinaryDataProcessor("01101000daf3e4r01100101011011000110110001101111")
     if (bdp.binary_string != "0110100001100101011011000110110001101111") {

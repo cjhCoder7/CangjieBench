@@ -1,3 +1,4 @@
+
 main(){
     if (string_xor('111000', '101010') != '010010') {
         throw Exception("Test Failed!")

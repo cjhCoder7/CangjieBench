@@ -1,4 +1,3 @@
-import std.convert.Formattable
 
 main(){
     if (decimal_to_binary(0) != "db0db") {

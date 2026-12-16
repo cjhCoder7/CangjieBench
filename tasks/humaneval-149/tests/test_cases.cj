@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main() {
     if (sorted_list_sum(ArrayList<String>(["aa", "a", "aaa"])) != ArrayList<String>(["aa"])) {

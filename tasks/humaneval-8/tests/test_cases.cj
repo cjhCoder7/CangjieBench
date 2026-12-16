@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (sum_product(ArrayList<Int64>()) != (0, 1)) {

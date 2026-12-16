@@ -1,4 +1,3 @@
-import std.collection.HashSet
 
 main(){
     if (same_chars("eabcdzzzz", "dddzzzzzzzddeddabc") != true) {

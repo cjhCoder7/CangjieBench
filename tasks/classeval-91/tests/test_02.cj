@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_fix_path_1() {
     let fixed_path = UrlPath.fix_path("/foo/bar/")
     if (fixed_path != "foo/bar") {

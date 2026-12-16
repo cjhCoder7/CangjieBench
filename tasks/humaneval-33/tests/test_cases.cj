@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.sort.sort
 
 main(){
     if (sort_third(ArrayList<Int64>([5, 6, 3, 4, 8, 9, 2])) != ArrayList<Int64>([2, 6, 3, 4, 8, 9, 5])) {

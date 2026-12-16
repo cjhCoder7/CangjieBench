@@ -1,6 +1,3 @@
-import std.time.DateTime
-import std.collection.ArrayList
-
 func test_get_available_slots() {
     let calendar = CalendarUtil()
     calendar.events.add(Event(DateTime.of(year: 2023, month: 1, dayOfMonth: 1, hour: 0, minute: 0), DateTime.of(year: 2023, month: 1, dayOfMonth: 1, hour: 0, minute: 0), DateTime.of(year: 2023, month: 1, dayOfMonth: 1, hour: 23, minute: 0), "New Year"))

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (below_zero(ArrayList<Int64>([])) != false) {

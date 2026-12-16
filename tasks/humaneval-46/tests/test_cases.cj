@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (fib4(5) != 4) {

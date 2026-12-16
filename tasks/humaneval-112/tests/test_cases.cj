@@ -1,3 +1,4 @@
+
 main() {
     if (reverse_delete("abcde", "ae") != ("bcd", false)) {
         throw Exception("Test Failed!")

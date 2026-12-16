@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_get_page_1() {
     let data = ArrayList<Int64>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     let page_size = 3

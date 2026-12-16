@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.sort.sort
 
 main() {
     if (by_length(ArrayList<Int64>([2, 1, 1, 4, 5, 8, 2, 3])) != ArrayList<String>(["Eight", "Five", "Four", "Three", "Two", "Two", "One", "One"])) {

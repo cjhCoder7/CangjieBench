@@ -1,3 +1,4 @@
+
 main(){
     if (is_multiply_prime(5) != false) {
         throw Exception("Test Failed!")

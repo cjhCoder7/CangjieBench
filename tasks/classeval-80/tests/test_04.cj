@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_main() {
     let select_result = SQLQueryBuilder.select("users", columns: ArrayList<String>(["id", "name"]), where_condition: HashMap<String, String>([("age", "30")]))
     if (select_result != "SELECT id, name FROM users WHERE age='30'") {

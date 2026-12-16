@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (f(5) != ArrayList<Int64>([1, 2, 6, 24, 15])) {

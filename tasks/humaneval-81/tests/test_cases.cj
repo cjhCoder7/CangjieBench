@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (numerical_letter_grade(ArrayList<Float64>([4.0, 3.0, 1.7, 2.0, 3.5])) != ArrayList<String>(['A+', 'B', 'C-', 'C', 'A-'])) {

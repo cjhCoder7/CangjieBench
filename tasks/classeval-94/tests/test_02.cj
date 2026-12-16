@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_purchase_item() {
     let vendingMachine = VendingMachine()
     vendingMachine.inventory = HashMap<String, Product>()

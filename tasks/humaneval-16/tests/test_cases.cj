@@ -1,5 +1,3 @@
-import std.collection.HashSet
-import std.unicode.UnicodeStringExtension
 
 main(){
     if (count_distinct_characters('') != 0) {

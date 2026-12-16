@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.collection.max
 
 main(){
     if (search(ArrayList<Int64>([5, 5, 5, 5, 1])) != 1) {

@@ -1,6 +1,3 @@
-import std.convert.Parsable
-import std.unicode.UnicodeStringExtension
-
 func test_trans_two_1() {
     let formatter = NumberWordFormatter()
     if (formatter.trans_two("23") != "TWENTY THREE") {

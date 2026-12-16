@@ -18,7 +18,7 @@ Both datasets retain their original nonnegative integer IDs, which can have gaps
 For example, ClassEval 48 uses the integer `48` in all four formats.
 
 - **JSONL** stores `"id": 48` in `ClassEval_Cangjie.jsonl`.
-- **HTTP** accepts `"id": 48` at `/evaluate_classeval`. See [ID compatibility](../docs/evaluation.md#api) for older clients.
+- **HTTP** accepts `"id": 48` at [`/evaluate_classeval`](../docs/evaluation.md#api).
 - **Harbor** stores `suite = "ClassEval"` and `source_id = 48` in the [task metadata](../tasks/classeval-48/task.toml).
 - **Pass@10** identifies the dataset by filename or `dataset` and the task by `id` or `task_id`.
 

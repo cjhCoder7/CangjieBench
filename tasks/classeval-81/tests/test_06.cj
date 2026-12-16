@@ -1,9 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-import std.sort.sort
-import std.math.sqrt
-
 func test_z_score() {
     let result = Statistics3.z_score(ArrayList<Int64>([1, 2, 3, 4]))
     let expected = ArrayList<Float64>([-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225])

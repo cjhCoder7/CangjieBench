@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (get_max_triples(5) != 1) {

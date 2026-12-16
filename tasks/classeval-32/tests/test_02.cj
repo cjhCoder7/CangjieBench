@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_rail_fence_decipher() {
     let d = DecryptionUtils("key")
     if (d.rail_fence_decipher("Hoo!el,Wrdl l", 3) != "Hello, World!") {

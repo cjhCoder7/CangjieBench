@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (pairs_sum_to_zero(ArrayList<Int64>([1, 3, 5, 0])) != false) {

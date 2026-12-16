@@ -1,7 +1,3 @@
-import std.random.Random
-import std.collection.ArrayList
-import std.convert.Parsable
-
 func test_check_winner_1() {
     let blackjackGame = BlackjackGame()
     let player_hand = ArrayList<String>(["2S", "JS", "QS"])

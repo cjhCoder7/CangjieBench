@@ -1,6 +1,3 @@
-import std.convert.Parsable
-import std.unicode.UnicodeStringExtension
-
 func test_parse_more_1() {
     let formatter = NumberWordFormatter()
     if (formatter.parse_more(0) != "") {

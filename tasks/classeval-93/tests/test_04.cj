@@ -1,10 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.math.abs
-import std.math.sqrt
-import std.math.log
-import std.math.pow
-
 func test_vectorutil() {
     let vector_1 = ArrayList<Float64>([1.0, 1.0])
     let vector_2 = ArrayList<Float64>([1.0, 0.0])

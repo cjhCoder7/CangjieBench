@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (exchange(ArrayList<Int64>([1, 2, 3, 4]), ArrayList<Int64>([1, 2, 3, 4])) != "YES") {

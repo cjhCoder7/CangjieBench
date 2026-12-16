@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_arrangementcalculator() {
     let res1 = ArrangementCalculator.count(5, Some(3))
     if (res1 != 60) {

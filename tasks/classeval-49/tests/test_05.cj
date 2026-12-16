@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_get_job_applicants() {
     let jobMarketplace = JobMarketplace()
     var resume = Resume("Tom", ArrayList<String>(["skill1", "skill2"]), "experience")

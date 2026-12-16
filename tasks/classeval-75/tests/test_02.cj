@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.math.abs
-
 func test_view_items_1() {
     let shoppingcart = ShoppingCart()
     shoppingcart.add_item("apple", 1.0, quantity: 5)

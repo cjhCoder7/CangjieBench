@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.convert.RadixConvertible
-
 func test_convert_to_ascii() {
     let bdp = BinaryDataProcessor("0110100001100101011011000110110001101111")
     if (bdp.convert_to_ascii() != "hello") {

@@ -1,3 +1,4 @@
+
 main() {
     if (intersection((1, 2), (2, 3)) != "NO") {
         throw Exception("Test Failed!")

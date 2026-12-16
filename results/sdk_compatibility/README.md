@@ -4,7 +4,7 @@
 
 ## Release 2.1.0
 
-On Linux x86-64, the HTTP sandbox and Harbor verifier each ran 590 test groups per SDK. All **6,490 groups** passed on each path across 11 SDKs with matching stdx libraries. The comparison used reference solutions. The [model scores](../README.md#pass1) come from the paper's experiments with SDK 1.0.0.
+The HTTP sandbox and Harbor verifier each ran 590 test groups per SDK on Linux x86-64. Across 11 SDKs with matching stdx libraries, both passed all **6,490 groups** using the reference solutions.
 
 - The [HTTP and Harbor comparison](./alignment_en.md) covers the batch runs and the separate Harbor CLI checks.
 - The [compiler warning chart](./alignment_en.md#compiler-warnings) shows how many groups issued warnings on each SDK.
@@ -12,7 +12,7 @@ On Linux x86-64, the HTTP sandbox and Harbor verifier each ran 590 test groups p
 
 ## Earlier standard-library run
 
-On 16 December 2026, the [HTTP evaluator](../../tools/evaluate_versions.py) ran 164 HumanEval and 84 ClassEval reference solutions on each of the 11 non-beta SDKs from 1.0.0 through 1.2.1 in the [official download list](https://cangjie-lang.cn/download/1.2.1). Each SDK ran 590 test groups with its bundled standard library. The evaluator checked the version response header, number of groups, exit codes and test outcomes. It used 28 concurrent requests and a 600-second limit per group.
+On 16 December 2026, the [HTTP evaluator](../../tools/evaluate_versions.py) ran all 248 reference solutions with the standard library bundled in each of [11 stable SDKs](../../docker/sdk/versions.json). It used 28 concurrent requests and a 600-second limit per group.
 
 [Summary by version](./summary.csv) · [Individual tasks and first-run failures](./tasks.csv) · [Build options](../../docs/docker.md#build-from-source)
 

@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (sum_squares(ArrayList<Int64>([1, 2, 3])) != 6) {

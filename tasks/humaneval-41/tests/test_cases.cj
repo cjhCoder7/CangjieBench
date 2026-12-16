@@ -1,3 +1,4 @@
+
 main(){
     if (car_race_collision(2) != 4) {
         throw Exception("Test Failed!")

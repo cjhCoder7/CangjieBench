@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-
 func test_is_valid_move_1() {
     let mc = MahjongConnect(ArrayList<Int64>([4, 4]), ArrayList<String>(["a", "b", "c"]))
     var board = ArrayList<ArrayList<String>>()

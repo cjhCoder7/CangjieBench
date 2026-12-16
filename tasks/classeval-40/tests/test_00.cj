@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-
 func test_get_BMI() {
     let fitnessTracker = FitnessTracker(1.8, 70.0, 20, "male")
     if (abs(fitnessTracker.get_BMI() - 21.604938271604937) > 0.000001) {

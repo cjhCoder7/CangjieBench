@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.time.DateTime
 
 func test_remove_user() {
     let chat = Chat()

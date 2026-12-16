@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main(){
     if (smallest_change(ArrayList<Int64>([1, 2, 3, 5, 4, 7, 9, 6])) != 4) {

@@ -1,3 +1,4 @@
+
 main(){
     if (encrypt("hi") != "lm") {
         throw Exception("Test Failed!")

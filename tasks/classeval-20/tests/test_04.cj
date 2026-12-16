@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.time.DateTime
-
 func test_main() {
     let chat = Chat()
     let timestamp = DateTime.now().format("yyyy-MM-dd HH:mm:ss")

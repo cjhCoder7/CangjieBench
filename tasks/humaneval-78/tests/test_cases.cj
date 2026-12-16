@@ -1,3 +1,4 @@
+
 main(){
     if (hex_key("AB") != 1) {
         throw Exception("Test Failed!")

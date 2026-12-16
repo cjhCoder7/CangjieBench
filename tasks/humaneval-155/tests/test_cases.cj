@@ -1,5 +1,3 @@
-import std.math.abs
-import std.convert.Parsable
 
 main() {
     if (even_odd_count(7) != (0, 1)) {

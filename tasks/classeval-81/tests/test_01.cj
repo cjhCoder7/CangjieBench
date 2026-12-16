@@ -1,9 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-import std.sort.sort
-import std.math.sqrt
-
 func test_mode() {
     let result = Statistics3.mode(ArrayList<Int64>([1, 2, 3, 3]))
     let expected = ArrayList<Int64>([3])

@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.math.numeric.round
-import std.math.abs
-
 func test_taylor_1() {
     let tricalculator = TriCalculator()
     if (abs(tricalculator.taylor(60.0, 50) - 0.5) > 0.000001) {

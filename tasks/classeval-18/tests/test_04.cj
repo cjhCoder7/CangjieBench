@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_convert_key_1() {
     let camelize_map = CamelCaseMap()
     if ((camelize_map._convert_key('aaa_bbb') as String) != 'aaaBbb') {

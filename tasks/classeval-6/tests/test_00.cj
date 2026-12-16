@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_setNum() {
     let a = AvgPartition(ArrayList<Int64>([1, 2, 3, 4]), 2)
     if (a.setNum() != (2, 0)) {

@@ -1,7 +1,3 @@
-import std.convert.Formattable
-import std.convert.Parsable
-import std.convert.RadixConvertible
-
 func test_decimal_to_hex() {
     if (NumberConverter.decimal_to_hex(42423) != "a5b7") {
         throw Exception("Test failed!")

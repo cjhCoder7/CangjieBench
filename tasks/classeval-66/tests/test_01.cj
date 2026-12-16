@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.convert.RadixConvertible
-
 func test_is_hex_char_1() {
     let res = NumericEntityUnescaper.is_hex_char(r'0')
     if (res != true) {

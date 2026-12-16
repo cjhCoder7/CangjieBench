@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_remove_stop_words() {
     let processor = NLPDataProcessor()
     let string_list = ArrayList<String>(["This is a test", "This is an apple", "This is the dog"])

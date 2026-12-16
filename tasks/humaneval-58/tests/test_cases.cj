@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashSet
-import std.sort.sort
 
 main(){
     if (common(ArrayList<Int64>([1, 4, 3, 34, 653, 2, 5]), ArrayList<Int64>([5, 7, 1, 5, 9, 653, 121])) != ArrayList<Int64>([1, 5, 653])) {

@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.math.abs
-
 func test_sell_stock() {
     let tracker = StockPortfolioTracker(10000.0)
     tracker.portfolio = ArrayList<Stock>()

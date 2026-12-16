@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_text2int() {
     let w2n = Words2Numbers()
     if (w2n.text2int("thirty-two") != "32") {

@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.math.round
-import std.math.sqrt
-import std.math.abs
-
 func test_get_min_1() {
     let ds2 = DataStatistics2(ArrayList<Float64>([1.0, 2.0, 3.0, 4.0]))
     let res = ds2.get_min()

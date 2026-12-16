@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
 
 main(){
     if (parse_music('') != ArrayList<Int64>()) {

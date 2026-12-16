@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.random.Random
-
 func test_mahjongconnect() {
     let mc = MahjongConnect(ArrayList<Int64>([4, 4]), ArrayList<String>(["a", "b", "c"]))
     if (mc.BOARD_SIZE != ArrayList<Int64>([4, 4])) {

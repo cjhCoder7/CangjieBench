@@ -1,7 +1,3 @@
-import std.collection.ArrayList
-import std.regex.Regex
-import std.unicode.UnicodeStringExtension
-
 func test_split_sentences_1() {
     let ss = SplitSentence()
     let lst = ss.split_sentences("aaa aaaa. bb bbbb bbb? cccc cccc. dd ddd?")

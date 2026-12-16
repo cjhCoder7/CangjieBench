@@ -1,3 +1,4 @@
+
 main(){
     if (is_prime(6) != false) {
         throw Exception("Test failed!")

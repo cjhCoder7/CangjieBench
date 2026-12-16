@@ -1,5 +1,3 @@
-import std.convert.Parsable
-
 func test_add() {
     if (BigNumCalculator.add("12345678901234567890", "98765432109876543210") != "111111111011111111100") {
         throw Exception("Test failed!")

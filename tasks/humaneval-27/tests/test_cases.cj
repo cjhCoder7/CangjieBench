@@ -1,3 +1,4 @@
+
 main(){
     if (flip_case('') != '') {
         throw Exception("Test failed!")

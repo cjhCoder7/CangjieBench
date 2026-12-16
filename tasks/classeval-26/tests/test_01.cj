@@ -1,8 +1,3 @@
-import std.collection.ArrayList
-import std.fs.*
-import std.io.*
-import std.unicode.UnicodeStringExtension
-
 func test_write_csv_1() {
     let file_name = 'read_test.csv'
     let file_path = Path(file_name)

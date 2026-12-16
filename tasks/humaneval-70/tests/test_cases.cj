@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.min
-import std.collection.max
 
 main(){
     if (strange_sort_list(ArrayList<Int64>([1, 2, 3, 4])) != ArrayList<Int64>([1, 4, 2, 3])) {

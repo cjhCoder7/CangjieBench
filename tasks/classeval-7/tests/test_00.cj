@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_clear_expr() {
     let b = BalancedBrackets("a(b)c")
     b.clear_expr()

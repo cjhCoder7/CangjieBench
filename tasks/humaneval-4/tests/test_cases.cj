@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
 
 main(){
     if (((mean_absolute_deviation(ArrayList<Float64>([1.0, 2.0, 3.0])) - 2.0/3.0) >= 1e-6 ) || (2.0/3.0 - mean_absolute_deviation(ArrayList<Float64>([1.0, 2.0, 3.0]))) >= 1e-6) {

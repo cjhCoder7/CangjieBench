@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_compare_1() {
     let expression_calculator = ExpressionCalculator()
     let result = expression_calculator.compare("+", "-")

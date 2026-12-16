@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_caesar_cipher() {
     let encryption_utils = EncryptionUtils("key")
     if (encryption_utils.caesar_cipher("abc", 1) != "bcd") {

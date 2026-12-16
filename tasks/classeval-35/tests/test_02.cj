@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_get_possible_moves_1() {
     let eightPuzzle = EightPuzzle(ArrayList<ArrayList<Int64>>())
     let state = ArrayList<ArrayList<Int64>>()

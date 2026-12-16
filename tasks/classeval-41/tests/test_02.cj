@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_check_five_in_a_row_1() {
     let gomokuGame = GomokuGame(10)
     let moves = [(5, 5), (0, 0), (5, 4), (0, 1), (5, 3), (0, 2), (5, 2), (0, 3), (5, 1)]

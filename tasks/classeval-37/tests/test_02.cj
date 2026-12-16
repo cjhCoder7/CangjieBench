@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_rail_fence_cipher() {
     let encryption_utils = EncryptionUtils("key")
     if (encryption_utils.rail_fence_cipher("abc", 2) != "acb") {

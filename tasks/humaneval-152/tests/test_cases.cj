@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
 
 main() {
     if (compare(ArrayList<Int64>([1, 2, 3, 4, 5, 1]), ArrayList<Int64>([1, 2, 3, 4, 2, -2])) != ArrayList<Int64>([0, 0, 0, 0, 3, 3])) {

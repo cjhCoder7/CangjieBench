@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashSet
-import std.sort.sort
 
 main() {
     if (find_max(ArrayList<String>(["name", "of", "string"])) != "string") {

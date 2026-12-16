@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.sqrt
 
 main(){
     if (factorize(2) != ArrayList<Int64>([2])) {

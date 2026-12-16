@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
-
 func test_mrr_1() {
     let mc2 = MetricsCalculator2()
     let (res1, res2) = MetricsCalculator2.mrr((ArrayList<Int64>([1, 0, 1, 0]), 4))

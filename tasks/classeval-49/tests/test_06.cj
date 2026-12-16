@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_matches_requirements() {
     var resume = Resume("Tom", ArrayList<String>(["skill1", "skill2"]), "experience")
     let requirements = ArrayList<String>(["skill1", "skill2"])

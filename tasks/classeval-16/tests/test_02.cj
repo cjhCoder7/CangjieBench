@@ -1,7 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-import std.convert.Parsable
-
 func test_apply_operator_1() {
     let calculator = Calculator()
     var operand_stack = ArrayList<Float64>([1.0, 2.0, 3.0])

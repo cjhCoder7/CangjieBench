@@ -1,3 +1,4 @@
+
 main() {
     if (file_name_check("example.txt") != "Yes") {
         throw Exception("Test Failed!")

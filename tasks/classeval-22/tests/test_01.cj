@@ -1,6 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-
 func test_register_class() {
     let registration_system = ClassRegistrationSystem()
     let result = registration_system.register_class("John", "CS101")

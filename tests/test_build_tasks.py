@@ -2,11 +2,13 @@
 
 import json
 import os
+import runpy
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from tools import build_tasks
 
@@ -46,7 +48,7 @@ class BuildTests(unittest.TestCase):
         human_metadata = (self.root / "tasks/humaneval-2/task.toml").read_text()
         self.assertIn('suite = "HumanEval"\nsource_id = 2\n', human_metadata)
         test = task / "tests/test_00.cj"
-        self.assertEqual(test.read_text(), "import std.math.abs\n\ntests/55/3.cj\n")
+        self.assertEqual(test.read_text(), cls["test"][0])
         if os.name == "posix":
             self.assertTrue(os.access(task / "solution/solve.sh", os.X_OK))
             self.assertTrue(os.access(task / "tests/test.sh", os.X_OK))
@@ -61,21 +63,37 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(build_tasks.sync(self.root, outputs, write=True)), 1)
         self.assertEqual(extra.read_text(), "stale")
 
+    def test_image_default_is_the_newest_selected_sdk(self):
+        # Use the real SDK manifest without starting any download workers.
+        script = build_tasks.ROOT / "docker/sdk/install.py"
+        with patch("concurrent.futures.ThreadPoolExecutor"):
+            install = runpy.run_path(str(script))["install"]
+            install(self.root, ["all"])
+            default = self.root / "default"
+            self.assertEqual(default.read_text(), build_tasks.DEFAULT_SDK)
+            install(self.root, ["1.0.1", "1.1.5", "1.0.6"])
+            self.assertEqual(default.read_text(), "1.1.5")
+
     def test_versioned_harbor_tasks_are_isolated(self):
         with redirect_stdout(StringIO()):
             original = build_tasks.build(self.root)
-            variants = build_tasks.build(self.root, "1.2.1")
-            target = self.root / "build/harbor/1.2.1"
+            variants = build_tasks.build(self.root, "1.1.5")
+            target = self.root / "build/harbor/1.1.5"
             self.assertEqual(build_tasks.sync(target, variants, write=True), [])
             self.assertEqual(build_tasks.sync(target, variants), [])
         self.assertFalse((self.root / build_tasks.TASKS).exists())
+        latest = build_tasks.DEFAULT_SDK
         for path, content in variants.items():
             self.assertTrue(path.is_relative_to(build_tasks.TASKS))
             if path.name == "Dockerfile":
                 self.assertIn("FROM cangjie-toolchain:local", content)
-                self.assertIn("/opt/cangjie/1.2.1/cangjie", content)
-                self.assertIn("cjhcoder7/cangjiebench:1.0.0", original[path])
-            elif path.name == "test.sh":
+                self.assertIn("/opt/cangjie/1.1.5/cangjie", content)
+                self.assertIn("FROM cjhcoder7/cangjiebench:latest", original[path])
+                self.assertIn(f"CANGJIE_VERSION={latest} ", original[path])
+                self.assertIn(f"/opt/cangjie/{latest}/cangjie", original[path])
+                continue
+            self.assertEqual(content, original[path])
+            if path.name == "test.sh":
                 self.assertIn("/opt/bench/sandbox/verify.py", content)
                 self.assertNotIn("cjc ", content)
             elif path.name.startswith("test_"):
@@ -86,8 +104,6 @@ class BuildTests(unittest.TestCase):
                 if isinstance(test, list):
                     test = test[int(path.stem.split("_")[1])]
                 self.assertEqual(content, test)
-            else:
-                self.assertEqual(content, original[path])
 
     def test_incomplete_source_is_reported(self):
         folder = self.root / "datasets/humaneval/cangjie"

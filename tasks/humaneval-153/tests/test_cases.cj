@@ -1,4 +1,3 @@
-import std.collection.ArrayList
 
 main() {
     if (Strongest_Extension("Watashi", ArrayList<String>(["tEN", "niNE", "eIGHt8OKe"])) != "Watashi.eIGHt8OKe") {

@@ -1,3 +1,4 @@
+
 main(){
     if (string_sequence(0) != '0') {
         throw Exception("Test Failed!")

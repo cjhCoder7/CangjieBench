@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-
 func test_bad_character_heuristic() {
     let boyerMooreSearch = BoyerMooreSearch("ABAABA", "AB")
     let expected = ArrayList<Int64>([0, 3])

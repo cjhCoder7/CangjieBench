@@ -1,9 +1,3 @@
-import std.collection.ArrayList
-import std.collection.HashMap
-import std.regex.Regex
-import std.sort.sort
-import std.unicode.UnicodeStringExtension
-
 func test_calculate_word_frequency() {
     let processor = NLPDataProcessor2()
     let words_list = ArrayList<ArrayList<String>>()

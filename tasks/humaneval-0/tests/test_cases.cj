@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
 
 main(){
     if (hasCloseElements(ArrayList<Float64>([1.0, 2.0, 3.9, 4.0, 5.0, 2.2]), 0.3) != true) {

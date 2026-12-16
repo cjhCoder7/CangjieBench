@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.abs
 
 main() {
     if (prod_signs(ArrayList<Int64>([1, 2, 2, -4])) != -9) {

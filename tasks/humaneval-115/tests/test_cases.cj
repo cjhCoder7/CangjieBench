@@ -1,5 +1,3 @@
-import std.collection.ArrayList
-import std.math.ceil
 
 main() {
     if (max_fill(ArrayList<ArrayList<Int64>>([ArrayList<Int64>([0, 0, 1, 0]), ArrayList<Int64>([0, 1, 0, 0]), ArrayList<Int64>([1, 1, 1, 1])]), 1) != 6) {

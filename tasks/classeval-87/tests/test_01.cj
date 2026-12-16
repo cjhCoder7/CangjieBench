@@ -1,6 +1,3 @@
-import std.time.DateTime
-import std.math.round
-
 func test_get_current_date_1() {
     let timeutils = TimeUtils()
     if (timeutils.get_current_date() != timeutils.datetime.format("yyyy-MM-dd")) {

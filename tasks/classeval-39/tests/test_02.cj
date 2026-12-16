@@ -1,7 +1,3 @@
-import std.math.numeric.Decimal
-import std.regex.Regex
-import std.collection.ArrayList
-
 func test_is_operator_1() {
     if (!ExpressionCalculator.is_operator("+")) {
         throw Exception("Test failed!")

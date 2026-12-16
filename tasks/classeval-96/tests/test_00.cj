@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.math.abs
-
 func test_query() {
     let weatherSystem = WeatherSystem("New York")
     let weather_list = HashMap<String, Weather>()

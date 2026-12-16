@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_is_valid_input() {
     let w2n = Words2Numbers()
     if (w2n.is_valid_input("twenty-five thousand three hundred and forty-two") != true) {

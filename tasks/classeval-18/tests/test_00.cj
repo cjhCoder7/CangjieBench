@@ -1,5 +1,3 @@
-import std.collection.HashMap
-
 func test_getitem_1() {
     let camelize_map = CamelCaseMap()
     camelize_map.__setitem__('first_name', 'John')

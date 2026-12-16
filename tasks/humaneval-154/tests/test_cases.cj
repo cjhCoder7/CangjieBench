@@ -1,3 +1,4 @@
+
 main() {
     if (cycpattern_check("xyzw", "xyw") != false) {
         throw Exception("Test Failed!")

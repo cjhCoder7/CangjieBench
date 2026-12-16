@@ -1,6 +1,3 @@
-import std.collection.HashMap
-import std.collection.ArrayList
-
 func test_add_employee() {
     let hr_system = HRManagementSystem()
     if (hr_system.add_employee(1, "John Doe", "Manager", "HR", 5000) != true) {

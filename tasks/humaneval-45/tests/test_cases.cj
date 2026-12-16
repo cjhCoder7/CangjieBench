@@ -1,3 +1,4 @@
+
 main(){
     if (triangle_area(5.0, 3.0) != 7.5) {
         throw Exception("Test Failed!")

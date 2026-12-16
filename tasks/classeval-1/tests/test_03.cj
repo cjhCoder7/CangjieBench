@@ -1,5 +1,3 @@
-import std.math.*
-
 func test_calculate_sector_area() {
     let areaCalculator = AreaCalculator(1.5)
     let sector_area = areaCalculator.calculate_sector_area(3.1415926)
