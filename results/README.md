@@ -2,7 +2,7 @@
 
 [← Home](../README.md) · [中文](./README_zh.md) · [Pass@1](#pass1) · [Compile](#compile-rate) · [Records](#raw-records)
 
-These scores come from [the paper](../README.md#results). The [multi-SDK comparison](./sdk_compatibility/alignment_en.md) uses reference solutions only.
+The [paper](https://doi.org/10.4230/LIPIcs.ESEM.2026.44) reports these scores for Cangjie SDK `1.0.0`. The [multi-SDK comparison](./sdk_compatibility/alignment_en.md) uses reference solutions only.
 
 ## Python reference solutions
 

@@ -12,9 +12,9 @@
 <p align="center">
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
-    <a href="./docs/docker_zh.md"><img alt="Docker 镜像" src="https://img.shields.io/badge/-Docker-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
-    <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
+    <a href="./docs/docker_zh.md"><img alt="Docker 镜像" src="https://img.shields.io/badge/-Docker-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
+    <a href="./LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/MIT-4a687a.svg"></a>
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 ## 实验结果
 
-CangjieBench 收录了 164 道函数题和 84 道类实现题。每道题有两种评测方式。代码生成要求模型根据题目描述编写仓颉代码，代码翻译则要求模型将给定的 Python 参考解翻译为仓颉代码。
+CangjieBench 收录了 164 道函数题和 84 道类实现题。代码生成任务要求模型根据题目描述，用仓颉实现对应的函数或类。代码翻译任务还提供同一题目的 Python 参考解，要求模型将其翻译成仓颉代码。
 
 论文实验使用仓颉 SDK `1.0.0`。GPT-5 仅凭题目描述解出 **12 道题**，加入[仓颉语法速查表](./prompts/shared/syntax_rule.md)后解出 **125 道**。
 
@@ -42,43 +42,51 @@ CangjieBench 收录了 164 道函数题和 84 道类实现题。每道题有两�
 
 ## 快速开始
 
-以下示例使用 [Docker Hub 最新镜像](./docs/docker_zh.md)（Linux x86-64）和仓颉 SDK `1.2.1`。需要其他版本时，可[切换 SDK](./docs/docker_zh.md#切换仓颉版本)，stdx 会随之切换。
+用 [HTTP 沙箱](#http-沙箱)评测已有代码，或用 [Harbor](#harbor) 评测编程智能体。两种方式均使用 [Docker Hub 镜像](./docs/docker_zh.md)（Linux x86-64）和仓颉 SDK `1.2.1`。
 
 ### HTTP 沙箱
 
-只需 Docker 和 curl，无需克隆仓库。
+只需 Docker 和 curl，无需克隆仓库。先启动沙箱。
 
 ```bash
-docker run --pull=always --rm -d --name cangjie-sandbox \
-  -p 127.0.0.1:8080:8080 -e CANGJIE_VERSION=1.2.1 \
+docker run --pull=always --rm -d \
+  --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 \
+  -e CANGJIE_VERSION=1.2.1 \
   cjhcoder7/cangjie-sandbox:latest
 ```
 
-服务启动后，运行一个输出 `42` 的程序。
+运行一个输出 `42` 的程序。
 
 ```bash
-curl -fsS http://127.0.0.1:8080/run_code \
+url=http://127.0.0.1:8080
+curl -fsS "$url/run_code" \
+  --retry 5 --retry-connrefused \
   -H 'Content-Type: application/json' \
-  -d '{"solution":"main() { println(42) }","timeout":30}'
+  -d '{
+    "solution": "main() { println(42) }",
+    "timeout": 30
+  }'
 ```
 
-响应中的 `output` 应为 `"42\n"`。完成后运行 `docker stop cangjie-sandbox`。
+响应中的 `output` 应为 `"42\n"`。要[评测本地文件](./docs/evaluation_zh.md#评测本地文件)，请保持服务运行。使用完毕后执行 `docker stop cangjie-sandbox`。
 
-[评测本地文件](./docs/evaluation_zh.md#评测本地文件) · [验证参考解](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [接口说明](./docs/evaluation_zh.md#接口说明)
+[验证参考解](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [切换 SDK](./docs/docker_zh.md#切换仓颉版本) · [接口说明](./docs/evaluation_zh.md#接口说明)
 
 ### Harbor
 
-安装 Docker Compose 和 uv 后，在仓库根目录运行 [HumanEval 第 11 题](./datasets/humaneval/cangjie/prompts/11.txt)。
+仓库已包含 [248 个可直接运行的任务](./tasks/)。安装 Docker Compose 和 uv 后，在仓库根目录运行 [HumanEval 第 11 题](./datasets/humaneval/cangjie/prompts/11.txt)。
 
 ```bash
 docker pull cjhcoder7/cangjiebench:latest
-uv run --python 3.12 --with harbor==0.28.0 harbor run \
-  --path tasks/humaneval-11 --agent oracle --env docker --yes
+uv run --python 3.12 --with harbor==0.28.0 \
+  harbor run --path tasks/humaneval-11 \
+  --agent oracle --env docker --yes
 ```
 
-`oracle` 使用参考解，无需模型密钥。预期得分为 **1.0**。将任务名换成 `classeval-48` 可验证类实现题。
+`oracle` 运行参考解，无需模型密钥，预期得分为 **1.0**。将 `humaneval-11` 换成 `classeval-48` 可验证类实现题。
 
-[全部任务](./tasks/) · [Harbor 指南](./docs/evaluation_zh.md#harbor) · [SDK 验证报告](./results/sdk_compatibility/alignment.md)
+[评测指南](./docs/evaluation_zh.md) · [指定 SDK](./docs/evaluation_zh.md#harbor) · [验证报告](./results/sdk_compatibility/alignment.md)
 
 ## 数据与提示词
 

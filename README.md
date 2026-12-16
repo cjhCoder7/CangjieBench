@@ -12,9 +12,9 @@
 <p align="center">
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
-    <a href="./docs/docker.md"><img alt="Docker images" src="https://img.shields.io/badge/-Docker-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
-    <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
+    <a href="./docs/docker.md"><img alt="Docker images" src="https://img.shields.io/badge/-Docker-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
+    <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/MIT-4a687a.svg"></a>
 </p>
 
 <p align="center">
@@ -23,9 +23,9 @@
 
 ## Results
 
-CangjieBench evaluates how well language models implement 164 functions and 84 classes in Cangjie. Each task has two variants. Text-to-Code provides a problem statement. Code-to-Code also provides a Python reference solution to translate into Cangjie.
+CangjieBench tests how well language models implement 164 functions and 84 classes in Cangjie. In Text-to-Code, the model works from a problem statement. In Code-to-Code, it also receives a Python reference solution to translate into Cangjie.
 
-The paper used Cangjie SDK `1.0.0`. GPT-5 solved **12 of 248 tasks** from the problem statements alone. Adding a [Cangjie syntax guide](./prompts/shared/syntax_rule.md) to the prompt raised that number to **125**.
+In the paper's experiments with Cangjie SDK `1.0.0`, GPT-5 solved **12 of 248 tasks** from the problem statements alone. With a [Cangjie syntax guide](./prompts/shared/syntax_rule.md), it solved **125**.
 
 <p align="center">
     <img src="./assets/figures/tasks.svg" width="820" alt="GPT-5 Text-to-Code Pass@1 on 248 tasks. Direct prompting 4.8%, document retrieval 26.2%, code retrieval 33.9%, syntax guide 50.4%, Codex CLI 66.9%.">
@@ -42,43 +42,51 @@ The paper used Cangjie SDK `1.0.0`. GPT-5 solved **12 of 248 tasks** from the pr
 
 ## Quickstart
 
-These examples use the [latest Docker images](./docs/docker.md) for Linux x86-64 and Cangjie SDK `1.2.1`. [Switch SDKs](./docs/docker.md#switch-cangjie-versions) to load a different compiler and its matching stdx libraries.
+Use the [HTTP sandbox](#http-sandbox) to grade existing code or [Harbor](#harbor) to evaluate a coding agent. Both examples use the [Docker Hub images](./docs/docker.md) for Linux x86-64 and Cangjie SDK `1.2.1`.
 
 ### HTTP sandbox
 
-You only need Docker and curl. No local checkout is required.
+This example requires only Docker and curl. You can run it without cloning the repository.
 
 ```bash
-docker run --pull=always --rm -d --name cangjie-sandbox \
-  -p 127.0.0.1:8080:8080 -e CANGJIE_VERSION=1.2.1 \
+docker run --pull=always --rm -d \
+  --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 \
+  -e CANGJIE_VERSION=1.2.1 \
   cjhcoder7/cangjie-sandbox:latest
 ```
 
-Once the server is ready, run a program that prints `42`.
+Run a program that prints `42`.
 
 ```bash
-curl -fsS http://127.0.0.1:8080/run_code \
+url=http://127.0.0.1:8080
+curl -fsS "$url/run_code" \
+  --retry 5 --retry-connrefused \
   -H 'Content-Type: application/json' \
-  -d '{"solution":"main() { println(42) }","timeout":30}'
+  -d '{
+    "solution": "main() { println(42) }",
+    "timeout": 30
+  }'
 ```
 
-Expect `"42\n"` in the `output` field. Run `docker stop cangjie-sandbox` when finished.
+Expect `"42\n"` in the `output` field. Keep the service running to [evaluate a local file](./docs/evaluation.md#evaluate-a-local-file). When finished, run `docker stop cangjie-sandbox`.
 
-[Evaluate a local file](./docs/evaluation.md#evaluate-a-local-file) · [Reference solutions](./docs/evaluation.md#check-both-datasets-with-reference-answers) · [API](./docs/evaluation.md#api)
+[Reference solutions](./docs/evaluation.md#check-both-datasets-with-reference-answers) · [Switch SDKs](./docs/docker.md#switch-cangjie-versions) · [API](./docs/evaluation.md#api)
 
 ### Harbor
 
-With Docker Compose and uv installed, run [HumanEval 11](./datasets/humaneval/cangjie/prompts/11.txt) from the repository root.
+The repository includes [248 ready-to-run tasks](./tasks/). With Docker Compose and uv installed, run [HumanEval 11](./datasets/humaneval/cangjie/prompts/11.txt) from the repository root.
 
 ```bash
 docker pull cjhcoder7/cangjiebench:latest
-uv run --python 3.12 --with harbor==0.28.0 harbor run \
-  --path tasks/humaneval-11 --agent oracle --env docker --yes
+uv run --python 3.12 --with harbor==0.28.0 \
+  harbor run --path tasks/humaneval-11 \
+  --agent oracle --env docker --yes
 ```
 
-The `oracle` agent runs the reference solution without a model API key. Expect a reward of **1.0**. Replace the task name with `classeval-48` to check a class implementation.
+The `oracle` agent runs the reference solution without a model API key. Expect a reward of **1.0**. Replace `humaneval-11` with `classeval-48` to check a class implementation.
 
-[All tasks](./tasks/) · [Harbor guide](./docs/evaluation.md#harbor) · [SDK report](./results/sdk_compatibility/alignment_en.md)
+[Evaluation guide](./docs/evaluation.md) · [Select an SDK](./docs/evaluation.md#harbor) · [SDK report](./results/sdk_compatibility/alignment_en.md)
 
 ## Datasets and prompts
 

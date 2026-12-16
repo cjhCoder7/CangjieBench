@@ -2,33 +2,58 @@
 
 [← Home](../README.md) · [中文](./evaluation_zh.md) · [Local file](#evaluate-a-local-file) · [Harbor](#harbor) · [API](#api)
 
-Run these commands from the repository root. [Start the HTTP sandbox](./docker.md#start-the-server) before submitting code. [Harbor](#harbor) runs independently.
+Run the examples from the repository root. [Start the sandbox](./docker.md#start-the-server) for HTTP requests. [Harbor](#harbor) runs independently in Docker.
 
 ## Evaluate a local file
 
-The first line gives the dataset, integer task ID and source path for [ClassEval 48](../datasets/classeval/cangjie/solutions/48.cj). Replace the path to grade your own implementation. Include the required imports and omit `main` because the sandbox appends the tests.
+This Python 3 example submits the [ClassEval 48 reference solution](../datasets/classeval/cangjie/solutions/48.cj). To grade your own code, point `src` to a `.cj` file containing the imports and implementation. Omit `main` because the sandbox appends the tests.
 
 ```bash
-python3 - classeval 48 datasets/classeval/cangjie/solutions/48.cj <<'PYTHON'
+suite=classeval
+task_id=48
+src="datasets/$suite/cangjie/solutions/$task_id.cj"
+
+python3 - "$suite" "$task_id" "$src" <<'PYTHON'
 import sys
 from pathlib import Path
+from pprint import pprint
 from tools.evaluate_versions import submit
 
 suite, task_id, source = sys.argv[1:]
-body = {"id": int(task_id), "solution": Path(source).read_text(encoding="utf-8"), "timeout": 60}
-result, headers = submit("http://127.0.0.1:8080", suite, body, request_timeout=900)
-print("SDK", headers["X-Cangjie-Version"], "stdx", headers["X-Cangjie-Stdx-Version"])
-print("passed", result["passed"], "groups", result["run_result"]["status"])
-if not result["passed"]:
-    print(result["failure_kind"], result["message"], result["run_result"]["stderr"])
+body = {
+    "id": int(task_id),
+    "solution": Path(source).read_text(encoding="utf-8"),
+    "timeout": 60,
+}
+url = "http://127.0.0.1:8080"
+result, headers = submit(url, suite, body, request_timeout=900)
+print("SDK", headers.get("X-Cangjie-Version", "-"))
+print("stdx", headers.get("X-Cangjie-Stdx-Version", "-"))
+print("passed", result["passed"])
+if result["passed"]:
+    print("groups", result["run_result"]["status"])
+else:
+    pprint(result)
 PYTHON
 ```
 
-Expect `passed True groups [True, True, True, True]`. For [HumanEval 11](../datasets/humaneval/cangjie/solutions/11.cj), use `humaneval 11 datasets/humaneval/cangjie/solutions/11.cj` on the first line.
+With the [default sandbox settings](./docker.md#start-the-server), all four groups should pass. On failure, the example prints the full response.
+
+```text
+SDK 1.2.1
+stdx 1.2.1.1
+passed True
+groups [True, True, True, True]
+```
+
+For [HumanEval 11](../datasets/humaneval/cangjie/solutions/11.cj), set `suite=humaneval` and `task_id=11` at the top of the example. Expect `groups [True]`.
 
 ## Check both datasets with reference answers
 
-Read one task from each JSONL file and check both endpoints with the server's default SDK.
+Use the server's default SDK to check one reference solution from each JSONL file. Both endpoints should return `True`, with one group for HumanEval 11 and four for ClassEval 48.
+
+<details>
+<summary>Run both checks with the batch evaluator</summary>
 
 ```bash
 python3 - <<'PYTHON'
@@ -46,57 +71,83 @@ for suite, row, groups in tasks():
 PYTHON
 ```
 
-Both tasks should return `True`. HumanEval 11 has one test group and ClassEval 48 has four.
+</details>
 
 ## Harbor
 
-The [quickstart](../README.md#harbor) runs the checked-in [`tasks/`](../tasks/) directly. To use another SDK, generate tasks for that version with Python 3.8 or later.
+The [quickstart](../README.md#harbor) runs the checked-in [tasks](../tasks/) directly with SDK `1.2.1`. Each task's [Dockerfile](../tasks/humaneval-11/environment/Dockerfile) selects the SDK independently of the HTTP server.
+
+To use a different SDK, first tag the toolchain image. Skip this step if you [built the images locally](./docker.md#build-from-source).
 
 ```bash
 docker pull cjhcoder7/cangjiebench:latest
-docker tag cjhcoder7/cangjiebench:latest cangjie-toolchain:local
-
-sdk=1.1.5
-python3 tools/build_tasks.py --write --sdk-version "$sdk"
-uv run --python 3.12 --with harbor==0.28.0 harbor run \
-  --path "build/harbor/$sdk/tasks/humaneval-11" --agent oracle --env docker --yes
+docker tag cjhcoder7/cangjiebench:latest \
+  cangjie-toolchain:local
 ```
 
-The generator writes to `build/harbor/<SDK>/tasks/` and leaves `tasks/` untouched. The `oracle` agent should score **1.0**. See `verifier/groups.json` in the trial logs for individual results.
+Generate a separate task set with Python 3.8 or later. This example runs HumanEval 11 with SDK `1.1.5` using Docker Compose and uv.
+
+```bash
+sdk=1.1.5
+python3 tools/build_tasks.py --write --sdk-version "$sdk"
+uv run --python 3.12 --with harbor==0.28.0 \
+  harbor run --path "build/harbor/$sdk/tasks/humaneval-11" \
+  --agent oracle --env docker --yes
+```
+
+The generator writes to `build/harbor/<SDK>/tasks/` and leaves `tasks/` untouched. Expect an `oracle` reward of **1.0**. In the trial log at `verifier/groups.json`, check `version` for the SDK and `groups` for the individual outcomes.
 
 ## API
 
-The base URL is `http://127.0.0.1:8080`. Send POST requests as `application/json` with the source code in `solution` and a `timeout` in seconds for compilation and execution combined per group.
+Send requests to `http://127.0.0.1:8080`. Use `GET /versions` to inspect the server configuration.
 
-| Endpoint | Input and result |
+Send POST requests with `Content-Type: application/json`. Include `solution` (source code) and `timeout` (seconds) in the body. Each group has its own time limit for compilation and execution combined.
+
+| POST endpoint | Submission |
 |:--|:--|
-| `GET /versions` | Lists the default SDK, installed versions and matching stdx releases |
-| `POST /run_code` | Accepts a program with `main` and returns standard output in `output` |
-| `POST /evaluate_humaneval` | Accepts an integer `id` and a function implementation |
-| `POST /evaluate_classeval` | Accepts an integer `id` and a class implementation |
+| `/run_code` | Program with `main` |
+| `/evaluate_humaneval` | Function and integer `id` |
+| `/evaluate_classeval` | Class and integer `id` |
 
-Both evaluation endpoints return **`passed`** for the entire task and `run_result.status` for individual groups. In ClassEval, `main_function_passed` covers only the last group. Check `failure_kind` and `run_result.stderr` for failures.
+- **Program output** appears in `output` for successful calls to `/run_code`.
+- **Evaluation results** use `passed` for the whole task and `run_result.status` for each group. ClassEval's `main_function_passed` describes only the last group.
+- **Diagnostics** include `failure_kind` and `message`. Check `run_result.stderr` for compiler errors and `run_result.stdout` for test output. Set `"include_warnings": true` for per-group warnings in `run_result.warnings`.
 
-Use `sdk_version` to [switch SDKs](./docker.md#switch-cangjie-versions) or set `"include_warnings": true` to see compiler warnings in `run_result.warnings`.
+To [select an SDK for a single request](./docker.md#switch-cangjie-versions), add `sdk_version` to the JSON body. The response headers identify the SDK and, when installed, the stdx version.
 
 ## Compare all versions
 
-Start the HTTP sandbox with all SDKs and stdx libraries installed. The batch script invokes the Harbor verifier directly in the toolchain container. Use it only with trusted reference solutions from this repository.
+Start the HTTP sandbox with all 11 SDKs and matching stdx libraries. The batch check runs the Harbor verifier directly inside the toolchain container. Use it only with trusted reference solutions from this repository.
+
+<details>
+<summary>Generate tasks and compare both evaluators</summary>
 
 ```bash
+bash <<'BASH'
+set -e
 docker pull cjhcoder7/cangjiebench:latest
 mkdir -p build/check
-for sdk in $(python3 -c 'import json; print(*json.load(open("docker/sdk/versions.json")))'); do
-  python3 tools/build_tasks.py --write --sdk-version "$sdk" || exit 1
+
+sdks=$(python3 -c 'import json, sys; print(*json.load(sys.stdin))' \
+  < docker/sdk/versions.json)
+for sdk in $sdks; do
+  python3 tools/build_tasks.py --write --sdk-version "$sdk"
 done
 
-python3 tools/evaluate_versions.py --jobs 8 --warnings > build/check/http.jsonl
-docker run --rm -v "$PWD/build/harbor:/tasks:ro" \
-  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:latest \
+python3 tools/evaluate_versions.py --jobs 8 --warnings \
+  > build/check/http.jsonl
+docker run --rm \
+  -v "$PWD/build/harbor:/tasks:ro" \
+  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" \
+  cjhcoder7/cangjiebench:latest \
   python /check.py /tasks --jobs 8 > build/check/harbor.jsonl
 
-python3 tools/compare_evaluations.py build/check/http.jsonl build/check/harbor.jsonl \
+python3 tools/compare_evaluations.py \
+  build/check/http.jsonl build/check/harbor.jsonl \
   > build/check/summary.csv
+BASH
 ```
 
-Expect 248 tasks and 590 matching groups per SDK in `build/check/summary.csv`. The comparison checks exit codes, verdicts, extension versions and warnings. See the [validation results](../results/sdk_compatibility/alignment_en.md).
+</details>
+
+The script compares exit codes, verdicts, stdx versions and compiler warnings. On success, `build/check/summary.csv` reports **248 tasks and 590 matching test groups per SDK**. See the [validation report](../results/sdk_compatibility/alignment_en.md).

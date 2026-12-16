@@ -2,7 +2,7 @@
 
 [← 首页](../README_zh.md) · [English](./README.md) · [通过率](#首次通过率) · [编译率](#编译率) · [原始记录](#原始记录)
 
-以下成绩来自[论文实验](../README_zh.md#实验结果)。[多版本验证](./sdk_compatibility/alignment.md)仅评测参考解。
+以下成绩来自[论文](https://doi.org/10.4230/LIPIcs.ESEM.2026.44)中使用仓颉 SDK `1.0.0` 的实验。[多版本验证](./sdk_compatibility/alignment.md)仅评测参考解。
 
 ## Python 参考解对通过率的影响
 
