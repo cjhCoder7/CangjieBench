@@ -1,24 +1,30 @@
 <h1 align="center">CangjieBench · Docker guide</h1>
 
-<p align="center"><a href="../README.md">Project home</a> · <a href="./docker_zh.md">中文</a> · <a href="#start-the-server">HTTP</a> · <a href="#switch-cangjie-versions">SDK</a> · <a href="#build-from-source">Build</a> · <a href="./evaluation.md">Evaluation</a></p>
+<p align="center"><a href="../README.md">Project home</a> · <a href="./docker_zh.md">中文</a> · <a href="#upgrade-the-images">Upgrade</a> · <a href="#start-the-server">HTTP</a> · <a href="#switch-cangjie-versions">SDK</a> · <a href="#build-from-source">Build</a> · <a href="./evaluation.md">Evaluation</a></p>
 
 | Goal | Docker Hub image | Tools |
 |:--|:--|:--|
-| [Run Cangjie code](#start-the-server) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
-| [Evaluate a coding agent](./evaluation.md#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
+| [Run Cangjie code](#start-the-server) | [`cjhcoder7/cangjie-sandbox:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
+| [Evaluate a coding agent](./evaluation.md#harbor) | [`cjhcoder7/cangjiebench:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
 
 Both images share 11 SDKs, their stdx libraries and the grader. You can run the HTTP example with Docker and curl. Harbor needs a local checkout.
 
-> **Image and SDK versions** · The `latest` tag currently points to image `2.0.0`. The HTTP default is SDK `1.0.0`. The examples below select SDK `1.2.1` explicitly.
+> **Image and SDK versions** · Both `latest` tags point to `2.1.0`. The HTTP default is SDK `1.0.0`. The examples below select SDK `1.2.1` explicitly.
+
+## Upgrade the images
+
+- **HTTP sandbox**　Recreate the container with the new image. Both datasets accept integer IDs. ClassEval still accepts strings such as `"48"` from older clients.
+- **Harbor**　After pulling the image, [update the local tag and regenerate tasks](./evaluation.md#harbor). The task metadata now identifies each dataset by `suite` and stores `source_id` as an integer.
+- **Reproducibility**　Both repositories retain the `2.0.0` tag. Its HTTP service still requires string IDs for ClassEval.
 
 <details>
-<summary>Pin the 2.0.0 image digests for reproducible runs</summary>
+<summary>Pin the 2.1.0 image digests for reproducible runs</summary>
 
 Each Linux x86-64 image is about 3.95 GB compressed and 12.1 GB locally. Docker reuses shared layers. To pin this release, pull by digest and use the same `repository@sha256:digest` reference in `docker run` or `docker tag`.
 
 ```bash
-docker pull cjhcoder7/cangjiebench@sha256:fa8635521918b735f0e6dfd769383f456a6302209ca6e71c8f6bb17967fa7287
-docker pull cjhcoder7/cangjie-sandbox@sha256:f7e8af1b55c7cacf36e12c7f2e8fb5d8c43b0f036de966916a0947aa7a6b7179
+docker pull cjhcoder7/cangjiebench@sha256:2cedc86cb13e1d3cb8d9644ff32d96b12df050e1aac509d1c6da9eba3578bc1e
+docker pull cjhcoder7/cangjie-sandbox@sha256:52d3da801e3a48e539f15dba143a9027a57bbdfd8057876f7875a5aeedc66e04
 ```
 
 </details>
@@ -28,9 +34,9 @@ docker pull cjhcoder7/cangjie-sandbox@sha256:f7e8af1b55c7cacf36e12c7f2e8fb5d8c43
 Pull the HTTP sandbox and start it in the background. The port binds to localhost. Use a controlled environment because the service executes submitted code.
 
 ```bash
-docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker pull cjhcoder7/cangjie-sandbox:2.1.0
 docker run --rm -d --name cangjie-sandbox \
-  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.1.0
 ```
 
 Once the service starts, list the SDKs and check the compiler.
@@ -53,7 +59,7 @@ This example starts a second instance on port 9000. The defaults are 4 Gunicorn 
 docker run --rm -d --name cangjie-sandbox-alt \
   -p 127.0.0.1:9000:8080 -e CANGJIE_VERSION=1.2.1 \
   -e GUNICORN_WORKERS=6 -e GUNICORN_THREADS=4 \
-  cjhcoder7/cangjie-sandbox:2.0.0
+  cjhcoder7/cangjie-sandbox:2.1.0
 ```
 
 The request field `sdk_version` takes precedence over `CANGJIE_VERSION`. Stop this instance with `docker stop cangjie-sandbox-alt`.

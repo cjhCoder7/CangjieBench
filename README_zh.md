@@ -13,7 +13,7 @@
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
-    <a href="./docs/docker_zh.md"><img alt="Docker 2.0.0" src="https://img.shields.io/badge/Docker-2.0.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
+    <a href="./docs/docker_zh.md"><img alt="Docker 2.1.0" src="https://img.shields.io/badge/Docker-2.1.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
 </p>
 
@@ -46,17 +46,17 @@ CangjieBench 包含 164 道函数题和 84 道类实现题。每道题有两种�
 
 | 目标 | Docker Hub 镜像 | 所需工具 |
 |:--|:--|:--|
-| [提交仓颉代码](#http-沙箱) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker、curl |
-| [评测编程智能体](#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose、Python 3.8+、uv |
+| [提交仓颉代码](#http-沙箱) | [`cjhcoder7/cangjie-sandbox:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker、curl |
+| [评测编程智能体](#harbor) | [`cjhcoder7/cangjiebench:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose、Python 3.8+、uv |
 
 ### HTTP 沙箱
 
 启动本地服务，无需克隆仓库。
 
 ```bash
-docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker pull cjhcoder7/cangjie-sandbox:2.1.0
 docker run --rm -d --name cangjie-sandbox \
-  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.1.0
 ```
 
 服务就绪后，查看可用版本，再用 SDK 1.2.1 运行第一个程序。
@@ -70,7 +70,7 @@ curl -i http://127.0.0.1:8080/run_code \
 
 响应中的 `failure_kind` 应为 `passed`，`output` 应为 `"42\n"`。运行 `docker stop cangjie-sandbox` 停止服务。
 
-两个数据集都使用整数题号。[本地构建的沙箱](./docs/docker_zh.md#从源码构建)可以直接接收整数。使用 Docker Hub 的 `2.0.0` 时，下方示例会自动适配旧版 ClassEval 接口。
+镜像 `2.1.0` 支持两个数据集直接使用整数题号。例如，提交 ClassEval 第 48 题时写 `"id": 48`。旧客户端发送的 `"48"` 也能识别。
 
 [用参考答案验证两个数据集](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [接口说明](./docs/evaluation_zh.md#接口说明) · [切换 SDK](./docs/docker_zh.md#切换仓颉版本)
 
@@ -79,8 +79,8 @@ curl -i http://127.0.0.1:8080/run_code \
 在仓库根目录运行 [HumanEval 11](./tasks/humaneval-11/)。这道题要求对两个二进制字符串逐位异或，例如 `string_xor("010", "110")` 应返回 `"100"`。
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.0.0
-docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
+docker pull cjhcoder7/cangjiebench:2.1.0
+docker tag cjhcoder7/cangjiebench:2.1.0 cangjie-toolchain:local
 
 sdk=1.2.1
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
@@ -91,7 +91,7 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 
 命令会在 `build/harbor/1.2.1/tasks/` 下生成任务。`oracle` 使用仓库中的参考解，无需模型密钥。测试通过后，Harbor 显示 **Reward 1.0**。将任务名改成 `classeval-48` 可验证类实现题。
 
-> **复现实验**　`latest` 当前指向镜像 `2.0.0`，默认 SDK 为 `1.0.0`。请记录镜像摘要、SDK 版本和仓库提交号。参见[版本与警告报告](./results/sdk_compatibility/alignment.md)。
+> **复现实验**　两个镜像的 `latest` 均指向 `2.1.0`。HTTP 默认使用 SDK `1.0.0`。请记录镜像摘要、SDK 版本和仓库提交号。参见[版本与警告报告](./results/sdk_compatibility/alignment.md)。
 
 <details>
 <summary>使用原始 Harbor 镜像 1.0.0</summary>

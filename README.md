@@ -13,7 +13,7 @@
     <a href="https://conf.researchr.org/details/eseiw-2026/eseiw-2026-esem---technical-track/44/Can-LLM-Coding-Assistants-Support-Emerging-Programming-Languages-An-Empirical-Study-"><img alt="ESEM 2026 Accepted" src="https://img.shields.io/badge/ESEM%202026-Accepted-087565.svg?labelColor=20394d"></a>
     <a href="https://arxiv.org/abs/2603.14501"><img alt="arXiv 2603.14501" src="https://img.shields.io/badge/arXiv-2603.14501-ac4026.svg?labelColor=20394d"></a>
     <a href="https://doi.org/10.4230/LIPIcs.ESEM.2026.44"><img alt="DOI 10.4230/LIPIcs.ESEM.2026.44" src="https://img.shields.io/badge/DOI-10.4230%2FLIPIcs.ESEM.2026.44-235a90.svg?labelColor=20394d"></a>
-    <a href="./docs/docker.md"><img alt="Docker 2.0.0" src="https://img.shields.io/badge/Docker-2.0.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
+    <a href="./docs/docker.md"><img alt="Docker 2.1.0" src="https://img.shields.io/badge/Docker-2.1.0-086DD7?logo=docker&amp;logoColor=white&amp;labelColor=20394d"></a>
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4a687a.svg?labelColor=20394d"></a>
 </p>
 
@@ -46,17 +46,17 @@ Both **Linux x86-64** images include 11 Cangjie SDKs and the matching stdx libra
 
 | Goal | Docker Hub image | Tools |
 |:--|:--|:--|
-| [Run Cangjie code](#http-sandbox) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
-| [Evaluate a coding agent](#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
+| [Run Cangjie code](#http-sandbox) | [`cjhcoder7/cangjie-sandbox:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker, curl |
+| [Evaluate a coding agent](#harbor) | [`cjhcoder7/cangjiebench:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose, Python 3.8+, uv |
 
 ### HTTP sandbox
 
 Start the service locally with Docker. You can run this example without cloning the repository.
 
 ```bash
-docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker pull cjhcoder7/cangjie-sandbox:2.1.0
 docker run --rm -d --name cangjie-sandbox \
-  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.1.0
 ```
 
 Once the service is ready, list the installed SDKs and run a program with SDK 1.2.1.
@@ -70,7 +70,7 @@ curl -i http://127.0.0.1:8080/run_code \
 
 Expect `"failure_kind": "passed"` and `"output": "42\n"`. Stop the service with `docker stop cangjie-sandbox`.
 
-Both datasets use integer IDs. A [local build](./docs/docker.md#build-from-source) accepts them directly. The example below also handles the older ClassEval API in Docker Hub image `2.0.0`.
+Image `2.1.0` accepts integer IDs for both datasets. Send `"id": 48` for ClassEval 48. Older ClassEval clients can still send `"48"`.
 
 [Check both datasets](./docs/evaluation.md#check-both-datasets-with-reference-answers) · [API](./docs/evaluation.md#api) · [Switch SDKs](./docs/docker.md#switch-cangjie-versions)
 
@@ -79,8 +79,8 @@ Both datasets use integer IDs. A [local build](./docs/docker.md#build-from-sourc
 Run [HumanEval 11](./tasks/humaneval-11/) from the repository root. The task asks for the bitwise XOR of two binary strings. For example, `string_xor("010", "110")` should return `"100"`.
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.0.0
-docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
+docker pull cjhcoder7/cangjiebench:2.1.0
+docker tag cjhcoder7/cangjiebench:2.1.0 cangjie-toolchain:local
 
 sdk=1.2.1
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
@@ -91,7 +91,7 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 
 The generator writes to `build/harbor/1.2.1/tasks/`. The oracle uses the reference solution and needs no model credentials. A successful run shows **Reward 1.0**. To try a class task, replace `humaneval-11` with `classeval-48`.
 
-> **Reproducibility**　`latest` currently points to image `2.0.0`. The default SDK is `1.0.0`. Record the image digest, SDK version and repository commit for each run. See the [compatibility report](./results/sdk_compatibility/alignment_en.md).
+> **Reproducibility**　Both `latest` tags point to `2.1.0`. The HTTP service defaults to SDK `1.0.0`. Record the image digest, SDK version and repository commit for each run. See the [compatibility report](./results/sdk_compatibility/alignment_en.md).
 
 <details>
 <summary>Use the original Harbor image 1.0.0</summary>

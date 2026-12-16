@@ -1,24 +1,30 @@
 <h1 align="center">CangjieBench · Docker 使用指南</h1>
 
-<p align="center"><a href="../README_zh.md">项目首页</a> · <a href="./docker.md">English</a> · <a href="#启动服务">HTTP</a> · <a href="#切换仓颉版本">SDK</a> · <a href="#从源码构建">本地构建</a> · <a href="./evaluation_zh.md">评测指南</a></p>
+<p align="center"><a href="../README_zh.md">项目首页</a> · <a href="./docker.md">English</a> · <a href="#升级镜像">升级</a> · <a href="#启动服务">HTTP</a> · <a href="#切换仓颉版本">SDK</a> · <a href="#从源码构建">本地构建</a> · <a href="./evaluation_zh.md">评测指南</a></p>
 
 | 目标 | Docker Hub 镜像 | 所需工具 |
 |:--|:--|:--|
-| [提交仓颉代码](#启动服务) | [`cjhcoder7/cangjie-sandbox:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker、curl |
-| [评测编程智能体](./evaluation_zh.md#harbor) | [`cjhcoder7/cangjiebench:2.0.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose、Python 3.8+、uv |
+| [提交仓颉代码](#启动服务) | [`cjhcoder7/cangjie-sandbox:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjie-sandbox) | Docker、curl |
+| [评测编程智能体](./evaluation_zh.md#harbor) | [`cjhcoder7/cangjiebench:2.1.0`](https://hub.docker.com/r/cjhcoder7/cangjiebench) | Docker Compose、Python 3.8+、uv |
 
 两个镜像共用 11 个 SDK、配套的 stdx 和判分程序。选择 HTTP 沙箱可以直接运行代码。使用 Harbor 时，还需在本地检出仓库。
 
-> **镜像版本与 SDK 版本** · `latest` 当前指向镜像 `2.0.0`。HTTP 默认使用 SDK `1.0.0`。下方示例均显式选择 SDK `1.2.1`。
+> **镜像版本与 SDK 版本** · `latest` 在两个仓库中均指向 `2.1.0`。HTTP 默认使用 SDK `1.0.0`。下方示例均显式选择 SDK `1.2.1`。
+
+## 升级镜像
+
+- **HTTP 沙箱**　用新镜像重新创建容器。两个数据集现在都可传整数题号，ClassEval 仍兼容旧格式 `"48"`。
+- **Harbor**　拉取镜像后，按[评测指南](./evaluation_zh.md#harbor)更新 `cangjie-toolchain:local` 并重新生成任务。任务中的 `suite` 区分数据集，`source_id` 为整数。
+- **复现实验**　两个仓库均保留 `2.0.0`。使用旧版 HTTP 接口时，ClassEval 题号仍需传字符串。
 
 <details>
-<summary>固定 2.0.0 镜像摘要，复现实验环境</summary>
+<summary>固定 2.1.0 镜像摘要，复现实验环境</summary>
 
 两个镜像均面向 Linux x86-64，每份约需下载 3.95 GB，解压后约 12.1 GB。Docker 会复用共享层。如需固定本次发布的镜像，请按摘要拉取，并在 `docker run` 或 `docker tag` 中使用同一条 `仓库名@sha256:摘要` 引用。
 
 ```bash
-docker pull cjhcoder7/cangjiebench@sha256:fa8635521918b735f0e6dfd769383f456a6302209ca6e71c8f6bb17967fa7287
-docker pull cjhcoder7/cangjie-sandbox@sha256:f7e8af1b55c7cacf36e12c7f2e8fb5d8c43b0f036de966916a0947aa7a6b7179
+docker pull cjhcoder7/cangjiebench@sha256:2cedc86cb13e1d3cb8d9644ff32d96b12df050e1aac509d1c6da9eba3578bc1e
+docker pull cjhcoder7/cangjie-sandbox@sha256:52d3da801e3a48e539f15dba143a9027a57bbdfd8057876f7875a5aeedc66e04
 ```
 
 </details>
@@ -28,9 +34,9 @@ docker pull cjhcoder7/cangjie-sandbox@sha256:f7e8af1b55c7cacf36e12c7f2e8fb5d8c43
 拉取 HTTP 沙箱并在后台启动。端口仅绑定本机，服务会执行请求中提交的代码，请在受控环境中使用。
 
 ```bash
-docker pull cjhcoder7/cangjie-sandbox:2.0.0
+docker pull cjhcoder7/cangjie-sandbox:2.1.0
 docker run --rm -d --name cangjie-sandbox \
-  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.0.0
+  -p 127.0.0.1:8080:8080 cjhcoder7/cangjie-sandbox:2.1.0
 ```
 
 等服务启动后，查看版本列表并验证编译器。
@@ -53,7 +59,7 @@ curl -i http://127.0.0.1:8080/run_code \
 docker run --rm -d --name cangjie-sandbox-alt \
   -p 127.0.0.1:9000:8080 -e CANGJIE_VERSION=1.2.1 \
   -e GUNICORN_WORKERS=6 -e GUNICORN_THREADS=4 \
-  cjhcoder7/cangjie-sandbox:2.0.0
+  cjhcoder7/cangjie-sandbox:2.1.0
 ```
 
 请求中的 `sdk_version` 优先于 `CANGJIE_VERSION`。运行 `docker stop cangjie-sandbox-alt` 停止第二个实例。

@@ -35,8 +35,8 @@ The generator requires Python 3.8 or later. The uv command selects Python 3.12 f
 The toolchain contains no answers or tests. Tag the image locally as `cangjie-toolchain:local` so that the generated Dockerfile can find it.
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.0.0
-docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
+docker pull cjhcoder7/cangjiebench:2.1.0
+docker tag cjhcoder7/cangjiebench:2.1.0 cangjie-toolchain:local
 
 sdk=1.2.1
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
@@ -52,11 +52,11 @@ Expect a reward of **1.0**. Replace the task name with `classeval-48` to check a
 | [`tasks/`](../tasks/) | 248 checked-in tasks with separate-file compilation | `cjhcoder7/cangjiebench:1.0.0` |
 | `build/harbor/<SDK>/tasks/` | Run a selected SDK with the same verifier as HTTP | `cangjie-toolchain:local` |
 
-To switch SDKs, change `sdk` and run the generator again. Each SDK gets its own directory. The generator leaves the top-level `tasks/` unchanged.
+After upgrading the toolchain image, repeat `docker tag` to update `cangjie-toolchain:local`. To switch SDKs, change `sdk` and run the generator again. Each SDK gets its own directory. The generator leaves the top-level `tasks/` unchanged.
 
 ## API
 
-**ID compatibility**　The current source build accepts integer IDs and still handles decimal strings from older ClassEval clients. Docker Hub image `cangjie-sandbox:2.0.0` requires ClassEval IDs as strings. The example above and batch runs use the [same client](../tools/evaluate_versions.py), which retries failed ClassEval lookups on older servers and records integer IDs.
+**ID compatibility**　Image `2.1.0` accepts integer IDs for both datasets and continues to accept decimal strings for ClassEval. If you call `2.0.0` directly, send ClassEval IDs as strings such as `"48"`. The [batch client](../tools/evaluate_versions.py) retries older ClassEval lookups automatically and writes integer IDs.
 
 Use the base URL `http://127.0.0.1:8080`. Send POST requests as JSON with `Content-Type: application/json`.
 
@@ -93,7 +93,7 @@ To investigate failures, check `failure_kind`, then inspect `run_result.stderr` 
 Keep the HTTP service running and run these commands from the repository root. The batch script invokes the verifier inside the toolchain container. Use it only with trusted reference answers from this repository.
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.0.0
+docker pull cjhcoder7/cangjiebench:2.1.0
 mkdir -p build/check
 for sdk in $(python3 -c 'import json; print(*json.load(open("docker/sdk/versions.json")))'); do
   python3 tools/build_tasks.py --write --sdk-version "$sdk" || exit 1
@@ -101,7 +101,7 @@ done
 
 python3 tools/evaluate_versions.py --jobs 8 --warnings > build/check/http.jsonl
 docker run --rm -v "$PWD/build/harbor:/tasks:ro" \
-  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:2.0.0 \
+  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:2.1.0 \
   python /check.py /tasks --jobs 8 > build/check/harbor.jsonl
 
 python3 tools/compare_evaluations.py build/check/http.jsonl build/check/harbor.jsonl \

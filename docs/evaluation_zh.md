@@ -35,8 +35,8 @@ ClassEval 48 1.2.1 True 4
 工具链镜像不含参考答案和测试。生成的 Dockerfile 使用 `cangjie-toolchain:local`，因此拉取后需要为镜像添加这个本地标签。
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.0.0
-docker tag cjhcoder7/cangjiebench:2.0.0 cangjie-toolchain:local
+docker pull cjhcoder7/cangjiebench:2.1.0
+docker tag cjhcoder7/cangjiebench:2.1.0 cangjie-toolchain:local
 
 sdk=1.2.1
 python3 tools/build_tasks.py --write --sdk-version "$sdk"
@@ -52,11 +52,11 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 | [`tasks/`](../tasks/) | 仓库自带的 248 道题，沿用分文件编译 | `cjhcoder7/cangjiebench:1.0.0` |
 | `build/harbor/<SDK>/tasks/` | 用指定 SDK 运行，与 HTTP 共用判分程序 | `cangjie-toolchain:local` |
 
-切换版本时，修改 `sdk` 并重新运行生成命令。各版本的任务分别保存，仓库中的 `tasks/` 保持不变。
+升级工具链镜像后，请重新执行 `docker tag`，让 `cangjie-toolchain:local` 指向新镜像。切换 SDK 时，修改 `sdk` 并重新运行生成命令。各版本的任务分别保存，仓库中的 `tasks/` 保持不变。
 
 ## 接口说明
 
-**题号兼容性**　从当前源码构建的沙箱接受整数题号，也兼容旧客户端发送的 ClassEval 数字字符串。Docker Hub 的 `cangjie-sandbox:2.0.0` 需要以字符串提交 ClassEval 题号。上方示例和批量评测使用[同一个客户端](../tools/evaluate_versions.py)，遇到旧服务查不到题号时会自动重试，并在结果中保留整数。
+**题号兼容性**　`2.1.0` 的两个接口均接受整数题号，ClassEval 也接受旧客户端发送的数字字符串。若仍使用 `2.0.0`，请把 ClassEval 题号写成 `"48"`。[批量评测脚本](../tools/evaluate_versions.py)会自动重试旧接口，输出仍使用整数。
 
 所有请求均发往 `http://127.0.0.1:8080`。POST 请求使用 JSON，请设置 `Content-Type: application/json`。
 
@@ -93,7 +93,7 @@ ClassEval 只有所有组都通过时才返回 `passed: true`。`main_function_p
 保持 HTTP 服务运行，在仓库根目录运行以下命令。批量脚本在工具链容器内直接运行验证器，仅用于可信的仓库参考答案。
 
 ```bash
-docker pull cjhcoder7/cangjiebench:2.0.0
+docker pull cjhcoder7/cangjiebench:2.1.0
 mkdir -p build/check
 for sdk in $(python3 -c 'import json; print(*json.load(open("docker/sdk/versions.json")))'); do
   python3 tools/build_tasks.py --write --sdk-version "$sdk" || exit 1
@@ -101,7 +101,7 @@ done
 
 python3 tools/evaluate_versions.py --jobs 8 --warnings > build/check/http.jsonl
 docker run --rm -v "$PWD/build/harbor:/tasks:ro" \
-  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:2.0.0 \
+  -v "$PWD/tools/evaluate_harbor.py:/check.py:ro" cjhcoder7/cangjiebench:2.1.0 \
   python /check.py /tasks --jobs 8 > build/check/harbor.jsonl
 
 python3 tools/compare_evaluations.py build/check/http.jsonl build/check/harbor.jsonl \
