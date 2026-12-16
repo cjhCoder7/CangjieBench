@@ -17,7 +17,7 @@ def run_task(task):
     version = task.parents[1].name
     name, index = task.name.split("-")
     suite = {"humaneval": "HumanEval", "classeval": "ClassEval"}[name]
-    task_id = int(index) if suite == "HumanEval" else index
+    task_id = int(index)
     tests = task / "tests"
     count = len(list(tests.glob("test_*.cj")))
     pin = SDK_ROOT / version / "stdx-version"

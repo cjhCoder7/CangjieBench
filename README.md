@@ -70,6 +70,8 @@ curl -i http://127.0.0.1:8080/run_code \
 
 Expect `"failure_kind": "passed"` and `"output": "42\n"`. Stop the service with `docker stop cangjie-sandbox`.
 
+Both datasets use integer IDs. A [local build](./docs/docker.md#build-from-source) accepts them directly. The example below also handles the older ClassEval API in Docker Hub image `2.0.0`.
+
 [Check both datasets](./docs/evaluation.md#check-both-datasets-with-reference-answers) · [API](./docs/evaluation.md#api) · [Switch SDKs](./docs/docker.md#switch-cangjie-versions)
 
 ### Harbor
@@ -109,9 +111,9 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 | JSONL | Tasks | Example |
 |:--|:--|:--|
 | [HumanEval](./datasets/HumanEval_Cangjie.jsonl) | 164 functions | [`11` · String XOR](./tasks/humaneval-11/) |
-| [ClassEval](./datasets/ClassEval_Cangjie.jsonl) | 84 classes | [`"0"` · Access filter](./tasks/classeval-0/) |
+| [ClassEval](./datasets/ClassEval_Cangjie.jsonl) | 84 classes | [`0` · Access filter](./tasks/classeval-0/) |
 
-Each JSONL record contains `id`, `prompt`, `solution` and `test`. HumanEval uses integer IDs and ClassEval uses string IDs. Keep the Cangjie reference solution and tests out of the model prompt.
+Each JSONL record contains `id`, `prompt`, `solution` and `test`. Both suites use integer IDs. Use the dataset name and ID together to identify a task. Keep the Cangjie reference solution and tests out of the model prompt.
 
 - **Text-to-Code** uses the problem statement in `prompt`.
 - **Code-to-Code** also includes the Python reference solution with the same ID from [HumanEval](./datasets/humaneval/python/solutions/) or [ClassEval](./datasets/classeval/python/solutions/).

@@ -6,37 +6,26 @@ Run these examples from the repository root. [Start the sandbox](./docker.md#sta
 
 ## Check both datasets with reference answers
 
-HumanEval IDs are integers and ClassEval IDs are strings. To evaluate your own implementation, replace `task["solution"]` with its Cangjie source.
+Both datasets use integer IDs. To test your own solution, assign its Cangjie source to `task["solution"]` before calling `evaluate`.
 
 ```bash
 python3 - <<'PY'
-import json
-from pathlib import Path
-from urllib.request import Request, urlopen
+from tools.evaluate_versions import evaluate, tasks
 
-for suite, task_id in [("HumanEval", 11), ("ClassEval", "48")]:
-    path = Path("datasets") / f"{suite}_Cangjie.jsonl"
-    with path.open(encoding="utf-8") as dataset:
-        task = next(row for row in map(json.loads, dataset) if row["id"] == task_id)
-    body = dict(id=task_id, solution=task["solution"], timeout=60,
-                sdk_version="1.2.1", include_warnings=True)
-    request = Request(
-        f"http://127.0.0.1:8080/evaluate_{suite.lower()}",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    with urlopen(request) as response:
-        result = json.load(response)
-        print(suite, task_id, response.headers["X-Cangjie-Version"],
-              result["passed"], result["run_result"]["status"])
+items = {(suite, row["id"]): (row, groups) for suite, row, groups in tasks()}
+for suite, task_id in [("HumanEval", 11), ("ClassEval", 48)]:
+    task, groups = items[suite, task_id]
+    report = evaluate("http://127.0.0.1:8080", "1.2.1", suite, task, groups,
+                      timeout=60, warnings=True)
+    print(suite, report["id"], report["version"], report["passed"], report["groups"])
 PY
 ```
 
-**Expected output**
+Each line shows the dataset, integer ID, SDK version, pass status and number of test groups.
 
 ```text
-HumanEval 11 1.2.1 True [True]
-ClassEval 48 1.2.1 True [True, True, True, True]
+HumanEval 11 1.2.1 True 1
+ClassEval 48 1.2.1 True 4
 ```
 
 ## Harbor
@@ -67,6 +56,8 @@ To switch SDKs, change `sdk` and run the generator again. Each SDK gets its own 
 
 ## API
 
+**ID compatibility**　The current source build accepts integer IDs and still handles decimal strings from older ClassEval clients. Docker Hub image `cangjie-sandbox:2.0.0` requires ClassEval IDs as strings. The example above and batch runs use the [same client](../tools/evaluate_versions.py), which retries failed ClassEval lookups on older servers and records integer IDs.
+
 Use the base URL `http://127.0.0.1:8080`. Send POST requests as JSON with `Content-Type: application/json`.
 
 | Request | Submission | Result fields |
@@ -74,7 +65,7 @@ Use the base URL `http://127.0.0.1:8080`. Send POST requests as JSON with `Conte
 | `GET /versions` | No body | `default`, `versions`, `stdx` |
 | `POST /run_code` | Complete program with `main` | `output` |
 | `POST /evaluate_humaneval` | Function with an integer task ID | `passed` |
-| `POST /evaluate_classeval` | Class with a string task ID | `passed` and per-group `run_result.status` |
+| `POST /evaluate_classeval` | Class with an integer task ID | `passed` and per-group `run_result.status` |
 
 Every POST request needs `solution` and `timeout`. Evaluation requests also need `id`. Omit `main` when submitting a function or class because the sandbox appends the tests. Compilation and execution share the timeout in seconds, which resets for each group.
 
@@ -95,7 +86,7 @@ ClassEval returns `passed: true` only when every group passes. The field `main_f
 }
 ```
 
-To investigate failures, check `failure_kind`, then inspect `run_result.stderr` and `run_result.stdout` for the affected group. For `missing_dataset_item`, check the ID and its type. ClassEval expects a string such as `"48"`.
+To investigate failures, check `failure_kind`, then inspect `run_result.stderr` and `run_result.stdout` for the affected group. For `missing_dataset_item`, check the dataset and ID. Send ClassEval 48 to `/evaluate_classeval` with `"id": 48`.
 
 ## Compare all versions
 

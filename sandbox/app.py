@@ -22,6 +22,8 @@ TESTS = {
     suite: datasets.load_tests(datasets.DATA_DIR / f"{suite}_Cangjie.jsonl")
     for suite in ("HumanEval", "ClassEval")
 }
+# Clients of the 2.0.0 sandbox sent ClassEval IDs as decimal strings.
+LEGACY_CLASS_IDS = {str(key): key for key in TESTS["ClassEval"]}
 
 
 def response(suite, runs=(), *, include_warnings=False, failure_kind="passed", message=""):
@@ -80,7 +82,9 @@ def evaluate(suite=None):
         runs = [runner.run_case(solution, timeout, version)]
     else:
         task_id = answer["id"]
-        if type(task_id) not in (str, int) or task_id not in TESTS[suite]:
+        if suite == "ClassEval" and isinstance(task_id, str):
+            task_id = LEGACY_CLASS_IDS.get(task_id, task_id)
+        if type(task_id) is not int or task_id not in TESTS[suite]:
             return response(
                 suite, failure_kind="missing_dataset_item", message=f"error: {task_id} not found"
             )

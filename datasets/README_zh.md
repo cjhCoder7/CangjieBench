@@ -5,9 +5,20 @@
 | 数据集 | 题量 | JSONL 文件 | 题号示例 | `test` 类型 |
 |:--|--:|:--|:--|:--|
 | HumanEval | 164 | [HumanEval_Cangjie.jsonl](./HumanEval_Cangjie.jsonl) | `11`，整数 | 一段测试源码 |
-| ClassEval | 84 | [ClassEval_Cangjie.jsonl](./ClassEval_Cangjie.jsonl) | `"48"`，字符串 | 按执行顺序排列的测试源码数组 |
+| ClassEval | 84 | [ClassEval_Cangjie.jsonl](./ClassEval_Cangjie.jsonl) | `48`，整数 | 按执行顺序排列的测试源码数组 |
 
 每行是一个 JSON 对象，包含 `id`、`prompt`、`solution` 和 `test`。给模型出题时使用 `prompt`。翻译任务还要提供同一题号的 Python 参考解。仓颉参考解 `solution` 和测试 `test` 仅用于评测。
+
+## 题号
+
+两个数据集都使用非负整数，沿用原始编号，允许有间隔。HumanEval 48 和 ClassEval 48 是两道不同的题，合并记录时要同时匹配数据集和题号。
+
+| 格式 | 数据集 | 题号 |
+|:--|:--|:--|
+| JSONL | 文件名，如 `ClassEval_Cangjie.jsonl` | `"id": 48` |
+| HTTP | 接口路径，如 `/evaluate_classeval` | `"id": 48` |
+| Harbor | `metadata.suite = "ClassEval"` | `metadata.source_id = 48` |
+| Pass@10 | 文件名或 `dataset` | `id` 或 `task_id`，均为整数 |
 
 ## 按题号查找文件
 

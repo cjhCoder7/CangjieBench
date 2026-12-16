@@ -5,7 +5,8 @@ authors = [{ name = "CangjieBench" }]
 
 [metadata]
 source = "CangjieBench"
-source_id = "HumanEval:21"
+suite = "HumanEval"
+source_id = 21
 category = "programming"
 tags = ["cangjie", "humaneval", "function-completion"]
 

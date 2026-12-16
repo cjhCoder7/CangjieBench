@@ -96,6 +96,8 @@
 
 ## 原始记录
 
+关联模型输出、评测记录和错误标注时，使用数据集名和整数题号。例如，早期 Python 基线中的 `ClassEval_48` 和 ClassEval 导出文件中的 `"48"` 现在都写作 `48`。Pass@10 记录中的 `task_id` 同样使用整数。
+
 [文本生成代码](./text_to_code/) · [代码翻译](./code_to_code/) · [Python 基线](./python/) · [失败原因分析](./error_analysis/README_zh.md)
 
 以下三个文件来自 GPT-5 在 HumanEval 上的直接提示实验。

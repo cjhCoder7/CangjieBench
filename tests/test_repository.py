@@ -35,6 +35,29 @@ class RepositoryTests(unittest.TestCase):
                 target = RESULTS / summary[key]
                 self.assertTrue(target.is_file(), f"{path.name} references {target}")
 
+    def test_task_ids_match_their_dataset(self):
+        valid = {}
+        for suite in ("HumanEval", "ClassEval"):
+            dataset = ROOT / "datasets" / f"{suite}_Cangjie.jsonl"
+            with dataset.open(encoding="utf-8") as rows:
+                ids = [row["id"] for row in map(json.loads, rows)]
+            self.assertTrue(all(type(i) is int and i >= 0 for i in ids), suite)
+            self.assertEqual(len(ids), len(set(ids)), suite)
+            valid[suite] = set(ids)
+
+        for path in RESULTS.rglob("*.jsonl"):
+            suite = next(name for name in valid if name in path.name)
+            with path.open(encoding="utf-8") as rows:
+                for row in map(json.loads, rows):
+                    value = row["task_id"] if "task_id" in row else row["id"]
+                    self.assertIs(type(value), int, path.name)
+                    self.assertIn(value, valid[suite], path.name)
+
+        reruns = RESULTS / "pass_at_10" / "timeout_rerun_results.json"
+        for row in json.loads(reruns.read_text(encoding="utf-8")):
+            self.assertIs(type(row["task_id"]), int)
+            self.assertIn(row["task_id"], valid[row["dataset"]])
+
     def test_annotation_paths(self):
         for path in (RESULTS / "error_analysis").glob("*/*.llm_labels.jsonl"):
             with path.open(encoding="utf-8") as labels:

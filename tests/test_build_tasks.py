@@ -37,10 +37,14 @@ class BuildTests(unittest.TestCase):
         human = json.loads(outputs[Path("datasets/HumanEval_Cangjie.jsonl")])
         self.assertEqual((human["id"], human["test"]), (2, "tests/2.cj"))
         cls = json.loads(outputs[Path("datasets/ClassEval_Cangjie.jsonl")])
-        self.assertEqual(cls["id"], "55")
+        self.assertEqual(cls["id"], 55)
         self.assertEqual(cls["test"], ["tests/55/3.cj", "tests/55/10.cj"])
         task = self.root / "tasks/classeval-55"
-        self.assertIn("test_group_count = 2", (task / "task.toml").read_text())
+        metadata = (task / "task.toml").read_text()
+        self.assertIn("test_group_count = 2", metadata)
+        self.assertIn('suite = "ClassEval"\nsource_id = 55\n', metadata)
+        human_metadata = (self.root / "tasks/humaneval-2/task.toml").read_text()
+        self.assertIn('suite = "HumanEval"\nsource_id = 2\n', human_metadata)
         test = task / "tests/test_00.cj"
         self.assertEqual(test.read_text(), "import std.math.abs\n\ntests/55/3.cj\n")
         if os.name == "posix":

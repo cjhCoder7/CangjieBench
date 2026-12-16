@@ -70,6 +70,8 @@ curl -i http://127.0.0.1:8080/run_code \
 
 响应中的 `failure_kind` 应为 `passed`，`output` 应为 `"42\n"`。运行 `docker stop cangjie-sandbox` 停止服务。
 
+两个数据集都使用整数题号。[本地构建的沙箱](./docs/docker_zh.md#从源码构建)可以直接接收整数。使用 Docker Hub 的 `2.0.0` 时，下方示例会自动适配旧版 ClassEval 接口。
+
 [用参考答案验证两个数据集](./docs/evaluation_zh.md#用参考答案验证两个数据集) · [接口说明](./docs/evaluation_zh.md#接口说明) · [切换 SDK](./docs/docker_zh.md#切换仓颉版本)
 
 ### Harbor
@@ -109,9 +111,9 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 | 数据集 | 题量 | 示例 |
 |:--|:--|:--|
 | [HumanEval](./datasets/HumanEval_Cangjie.jsonl) | 164 | [`11` · 字符串异或](./tasks/humaneval-11/) |
-| [ClassEval](./datasets/ClassEval_Cangjie.jsonl) | 84 | [`"0"` · 访问过滤器](./tasks/classeval-0/) |
+| [ClassEval](./datasets/ClassEval_Cangjie.jsonl) | 84 | [`0` · 访问过滤器](./tasks/classeval-0/) |
 
-每条 JSONL 记录包含 `id`、`prompt`、`solution` 和 `test` 四个字段。HumanEval 的 `id` 为整数，ClassEval 的 `id` 为字符串。仓颉参考解和测试用例仅用于评测，不应写入提示词。
+每条 JSONL 记录包含 `id`、`prompt`、`solution` 和 `test` 四个字段。两个数据集的 `id` 都是整数。跨数据集查找时，同时使用数据集名和题号。仓颉参考解和测试用例仅用于评测，不应写入提示词。
 
 - **文本生成代码（Text-to-Code）** 使用 `prompt` 中的题目描述。
 - **代码翻译（Code-to-Code）** 在题目描述之外，还需提供 [HumanEval](./datasets/humaneval/python/solutions/) 或 [ClassEval](./datasets/classeval/python/solutions/) 中同一编号的 Python 参考解。

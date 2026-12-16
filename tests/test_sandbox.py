@@ -49,13 +49,13 @@ class SandboxTests(unittest.TestCase):
         )
 
     def test_classeval_keeps_running_and_reports_first_failure_and_last_status(self):
-        tests = TESTS["ClassEval"]["0"]
+        tests = TESTS["ClassEval"][0]
         self.compile.side_effect = [
             subprocess.TimeoutExpired("cjc", 7),
             completed(1, "", "error: syntax"),
             *[completed() for _ in tests[2:]],
         ]
-        result = self.post("evaluate_classeval", id="0", timeout=7, solution="class A {}")
+        result = self.post("evaluate_classeval", id=0, timeout=7, solution="class A {}")
         self.assertEqual(self.compile.call_args_list, [call("class A {}\n" + t, 7, DEFAULT_SDK) for t in tests])
         self.assertFalse(result["passed"])
         self.assertTrue(result["main_function_passed"])
@@ -78,10 +78,10 @@ class SandboxTests(unittest.TestCase):
             "default": "1.0.0", "versions": ["1.0.0", "1.2.1"],
         })
         data = dict(timeout=5, solution="code", sdk_version="1.2.1")
-        result = self.client.post("/evaluate_classeval", json=dict(data, id="0"))
+        result = self.client.post("/evaluate_classeval", json=dict(data, id=0))
         self.assertEqual(result.headers["X-Cangjie-Version"], "1.2.1")
         self.assertEqual(self.compile.call_args_list, [
-            call("code\n" + test, 5, "1.2.1") for test in TESTS["ClassEval"]["0"]
+            call("code\n" + test, 5, "1.2.1") for test in TESTS["ClassEval"][0]
         ])
         self.post("evaluate_humaneval", id=0, **data)
         self.assertEqual(self.compile.call_args.args[-1], "1.2.1")
@@ -129,12 +129,24 @@ class SandboxTests(unittest.TestCase):
         self.assertIsNone(result["output"])
         self.assertEqual(result["message"], "error: error: oops")
 
+    def test_legacy_classeval_request_uses_the_same_integer_key(self):
+        args = dict(solution="class A {}", timeout=7)
+        expected = self.post("evaluate_classeval", id=48, **args)
+        calls = self.compile.call_args_list
+        self.assertTrue(expected["passed"])
+        self.assertEqual(len(calls), len(TESTS["ClassEval"][48]))
+        self.compile.reset_mock()
+        self.assertEqual(self.post("evaluate_classeval", id="48", **args), expected)
+        self.assertEqual(self.compile.call_args_list, calls)
+
     def test_invalid_request_never_invokes_compiler(self):
-        for route, wrong_id in [("evaluate_humaneval", "0"), ("evaluate_classeval", 0)]:
-            result = self.post(route, id=wrong_id, timeout=5, solution="")
-            self.assertEqual(result["failure_kind"], "missing_dataset_item")
-            self.assertFalse(result["passed"])
-            self.assertTrue(all(v is None for v in result["run_result"].values()))
+        for route in ("evaluate_humaneval", "evaluate_classeval"):
+            for wrong_id in (True, False, 0.0, -1, 999, None, "", "048", "ClassEval_0", [], {}):
+                with self.subTest(route=route, task_id=wrong_id):
+                    result = self.post(route, id=wrong_id, timeout=5, solution="")
+                    self.assertEqual(result["failure_kind"], "missing_dataset_item")
+                    self.assertFalse(result["passed"])
+                    self.assertTrue(all(v is None for v in result["run_result"].values()))
         result = self.post("run_code", solution="")
         self.assertEqual(result["failure_kind"], "bad_request")
         self.assertIsNone(result["output"])
@@ -193,13 +205,21 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(runner.run_case("// 仓颉", 1).failure_kind, "timeout")
         self.assertFalse(self.source.parent.exists())
 
+    def test_loader_requires_integer_task_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tasks.jsonl"
+            for invalid in ("48", "ClassEval_48", 48.0, -1, True, None):
+                path.write_text(json.dumps({"id": invalid, "test": "test"}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "invalid task ID"):
+                    datasets.load_tests(path)
+
     def test_loader_rejects_duplicate_ids_and_empty_test_groups(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "tasks.jsonl"
-            row = json.dumps({"id": "0", "test": ["test"]}) + "\n"
+            row = json.dumps({"id": 0, "test": ["test"]}) + "\n"
             path.write_text(row * 2, encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate task ID"):
                 datasets.load_tests(path)
-            path.write_text('{"id":"1","test":[]}\n', encoding="utf-8")
+            path.write_text('{"id":1,"test":[]}\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "invalid tests"):
                 datasets.load_tests(path)

@@ -20,21 +20,34 @@ def tasks():
                 yield suite, row, groups
 
 
-def evaluate(url, version, suite, row, groups, timeout, warnings=False):
-    payload = dict(id=row["id"], solution=row["solution"], sdk_version=version, timeout=timeout)
-    if warnings:
-        payload["include_warnings"] = True
+def submit(url, suite, payload, request_timeout):
     request = Request(
         f"{url}/evaluate_{suite.lower()}",
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
     )
+    with urlopen(request, timeout=request_timeout) as response:
+        result = json.load(response)
+        if not isinstance(result, dict):
+            raise ValueError("expected a JSON object from the sandbox")
+        return result, response.headers
+
+
+def evaluate(url, version, suite, row, groups, timeout, warnings=False):
+    payload = dict(id=row["id"], solution=row["solution"], sdk_version=version, timeout=timeout)
+    if warnings:
+        payload["include_warnings"] = True
     record = dict(version=version, suite=suite, id=row["id"], groups=groups, passed=False)
     try:
-        with urlopen(request, timeout=groups * timeout + 60) as response:
-            selected = response.headers.get("X-Cangjie-Version")
-            record["stdx"] = response.headers.get("X-Cangjie-Stdx-Version")
-            result = json.load(response)
+        request_timeout = groups * timeout + 60
+        result, headers = submit(url, suite, payload, request_timeout)
+        # The 2.0.0 sandbox only recognized ClassEval strings. Retry only a failed
+        # lookup, before any compilation, and keep the integer ID in the result.
+        if suite == "ClassEval" and result.get("failure_kind") == "missing_dataset_item":
+            legacy = dict(payload, id=str(row["id"]))
+            result, headers = submit(url, suite, legacy, request_timeout)
+        selected = headers.get("X-Cangjie-Version")
+        record["stdx"] = headers.get("X-Cangjie-Stdx-Version")
         if selected != version:
             raise ValueError(f"expected SDK {version}, received {selected!r}")
         run = result["run_result"]

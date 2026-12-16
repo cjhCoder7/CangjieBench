@@ -91,6 +91,18 @@ class AlignmentTests(unittest.TestCase):
     def test_duplicate_is_not_counted_as_another_task(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "run.jsonl"
-            path.write_text('{"version":"1.2.1","suite":"ClassEval","id":"1"}\n' * 2)
+            legacy = '{"version":"1.2.1","suite":"ClassEval","id":"1"}\n'
+            path.write_text(legacy)
+            rows = read_results(path)
+            self.assertEqual(rows["1.2.1", "ClassEval", 1]["id"], 1)
+            path.write_text(legacy + '{"version":"1.2.1","suite":"ClassEval","id":1}\n')
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 read_results(path)
+
+    def test_boolean_and_float_ids_cannot_match_integers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "run.jsonl"
+            for value in (True, 1.0, -1):
+                path.write_text(json.dumps(dict(version="1.2.1", suite="ClassEval", id=value)))
+                with self.assertRaisesRegex(ValueError, "invalid task ID"):
+                    read_results(path)

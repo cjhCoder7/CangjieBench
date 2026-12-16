@@ -74,11 +74,17 @@ The request field `sdk_version` takes precedence over `CANGJIE_VERSION`. Stop th
 
 ## Build from source
 
-Run [`bash tools/build_images.sh`](../tools/build_images.sh) from the repository root. It builds `cangjie-toolchain:aligned` and `cangjie-sandbox:aligned` and updates the local Harbor alias. Repeat the Docker Hub `docker tag` command to switch back to the release.
+Run the [build script](../tools/build_images.sh) from the repository root. The following commands start a local HTTP sandbox that accepts integer IDs for both datasets. If port 8080 is in use, stop the other instance or choose another host port.
+
+```bash
+bash tools/build_images.sh
+docker run --rm -d --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 cangjie-sandbox:aligned
+```
+
+The script also tags `cangjie-toolchain:aligned` as `cangjie-toolchain:local` for Harbor. Repeat the `docker tag` command in the [evaluation guide](./evaluation.md#harbor) to switch back to the published image.
 
 The [Dockerfile](../docker/Dockerfile) uses the [SDK manifest](../docker/sdk/versions.json) and [stdx hashes](../docker/stdx/versions.json). The script passes `SDK_VERSIONS=all` and `WITH_STDX=1`. Direct builds default to SDKs 1.0.0 and 1.2.1. Use `--build-arg SDK_VERSIONS="1.0.0 1.2.1"` for a subset or `--build-arg WITH_STDX=0` for the standard library alone. Buildx is recommended.
-
-To test a local build, start the server with `cangjie-sandbox:aligned`. SDK selection works the same way as in the published image. For Harbor, start at `sdk=1.2.1` in the [evaluation guide](./evaluation.md#harbor).
 
 <details>
 <summary>Legacy sandbox 1.0 · Build manually or load an archive</summary>

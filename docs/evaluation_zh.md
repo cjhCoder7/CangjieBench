@@ -6,37 +6,26 @@
 
 ## 用参考答案验证两个数据集
 
-HumanEval 的题号是整数，ClassEval 的题号是字符串。评测自己的实现时，将 `task["solution"]` 换成对应的仓颉源码。
+两个数据集的题号都使用整数。要评测自己的实现，在调用 `evaluate` 前将仓颉源码赋给 `task["solution"]`。
 
 ```bash
 python3 - <<'PY'
-import json
-from pathlib import Path
-from urllib.request import Request, urlopen
+from tools.evaluate_versions import evaluate, tasks
 
-for suite, task_id in [("HumanEval", 11), ("ClassEval", "48")]:
-    path = Path("datasets") / f"{suite}_Cangjie.jsonl"
-    with path.open(encoding="utf-8") as dataset:
-        task = next(row for row in map(json.loads, dataset) if row["id"] == task_id)
-    body = dict(id=task_id, solution=task["solution"], timeout=60,
-                sdk_version="1.2.1", include_warnings=True)
-    request = Request(
-        f"http://127.0.0.1:8080/evaluate_{suite.lower()}",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    with urlopen(request) as response:
-        result = json.load(response)
-        print(suite, task_id, response.headers["X-Cangjie-Version"],
-              result["passed"], result["run_result"]["status"])
+items = {(suite, row["id"]): (row, groups) for suite, row, groups in tasks()}
+for suite, task_id in [("HumanEval", 11), ("ClassEval", 48)]:
+    task, groups = items[suite, task_id]
+    report = evaluate("http://127.0.0.1:8080", "1.2.1", suite, task, groups,
+                      timeout=60, warnings=True)
+    print(suite, report["id"], report["version"], report["passed"], report["groups"])
 PY
 ```
 
-**预期输出**
+依次输出数据集名、题号、SDK 版本、整题是否通过和测试组数。
 
 ```text
-HumanEval 11 1.2.1 True [True]
-ClassEval 48 1.2.1 True [True, True, True, True]
+HumanEval 11 1.2.1 True 1
+ClassEval 48 1.2.1 True 4
 ```
 
 ## Harbor
@@ -67,6 +56,8 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 
 ## 接口说明
 
+**题号兼容性**　从当前源码构建的沙箱接受整数题号，也兼容旧客户端发送的 ClassEval 数字字符串。Docker Hub 的 `cangjie-sandbox:2.0.0` 需要以字符串提交 ClassEval 题号。上方示例和批量评测使用[同一个客户端](../tools/evaluate_versions.py)，遇到旧服务查不到题号时会自动重试，并在结果中保留整数。
+
 所有请求均发往 `http://127.0.0.1:8080`。POST 请求使用 JSON，请设置 `Content-Type: application/json`。
 
 | 请求 | 需要提交的代码 | 查看结果 |
@@ -74,7 +65,7 @@ uv run --python 3.12 --with harbor==0.28.0 harbor run \
 | `GET /versions` | 无 | `default`、`versions`、`stdx` |
 | `POST /run_code` | 含 `main` 的完整程序 | `output` |
 | `POST /evaluate_humaneval` | 函数实现，题号为整数 | `passed` |
-| `POST /evaluate_classeval` | 类实现，题号为字符串 | `passed` 和各组的 `run_result.status` |
+| `POST /evaluate_classeval` | 类实现，题号为整数 | `passed` 和各组的 `run_result.status` |
 
 所有 POST 请求都需要 `solution` 和 `timeout`。提交评测时还需提供 `id`。沙箱会追加测试代码，提交的函数或类中无需另写 `main`。每组测试的编译和执行共用 `timeout` 指定的秒数。
 
@@ -95,7 +86,7 @@ ClassEval 只有所有组都通过时才返回 `passed: true`。`main_function_p
 }
 ```
 
-排查失败时，先查看 `failure_kind`，再按组检查 `run_result.stderr` 和 `run_result.stdout`。如果提示 `missing_dataset_item`，请核对题号和类型，例如 ClassEval 要用 `"48"`。
+排查失败时，先查看 `failure_kind`，再按组检查 `run_result.stderr` 和 `run_result.stdout`。如果提示 `missing_dataset_item`，请核对数据集和题号。例如，评测 ClassEval 48 时应向 `/evaluate_classeval` 提交 `"id": 48`。
 
 ## 比对所有版本
 

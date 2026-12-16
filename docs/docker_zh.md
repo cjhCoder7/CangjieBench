@@ -74,11 +74,17 @@ docker run --rm -d --name cangjie-sandbox-alt \
 
 ## 从源码构建
 
-从仓库根目录运行 [`bash tools/build_images.sh`](../tools/build_images.sh)。这会生成 `cangjie-toolchain:aligned` 和 `cangjie-sandbox:aligned`，并把 Harbor 使用的本地别名指向新构建的工具链。重跑 Docker Hub 的 `docker tag` 命令可切回发布版。
+从仓库根目录运行[构建脚本](../tools/build_images.sh)。以下命令启动本地构建的 HTTP 沙箱，可直接用整数题号评测 HumanEval 和 ClassEval。若 8080 端口已被占用，请先停止已有服务或更改主机端口。
+
+```bash
+bash tools/build_images.sh
+docker run --rm -d --name cangjie-sandbox \
+  -p 127.0.0.1:8080:8080 cangjie-sandbox:aligned
+```
+
+脚本还会将 `cangjie-toolchain:aligned` 标记为 `cangjie-toolchain:local`，供 Harbor 使用。重跑[评测指南](./evaluation_zh.md#harbor)中的 `docker tag` 命令即可切回发布版。
 
 [构建文件](../docker/Dockerfile)使用 [SDK 清单](../docker/sdk/versions.json)和 [stdx 校验值](../docker/stdx/versions.json)。脚本指定 `SDK_VERSIONS=all` 和 `WITH_STDX=1`。直接构建 `docker/Dockerfile` 时，默认安装 1.0.0 和 1.2.1。可传 `--build-arg SDK_VERSIONS="1.0.0 1.2.1"` 选择子集，或传 `--build-arg WITH_STDX=0` 仅安装标准库。建议使用 Buildx。
-
-在本地验证新构建的服务时，启动命令中的镜像名改用 `cangjie-sandbox:aligned`。切换 SDK 的方法和发布版相同。生成 Harbor 任务时，可从[评测指南](./evaluation_zh.md#harbor)的 `sdk=1.2.1` 开始执行。
 
 <details>
 <summary>旧版沙箱 1.0 · 手动构建或加载归档</summary>

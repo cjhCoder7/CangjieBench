@@ -5,7 +5,8 @@ authors = [{ name = "CangjieBench" }]
 
 [metadata]
 source = "CangjieBench"
-source_id = "ClassEval:68"
+suite = "ClassEval"
+source_id = 68
 category = "programming"
 tags = ["cangjie", "classeval", "class-completion"]
 test_group_count = 4

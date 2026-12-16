@@ -59,7 +59,7 @@ def source_records(folder, suite):
         else:
             test = read(tests[key])
         yield {
-            "id": key if is_class else int(key),
+            "id": int(key),
             "prompt": read(prompt),
             "solution": read(solutions[key]),
             "test": test,

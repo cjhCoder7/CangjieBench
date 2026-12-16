@@ -18,6 +18,15 @@ def read_results(path):
     with path.open(encoding="utf-8") as stream:
         for line in stream:
             row = json.loads(line)
+            # Older ClassEval logs used decimal strings. Canonicalize before duplicate checks.
+            value = row["id"]
+            if (
+                row["suite"] == "ClassEval" and isinstance(value, str)
+                and value.isascii() and value.isdecimal()
+            ):
+                row["id"] = int(value)
+            if type(row["id"]) is not int or row["id"] < 0:
+                raise ValueError(f"invalid task ID in {path}: {value!r}")
             key = (row["version"], row["suite"], row["id"])
             if key in results:
                 raise ValueError(f"duplicate result in {path}: {key}")

@@ -96,6 +96,8 @@ The compile rate is the percentage of tasks for which the generated code compile
 
 ## Raw records
 
+Use the dataset and integer task ID to join model outputs, evaluation records and error labels. For instance, `ClassEval_48` in the original Python baseline and `"48"` in earlier ClassEval exports both correspond to `48` within ClassEval. Pass@10 records use the same integer for `task_id`.
+
 [Text-to-Code](./text_to_code/) · [Code-to-Code](./code_to_code/) · [Python baseline](./python/) · [Failure analysis](./error_analysis/README.md)
 
 The following files contain the results for GPT-5 on HumanEval with direct prompting.

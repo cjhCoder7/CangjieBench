@@ -5,9 +5,20 @@
 | Dataset | Tasks | JSONL file | Example ID | `test` type |
 |:--|--:|:--|:--|:--|
 | HumanEval | 164 | [HumanEval_Cangjie.jsonl](./HumanEval_Cangjie.jsonl) | `11`, integer | One test program as a string |
-| ClassEval | 84 | [ClassEval_Cangjie.jsonl](./ClassEval_Cangjie.jsonl) | `"48"`, string | Array of test programs in execution order |
+| ClassEval | 84 | [ClassEval_Cangjie.jsonl](./ClassEval_Cangjie.jsonl) | `48`, integer | Array of test programs in execution order |
 
 Each line contains one JSON object with `id`, `prompt`, `solution` and `test`. Give the model the `prompt` and, for translation tasks, the Python reference answer with the same ID. Reserve the Cangjie `solution` and `test` for evaluation.
+
+## Task IDs
+
+Both suites use nonnegative integers. The original numbering has gaps. Match records by dataset and ID, since HumanEval 48 and ClassEval 48 are different tasks.
+
+| Format | Dataset | Task ID |
+|:--|:--|:--|
+| JSONL | Filename, such as `ClassEval_Cangjie.jsonl` | `"id": 48` |
+| HTTP | Endpoint, such as `/evaluate_classeval` | `"id": 48` |
+| Harbor | `metadata.suite = "ClassEval"` | `metadata.source_id = 48` |
+| Pass@10 | Filename or `dataset` | `id` or `task_id`, both integers |
 
 ## Find a task by ID
 
